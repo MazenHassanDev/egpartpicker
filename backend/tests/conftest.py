@@ -20,6 +20,10 @@ class Maintainer:
         self.browser = Client()
         self.browser.force_login(user)
 
+    def add_cpu_generation(self, name):
+        response = self.browser.post("/admin/catalog/cpugeneration/add/", {"name": name})
+        assert response.status_code == 302, response.context["errors"]
+
     def add_product(self, category, **fields):
         response = self.submit_new_product(category, **fields)
         assert response.status_code == 302, response.context["errors"]
@@ -41,14 +45,30 @@ class Maintainer:
         }
 
     def _submit(self, url, fields):
-        fields = dict(fields)
-        if socket := fields.get("socket"):
-            fields["socket"] = self._option_value(url, "socket", socket)
+        """BIOS support is given as rows of labels: (CPU generation, support, minimum version)."""
+        rows = fields.pop("bios_support", [])
+        page = self.browser.get(url).context
+        form = page["adminform"].form
+        for name in ("socket", "generation"):
+            if label := fields.get(name):
+                fields[name] = self._option_value(form, name, label)
+        for inline in page["inline_admin_formsets"]:
+            prefix = inline.formset.prefix
+            fields |= {f"{prefix}-TOTAL_FORMS": len(rows), f"{prefix}-INITIAL_FORMS": 0}
+            for number, (generation, level, minimum_version) in enumerate(rows):
+                empty = inline.formset.empty_form
+                fields |= {
+                    f"{prefix}-{number}-generation": self._option_value(
+                        empty, "generation", generation
+                    ),
+                    f"{prefix}-{number}-level": self._option_value(empty, "level", level),
+                    f"{prefix}-{number}-minimum_version": minimum_version,
+                }
         return self.browser.post(url, fields)
 
-    def _option_value(self, url, field, label):
+    def _option_value(self, form, field, label):
         """The submitted value behind a dropdown label."""
-        choices = self.browser.get(url).context["adminform"].form.fields[field].choices
+        choices = form.fields[field].choices
         values = {str(value) for value, text in choices if label in (text, str(value))}
         assert len(values) == 1, f"{label!r} is not one option of {field}"
         return values.pop()

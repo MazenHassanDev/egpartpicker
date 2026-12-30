@@ -12,6 +12,10 @@ _Avoid_: Item, listing
 The graphics chip that several graphics card Products share, such as "RTX 5070". Performance belongs to the Chipset; size, power connectors and price belong to the Product.
 _Avoid_: GPU (ambiguous between the chip and the card), motherboard chipset (always say it in full)
 
+**CPU Generation**:
+CPUs that a motherboard starts supporting with the same BIOS version, such as "Ryzen 7000". Split one when some of its CPUs need a newer version.
+_Avoid_: Series, family
+
 **Retailer**:
 An Egyptian store whose prices we track.
 _Avoid_: Shop, vendor, seller

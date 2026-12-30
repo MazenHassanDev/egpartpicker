@@ -2,13 +2,15 @@
   "site": {
     "name": "Egypt PC Part Picker",
     "categories": "Categories",
-    "intro": "Browse PC parts and compare their specs."
+    "intro": "Pick PC parts and see whether they work together."
   },
   "category": {
     "cpu": "CPUs",
     "motherboard": "Motherboards",
     "empty": "No Products here yet.",
-    "product": "Product"
+    "product": "Product",
+    "show_incompatible": "Show Incompatible Products ({{amount}})",
+    "nothing_works": "Nothing here works with your Build."
   },
   "product": {
     "specs": "Specs",
@@ -16,6 +18,7 @@
   },
   "spec": {
     "socket": "Socket",
+    "generation": "Generation",
     "cores": "Cores",
     "threads": "Threads",
     "base_clock_mhz": "Base clock",
@@ -38,6 +41,49 @@
     "gigahertz": "{{amount}} GHz",
     "gigabytes": "{{amount}} GB",
     "watts": "{{amount}} W"
+  },
+  "part": {
+    "cpu": "CPU",
+    "motherboard": "Motherboard"
+  },
+  "build": {
+    "title": "Your Build",
+    "start": "Start a Build",
+    "compatibility": "Compatibility",
+    "nothing_to_check": "Add a CPU and a motherboard to see whether they work together.",
+    "no_longer_listed": "The Product you chose is no longer listed.",
+    "choose": {
+      "cpu": "Choose a CPU",
+      "motherboard": "Choose a motherboard"
+    },
+    "replace": {
+      "cpu": "Replace the CPU",
+      "motherboard": "Replace the motherboard"
+    },
+    "add": "Add to Build",
+    "replace_with": "Replace in Build",
+    "remove": "Remove from Build",
+    "action_on": "{{action}}: {{name}}"
+  },
+  "outcome": {
+    "compatible": "Compatible",
+    "warning": "Warning",
+    "unknown": "Unknown",
+    "incompatible": "Incompatible"
+  },
+  "rule": {
+    "cpu_socket": "CPU socket",
+    "bios_support": "BIOS support"
+  },
+  "reason": {
+    "socket_match": "The CPU and motherboard both use socket {{cpu_socket}}.",
+    "socket_mismatch": "The CPU uses socket {{cpu_socket}}, but the motherboard uses {{motherboard_socket}}.",
+    "socket_unknown": "The socket of the CPU, the motherboard or both is not known.",
+    "bios_any_version": "Every BIOS version of this motherboard supports this CPU.",
+    "bios_version_needed": "This CPU needs BIOS version {{minimum_version}} or newer. If the motherboard comes with an older one, the PC will not start until it is updated.",
+    "bios_update_may_be_needed": "The motherboard may come with a BIOS too old for this CPU. If it does, the PC will not start until it is updated.",
+    "bios_never_supports_cpu": "No BIOS version of this motherboard supports this CPU.",
+    "bios_support_unknown": "Whether the motherboard’s BIOS supports this CPU is not known."
   },
   "status": {
     "loading": "Loading…",

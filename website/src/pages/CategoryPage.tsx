@@ -1,8 +1,12 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { type Category, type Product, useProducts } from '../api'
-import { CATALOG, isCategory } from '../catalog'
+import { BuildButton } from '../BuildButtons'
+import { CATALOG, fullName, isCategory } from '../catalog'
+import { useChosen } from '../chosen'
 import { SpecValue } from '../SpecValue'
+import { OutcomeLabel, Reason } from '../Verdicts'
 import { NoData, NotFound } from './status'
 
 export function CategoryPage() {
@@ -12,7 +16,7 @@ export function CategoryPage() {
 
 function ProductList({ category }: { category: Category }) {
   const { t } = useTranslation()
-  const products = useProducts(category)
+  const products = useProducts(category, useChosen())
 
   return (
     <>
@@ -22,7 +26,35 @@ function ProductList({ category }: { category: Category }) {
       ) : products.data.length === 0 ? (
         <p>{t('category.empty')}</p>
       ) : (
-        <ProductTable category={category} products={products.data} />
+        <ProductChoice category={category} products={products.data} />
+      )}
+    </>
+  )
+}
+
+function ProductChoice({ category, products }: { category: Category; products: Product[] }) {
+  const { t } = useTranslation()
+  const [showsIncompatible, setShowsIncompatible] = useState(false)
+  const notIncompatible = products.filter((product) => product.compatibility?.outcome !== 'incompatible')
+  const incompatibleCount = products.length - notIncompatible.length
+  const shown = showsIncompatible ? products : notIncompatible
+
+  return (
+    <>
+      {incompatibleCount > 0 && (
+        <label className="reveal">
+          <input
+            type="checkbox"
+            checked={showsIncompatible}
+            onChange={(event) => setShowsIncompatible(event.target.checked)}
+          />
+          {t('category.show_incompatible', { amount: incompatibleCount })}
+        </label>
+      )}
+      {shown.length === 0 ? (
+        <p>{t('category.nothing_works')}</p>
+      ) : (
+        <ProductTable category={category} products={shown} />
       )}
     </>
   )
@@ -31,6 +63,7 @@ function ProductList({ category }: { category: Category }) {
 function ProductTable({ category, products }: { category: Category; products: Product[] }) {
   const { t } = useTranslation()
   const { summary } = CATALOG[category]
+  const isJudged = products.some((product) => product.compatibility)
 
   return (
     <div className="table-scroll">
@@ -44,6 +77,8 @@ function ProductTable({ category, products }: { category: Category; products: Pr
                 {t(`spec.${name}`)}
               </th>
             ))}
+            {isJudged && <th scope="col">{t('build.compatibility')}</th>}
+            <th scope="col">{t('build.title')}</th>
           </tr>
         </thead>
         <tbody>
@@ -51,7 +86,7 @@ function ProductTable({ category, products }: { category: Category; products: Pr
             <tr key={product.id}>
               <th scope="row">
                 <Link to={`/products/${product.id}`}>
-                  <bdi>{`${product.manufacturer} ${product.name}`}</bdi>
+                  <bdi>{fullName(product)}</bdi>
                 </Link>
               </th>
               <td>
@@ -62,10 +97,39 @@ function ProductTable({ category, products }: { category: Category; products: Pr
                   <SpecValue product={product} name={name} />
                 </td>
               ))}
+              {isJudged && (
+                <td>
+                  <ProductCompatibility product={product} />
+                </td>
+              )}
+              <td>
+                <BuildButton product={product} />
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+  )
+}
+
+/** The Product's Outcome with the Build, and every concern. If it is Incompatible, only why. */
+function ProductCompatibility({ product: { compatibility } }: { product: Product }) {
+  if (!compatibility) return null
+  const { outcome, verdicts } = compatibility
+  const concerns = verdicts.filter((verdict) =>
+    outcome === 'incompatible'
+      ? verdict.outcome === 'incompatible'
+      : verdict.outcome !== 'compatible',
+  )
+  return (
+    <>
+      <OutcomeLabel outcome={outcome} />
+      {concerns.map((verdict) => (
+        <p key={verdict.rule}>
+          <Reason verdict={verdict} />
+        </p>
+      ))}
+    </>
   )
 }
