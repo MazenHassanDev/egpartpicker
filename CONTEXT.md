@@ -1,0 +1,56 @@
+# Egypt PC Part Picker
+
+Helps people in Egypt put together a compatible PC and see which local stores sell each part, and for how much.
+
+## Language
+
+**Product**:
+An exact purchasable hardware model, independent of who sells it. A different manufacturer part number means a different Product, even if only the colour differs.
+_Avoid_: Item, listing
+
+**Chipset**:
+The graphics chip that several graphics card Products share, such as "RTX 5070". Performance belongs to the Chipset; size, power connectors and price belong to the Product.
+_Avoid_: GPU (ambiguous between the chip and the card), motherboard chipset (always say it in full)
+
+**Retailer**:
+An Egyptian store whose prices we track.
+_Avoid_: Shop, vendor, seller
+
+**Offer**:
+One Retailer's price and stock status for one Product, as observed at a known time.
+_Avoid_: Deal, price entry
+
+**Listing**:
+A Retailer's page for something it sells, exactly as found, whether or not we know which Product it is.
+_Avoid_: Offer, product page
+
+**Match**:
+A human-approved link stating that a Listing is selling a particular Product. A Listing without one never produces an Offer.
+_Avoid_: Mapping, guess
+
+**Build**:
+A user's selection of Products intended to form one PC. It may be incomplete or have compatibility problems.
+_Avoid_: Configuration, rig, prebuilt
+
+### Compatibility
+
+**Rule**:
+One piece of hardware knowledge that judges whether certain Products work together, such as "CPU socket must equal motherboard socket".
+_Avoid_: Check, constraint
+
+**Outcome**:
+A Rule's verdict on a Build: Compatible, Warning, Unknown or Incompatible. A Build takes the worst Outcome of its Rules, worsening in that order.
+_Avoid_: Status, result
+
+**Compatible**:
+The known specs satisfy the Rule.
+
+**Warning**:
+The known specs satisfy the Rule, but with a caveat worth telling the user.
+
+**Unknown**:
+A spec the Rule needs is missing, so no verdict is possible. Never presented as Compatible.
+
+**Incompatible**:
+The known specs violate the Rule.
+_Avoid_: Error, invalid
