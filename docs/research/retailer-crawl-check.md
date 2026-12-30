@@ -220,19 +220,19 @@ The counts come from a page field misleadingly named `totalPages`. For CPUs it a
 
 ## Maintainer decision
 
-To be filled in by the maintainer before this is merged.
+Decided by the maintainer on 2026-12-30, following the recommendations above.
 
 | Retailer | OK to crawl? |
 |---|---|
-| El Badr | |
-| Alfrensia | |
-| Elnekhely Technology | |
-| Elnour Tech | |
-| Baraka | |
-| Maximum Hardware | |
-| Sigma Computer | |
-| Compumarts | |
+| El Badr | Yes, first |
+| Alfrensia | Yes, second |
+| Elnekhely Technology | Yes, third |
+| Elnour Tech | Not in v1; kept in reserve |
+| Baraka | No |
+| Maximum Hardware | No, unless it gives permission |
+| Sigma Computer | No, unless it gives permission |
+| Compumarts | No, unless it gives access |
 
-**First Retailer to crawl:**
+**First Retailer to crawl:** El Badr
 
-If the recommendation is accepted, #1 needs updating: Alfrensia and Elnekhely would replace Sigma Computer and Compumarts. The maintainer also still needs to confirm the Retailers' official addresses.
+Alfrensia and Elnekhely replace Sigma Computer and Compumarts in #1. The maintainer still needs to confirm the Retailers' official addresses.
