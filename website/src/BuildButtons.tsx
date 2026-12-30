@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import type { Category, Product } from './api'
+import { fullName } from './catalog'
 import { choose, useChosen } from './chosen'
-
-export const fullName = (product: Product) => `${product.manufacturer} ${product.name}`
 
 /** Adds the Product to the Build, in place of any other of its category, or removes it. */
 export function BuildButton({ product }: { product: Product }) {

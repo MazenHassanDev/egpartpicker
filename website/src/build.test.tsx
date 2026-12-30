@@ -1,6 +1,6 @@
 import { act, cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { b650, publicApiIsDown, publicApiReturns, ryzen, visit } from './test/website'
 
 const b450 = { ...b650, id: 3, name: 'B450 TOMAHAWK', part_number: '7C02-020R' }
@@ -37,6 +37,9 @@ const needsUpdate = {
     verdict('bios_support', 'warning', 'bios_version_needed', { minimum_version: '7D77v1D' }),
   ],
 }
+
+/** Marked so that right-to-left text does not reorder it. */
+const isolated = (value: string) => `\u2068${value}\u2069`
 
 const build = (cpu: unknown, motherboard: unknown, compatibility: unknown = null) => ({
   parts: { cpu, motherboard },
@@ -84,9 +87,10 @@ describe('putting a Build together', () => {
     expect(
       (await part('Motherboard')).getByRole('link', { name: 'MSI PRO B650M-A WIFI' }),
     ).toBeVisible()
+    expect((await part('CPU')).getByText('100-100001015BOX')).toBeVisible()
     const compatibility = await part('Compatibility')
     expect(compatibility.getByRole('status')).toHaveTextContent('Compatible')
-    expect(compatibility.getByText('The CPU and motherboard both use socket AM5.')).toBeVisible()
+    expect(compatibility.getByText(`The CPU and motherboard both use socket ${isolated('AM5')}.`)).toBeVisible()
   })
 
   test('the motherboard can be picked first', async () => {
@@ -99,7 +103,7 @@ describe('putting a Build together', () => {
 
     const compatibility = await part('Compatibility')
     expect(compatibility.getByRole('status')).toHaveTextContent('Warning')
-    expect(compatibility.getByText(/needs BIOS version 7D77v1D or newer/)).toBeVisible()
+    expect(compatibility.getByText(/needs BIOS version \u20687D77v1D\u2069 or newer/)).toBeVisible()
   })
 
   test('a part can be replaced', async () => {
@@ -162,6 +166,21 @@ describe('putting a Build together', () => {
   })
 })
 
+test('a Build still works when the browser refuses to store it', async () => {
+  const refusal = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('Full', 'QuotaExceededError')
+  })
+  publicApiReturns(responses)
+  visit('/categories/cpu')
+
+  await click('button', 'Add to Build: AMD Ryzen 5 7600')
+  expect((await part('CPU')).getByRole('link', { name: 'AMD Ryzen 5 7600' })).toBeVisible()
+
+  refusal.mockRestore()
+  await click('button', 'Remove from Build: AMD Ryzen 5 7600')
+  expect(await screen.findByRole('link', { name: 'Choose a CPU' })).toBeVisible()
+})
+
 describe('an incomplete Build', () => {
   test('is not presented as Compatible', async () => {
     publicApiReturns(responses)
@@ -210,7 +229,7 @@ describe('Incompatible Products', () => {
 
     const row = within(screen.getByRole('row', { name: /B450 TOMAHAWK/ }))
     expect(row.getByText('Incompatible')).toBeVisible()
-    expect(row.getByText('The CPU uses socket AM5, but the motherboard uses AM4.')).toBeVisible()
+    expect(row.getByText(`The CPU uses socket ${isolated('AM5')}, but the motherboard uses ${isolated('AM4')}.`)).toBeVisible()
   })
 
   test('can still be added', async () => {
@@ -246,5 +265,24 @@ test('a Product that needs a BIOS update is listed with the reason', async () =>
 
   const row = within(await screen.findByRole('row', { name: /9700X/ }))
   expect(row.getByText('Warning')).toBeVisible()
-  expect(row.getByText(/needs BIOS version 7D77v1D or newer/)).toBeVisible()
+  expect(row.getByText(/needs BIOS version \u20687D77v1D\u2069 or newer/)).toBeVisible()
+})
+
+test('an Unknown does not hide a Warning in the list', async () => {
+  const compatibility = {
+    outcome: 'unknown',
+    verdicts: [verdict('cpu_socket', 'unknown', 'socket_unknown'), needsUpdate.verdicts[1]],
+  }
+  publicApiReturns({
+    ...responses,
+    '/api/products?category=cpu&motherboard=2': [{ ...ryzen9700, compatibility }],
+  })
+  visit('/categories/motherboard')
+  await click('button', 'Add to Build: MSI PRO B650M-A WIFI')
+  await click('link', 'Choose a CPU')
+
+  const row = within(await screen.findByRole('row', { name: /9700X/ }))
+  expect(row.getByText('Unknown')).toBeVisible()
+  expect(row.getByText(/The socket of the CPU/)).toBeVisible()
+  expect(row.getByText(/needs BIOS version/)).toBeVisible()
 })

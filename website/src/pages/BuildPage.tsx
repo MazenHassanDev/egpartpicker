@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { type Category, type Compatibility, type Product, useBuild } from '../api'
-import { BuildButton, fullName, RemoveButton } from '../BuildButtons'
-import { CATEGORIES } from '../catalog'
+import { BuildButton, RemoveButton } from '../BuildButtons'
+import { CATEGORIES, fullName } from '../catalog'
 import { useChosen } from '../chosen'
 import { OutcomeLabel, Reason } from '../Verdicts'
 import { NoData } from './status'
@@ -45,9 +45,12 @@ function Part({ category, product, isChosen }: PartProps) {
     <section className="part" aria-labelledby={heading}>
       <h2 id={heading}>{name}</h2>
       {product && (
-        <Link to={`/products/${product.id}`}>
-          <bdi>{fullName(product)}</bdi>
-        </Link>
+        <>
+          <Link to={`/products/${product.id}`}>
+            <bdi>{fullName(product)}</bdi>
+          </Link>{' '}
+          <bdi>{product.part_number}</bdi>
+        </>
       )}
       {!product && isChosen && <p>{t('build.no_longer_listed')}</p>}
       <div className="actions">
@@ -76,7 +79,7 @@ function CompatibilitySection({ compatibility }: { compatibility: Compatibility 
           <p role="status">
             <OutcomeLabel outcome={compatibility.outcome} />
           </p>
-          <dl className="specs">
+          <dl className="verdicts">
             {compatibility.verdicts.map((verdict) => (
               <div key={verdict.rule}>
                 <dt>{t(`rule.${verdict.rule}`)}</dt>

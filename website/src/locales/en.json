@@ -80,8 +80,8 @@
     "socket_mismatch": "The CPU uses socket {{cpu_socket}}, but the motherboard uses {{motherboard_socket}}.",
     "socket_unknown": "The socket of the CPU, the motherboard or both is not known.",
     "bios_any_version": "Every BIOS version of this motherboard supports this CPU.",
-    "bios_version_needed": "This CPU needs BIOS version {{minimum_version}} or newer. The motherboard may come with an older one, and the PC will not start until it is updated.",
-    "bios_update_may_be_needed": "This CPU needs a newer BIOS than the motherboard may come with. The PC will not start until it is updated.",
+    "bios_version_needed": "This CPU needs BIOS version {{minimum_version}} or newer. If the motherboard comes with an older one, the PC will not start until it is updated.",
+    "bios_update_may_be_needed": "The motherboard may come with a BIOS too old for this CPU. If it does, the PC will not start until it is updated.",
     "bios_never_supports_cpu": "No BIOS version of this motherboard supports this CPU.",
     "bios_support_unknown": "Whether the motherboard’s BIOS supports this CPU is not known."
   },

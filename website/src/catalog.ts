@@ -1,4 +1,4 @@
-import type { Category, CpuSpec, MotherboardSpec, SpecName } from './api'
+import type { Category, CpuSpec, MotherboardSpec, Product, SpecName } from './api'
 
 /** The specs of each category in display order. `summary` specs also appear in the category's list. */
 export const CATALOG: Record<Category, { specs: SpecName[]; summary: SpecName[] }> = {
@@ -35,3 +35,5 @@ export const CATEGORIES = Object.keys(CATALOG) as Category[]
 
 export const isCategory = (value: string | undefined): value is Category =>
   CATEGORIES.some((category) => category === value)
+
+export const fullName = (product: Product) => `${product.manufacturer} ${product.name}`

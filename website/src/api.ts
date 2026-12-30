@@ -52,7 +52,7 @@ export type Product = {
   manufacturer: string
   name: string
   part_number: string
-  /** With the rest of the Build. Null when there is nothing to compare it with. */
+  /** With the rest of the Build. Only in lists, and null when there is nothing to compare with. */
   compatibility: Compatibility | null
 } & (
   | { category: 'cpu'; specs: Specs<CpuSpec> }

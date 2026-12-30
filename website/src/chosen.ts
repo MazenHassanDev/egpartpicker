@@ -8,13 +8,13 @@ export type Chosen = Partial<Record<Category, number>>
 const KEY = 'build'
 
 // Kept in the browser so that a Build survives a reload and is shared between tabs.
-// `unsaved` takes over where the browser does not allow storage.
+// `unsaved` takes over when the browser refuses to store it.
 let unsaved: string | null = null
 const listeners = new Set<() => void>()
 
 function read() {
   try {
-    return localStorage.getItem(KEY)
+    return unsaved ?? localStorage.getItem(KEY)
   } catch {
     return unsaved
   }
@@ -49,6 +49,7 @@ export function choose(category: Category, id: number | undefined) {
   const saved = JSON.stringify({ ...parse(read()), [category]: id })
   try {
     localStorage.setItem(KEY, saved)
+    unsaved = null
   } catch {
     unsaved = saved
   }

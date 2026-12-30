@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { useProduct } from '../api'
-import { BuildButton, fullName } from '../BuildButtons'
-import { CATALOG } from '../catalog'
+import { BuildButton } from '../BuildButtons'
+import { CATALOG, fullName } from '../catalog'
 import { SpecValue } from '../SpecValue'
 import { NoData } from './status'
 

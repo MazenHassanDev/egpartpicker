@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { type Category, type Product, useProducts } from '../api'
-import { BuildButton, fullName } from '../BuildButtons'
-import { CATALOG, isCategory } from '../catalog'
+import { BuildButton } from '../BuildButtons'
+import { CATALOG, fullName, isCategory } from '../catalog'
 import { useChosen } from '../chosen'
 import { SpecValue } from '../SpecValue'
 import { OutcomeLabel, Reason } from '../Verdicts'
@@ -35,9 +35,9 @@ function ProductList({ category }: { category: Category }) {
 function ProductChoice({ category, products }: { category: Category; products: Product[] }) {
   const { t } = useTranslation()
   const [showsIncompatible, setShowsIncompatible] = useState(false)
-  const compatible = products.filter((product) => product.compatibility?.outcome !== 'incompatible')
-  const incompatibleCount = products.length - compatible.length
-  const shown = showsIncompatible ? products : compatible
+  const notIncompatible = products.filter((product) => product.compatibility?.outcome !== 'incompatible')
+  const incompatibleCount = products.length - notIncompatible.length
+  const shown = showsIncompatible ? products : notIncompatible
 
   return (
     <>
@@ -113,21 +113,23 @@ function ProductTable({ category, products }: { category: Category; products: Pr
   )
 }
 
-/** The Product's Outcome with the Build, and what decided it unless all is well. */
+/** The Product's Outcome with the Build, and every concern. If it is Incompatible, only why. */
 function ProductCompatibility({ product: { compatibility } }: { product: Product }) {
   if (!compatibility) return null
   const { outcome, verdicts } = compatibility
+  const concerns = verdicts.filter((verdict) =>
+    outcome === 'incompatible'
+      ? verdict.outcome === 'incompatible'
+      : verdict.outcome !== 'compatible',
+  )
   return (
     <>
       <OutcomeLabel outcome={outcome} />
-      {outcome !== 'compatible' &&
-        verdicts
-          .filter((verdict) => verdict.outcome === outcome)
-          .map((verdict) => (
-            <p key={verdict.rule}>
-              <Reason verdict={verdict} />
-            </p>
-          ))}
+      {concerns.map((verdict) => (
+        <p key={verdict.rule}>
+          <Reason verdict={verdict} />
+        </p>
+      ))}
     </>
   )
 }

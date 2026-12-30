@@ -72,8 +72,9 @@ def test_specs_left_blank_in_the_admin_make_a_build_unknown(client, catalog):
     assert build["compatibility"]["outcome"] == "unknown"
 
 
-def test_a_product_that_no_longer_exists_leaves_the_rest_of_the_build(client, ryzen_7600):
-    build = client.get(f"/api/build?cpu={ryzen_7600}&motherboard=999").json()
+@pytest.mark.parametrize("missing", [0, 999])
+def test_a_product_that_no_longer_exists_leaves_the_rest_of_the_build(client, ryzen_7600, missing):
+    build = client.get(f"/api/build?cpu={ryzen_7600}&motherboard={missing}").json()
 
     assert build["parts"]["cpu"]["id"] == ryzen_7600
     assert build["parts"]["motherboard"] is None

@@ -61,6 +61,7 @@ class ProductBase(Schema):
     manufacturer: str
     name: str
     part_number: str
+    # Only filled in when listing Products for a Build.
     compatibility: CompatibilityOut | None = None
 
     @staticmethod

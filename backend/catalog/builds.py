@@ -18,7 +18,9 @@ PRODUCTS = {
 def find_parts(chosen: dict[str, int | None]) -> dict[str, Product | None]:
     """The chosen Product of each category. None if nothing is chosen or it no longer exists."""
     return {
-        category: product_id and PRODUCTS[category].filter(pk=product_id).first()
+        category: PRODUCTS[category].filter(pk=product_id).first()
+        if product_id is not None
+        else None
         for category, product_id in chosen.items()
     }
 
@@ -45,12 +47,19 @@ def _build(parts):
 
 
 def _part(product):
-    socket = product.socket and product.socket.name
-    if isinstance(product, Cpu):
-        generation = product.generation and product.generation.name
-        return compatibility.Cpu(socket=socket, generation=generation)
+    return PARTS[product.category](product)
+
+
+def _cpu(product):
+    return compatibility.Cpu(
+        socket=product.socket and product.socket.name,
+        generation=product.generation and product.generation.name,
+    )
+
+
+def _motherboard(product):
     return compatibility.Motherboard(
-        socket=socket,
+        socket=product.socket and product.socket.name,
         bios_support={
             support.generation.name: compatibility.BiosSupport(
                 compatibility.BiosSupportLevel(support.level), support.minimum_version
@@ -58,3 +67,6 @@ def _part(product):
             for support in product.bios_support.all()
         },
     )
+
+
+PARTS = {Category.CPU: _cpu, Category.MOTHERBOARD: _motherboard}

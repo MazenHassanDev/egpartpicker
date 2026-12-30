@@ -9,5 +9,11 @@ export function OutcomeLabel({ outcome }: { outcome: Outcome }) {
 /** Why a Rule reached its verdict, in words. */
 export function Reason({ verdict }: { verdict: Verdict }) {
   const { t } = useTranslation()
-  return t(`reason.${verdict.reason}`, verdict.values)
+  const values = Object.fromEntries(
+    Object.entries(verdict.values).map(([name, value]) => [name, isolated(value)]),
+  )
+  return t(`reason.${verdict.reason}`, values)
 }
+
+/** Keeps "7D77v1D" in order within a right-to-left sentence, as <bdi> does for elements. */
+const isolated = (value: string | null) => value && `\u2068${value}\u2069`
