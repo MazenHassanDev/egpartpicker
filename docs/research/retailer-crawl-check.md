@@ -9,13 +9,13 @@ Findings for [#2](https://github.com/MazenHassanDev/egpartpicker/issues/2), chec
 | El Badr | **Crawl first** | `robots.txt` allows it, the terms do not mention crawling, and CPU part numbers are good |
 | Elnekhely Technology (backup) | **OK to crawl**, in place of Compumarts | Nothing found against it, and the site is built much like El Badr's |
 | Sigma Computer | **Ask permission first** | Good data, but its category pages contain what looks like a trap for scrapers |
-| Compumarts | **Do not crawl** unless they give us access | Every page tried returned a Cloudflare verification challenge |
+| Compumarts | **Do not crawl** unless they give us access | Every page tried, except `robots.txt`, returned a Cloudflare verification challenge |
 
 These are recommendations. See [Maintainer decision](#maintainer-decision).
 
 ## Method and limits
 
-- Pages were fetched in small numbers with `curl`, with a pause of about 6 seconds between requests to the same store. The first `robots.txt` was read before any other page.
+- Pages were fetched in small numbers with `curl`, with a pause of about 6 seconds between requests to the same Retailer. Each Retailer's `robots.txt` was read before its other pages.
 - No path disallowed by `robots.txt` was requested, and no block was bypassed.
 - Samples are small: 4-5 Listings per usable Retailer. They show where data appears, not how often it is filled in.
 - Only a home connection was tested. A hosted crawler may be treated differently.
@@ -61,7 +61,7 @@ JSON-LD `sku` and `mpn` were empty in all five. `model` is a part number for the
 
 Checked because Compumarts could not be used.
 
-**Terms:** [Terms & Conditions](https://www.elnekhelytechnology.com/terms). They cover changes to the terms, accounts and availability, and say nothing about crawling, automated access or reuse of content. Nearest wording:
+**Terms:** [Terms & Conditions](https://www.elnekhelytechnology.com/terms). They cover changes to the terms, accounts and availability, and say nothing about crawling, automated access or reuse of content. Continued use of the site after a change counts as "irrevocably" accepting the new terms, so they should be rechecked from time to time. Nearest wording on access:
 
 > [The store may] block the Website unannounced or put it out of service for maintenance, modification or improvement thereof
 
@@ -89,7 +89,7 @@ The field varies between Listings. On the 9800X3D, `mpn` held `LN152885`, which 
 
 ## Sigma Computer
 
-**Terms:** none found. The homepage links only to privacy, return, shipping and warranty policies. The [privacy policy](https://www.sigma-computer.com/en/pages/privacy-policy) was read and does not mention crawling. The other three were not opened.
+**Terms:** none found. The homepage links only to privacy, return, shipping and warranty policies. The [privacy policy](https://www.sigma-computer.com/en/pages/privacy-policy) was read and does not mention crawling. The [return](https://www.sigma-computer.com/en/pages/return-policy), [shipping](https://www.sigma-computer.com/en/pages/shipping-policy) and [warranty](https://www.sigma-computer.com/en/pages/warranty-policy) policies were not opened, so check them before crawling.
 
 **[`robots.txt`](https://www.sigma-computer.com/robots.txt):** category, search and Listing pages are allowed for general crawlers, with no crawl delay. `/api/` and `*.json` are disallowed, so the crawler must read HTML.
 
@@ -102,9 +102,9 @@ The field varies between Listings. On the 9800X3D, `mpn` held `LN152885`, which 
 | CPU | `https://www.sigma-computer.com/en/category/9f503b67-b433-4434-8879-ebd003dce713` | 124 |
 | Motherboard | `https://www.sigma-computer.com/en/category/9f503b04-6f11-402e-864c-9a3286af46ba` | 254 |
 
-The counts come from a page field misleadingly named `totalPages`. For CPUs it agrees with the 8 pages of 16 seen. The [item sitemap](https://sigma-computer.com/en/item/sitemap.xml) has exactly 2,000 entries, English and Arabic combined, and far fewer motherboards than the category, so it looks incomplete.
+The counts come from a page field misleadingly named `totalPages`. For CPUs it agrees with page 8, the last page at 16 per page, holding 12 Listings. The motherboard count was not confirmed this way. The [item sitemap](https://sigma-computer.com/en/item/sitemap.xml) has exactly 2,000 entries, English and Arabic combined, and far fewer motherboards than the category, so it looks incomplete.
 
-**Fields:** price, stock and specs are in the Listing page's JSON-LD. Out-of-stock Listings remain visible with a price.
+**Fields:** price and stock are on category cards and in the Listing page's JSON-LD, which also has specs. Out-of-stock Listings remain visible with a price.
 
 | Sample | Price (EGP) | Stock | JSON-LD `mpn` |
 |---|---|---|---|
@@ -113,13 +113,13 @@ The counts come from a page field misleadingly named `totalPages`. For CPUs it a
 | Gigabyte B550M K DDR4 | 4,849 | In | `Gigabyte-B550M-K` |
 | MSI PRO B850M-A WIFI | 8,950 | Out | `PRO B850M-A WIFI` |
 
-`mpn` always equalled the store's own SKU. None of these are real manufacturer part numbers, so Matches would rely on titles.
+`mpn` always equalled the Retailer's own SKU. None of these are real manufacturer part numbers, so Matches would rely on titles.
 
 ## Compumarts
 
-**Access:** the homepage, `/sitemap.xml` and `/agents.md` all returned HTTP 403 with a Cloudflare "Verifying your connection" challenge. Only `robots.txt` loaded. A normal Scrapy crawler would be blocked too, and we should not try to get past the challenge.
+**Access:** the homepage, `/sitemap.xml` and `/agents.md` all returned HTTP 403 with a Cloudflare "Verifying your connection" challenge. Only `robots.txt` loaded. The homepage had loaded normally earlier the same day, according to the note on #2, so the challenge may depend on the client or on timing. Only `curl` was tried, but a Scrapy crawler would probably be challenged too, since it does not run JavaScript. We should not try to get past the challenge.
 
-**Terms:** not read, because the pages are blocked. `robots.txt` points to [Shopify's terms](https://www.shopify.com/legal/terms), which were not reviewed. The maintainer can look for the store's own terms in a browser.
+**Terms:** not read, because the pages are blocked. `robots.txt` points to [Shopify's terms](https://www.shopify.com/legal/terms), which were not reviewed. The maintainer can look for the Retailer's own terms in a browser.
 
 **[`robots.txt`](https://www.compumarts.com/robots.txt):** `/products/` and `/collections/` pages are allowed, with no crawl delay. Sorted and multi-filter collection URLs are disallowed. It asks automated agents to use Shopify's own agent interfaces.
 
@@ -128,7 +128,7 @@ The counts come from a page field misleadingly named `totalPages`. For CPUs it a
 ## What this means for the crawler
 
 - Never treat a field named `mpn` as a real part number without checking. Store what was found and where, and let the maintainer confirm it in the Match.
-- Part numbers were missing for some motherboards at every Retailer checked, so the part number must stay optional on a Listing.
+- Part numbers were missing for one sampled motherboard at both El Badr and Elnekhely, and for every Sigma sample, so the part number must stay optional on a Listing.
 - An out-of-stock Listing still has a price, so read stock separately.
 - El Badr and Elnekhely both appear to run OpenCart with similar page markup, so their crawlers may be able to share code.
 
@@ -145,4 +145,4 @@ To be filled in by the maintainer before this is merged.
 
 **First Retailer to crawl:**
 
-If Elnekhely replaces Compumarts, the Retailers named in #1 need updating. If Sigma says no, the next backup to check is Baraka. The maintainer also still needs to confirm the stores' official addresses.
+If Elnekhely replaces Compumarts, the Retailers named in #1 need updating. If Sigma says no, the next backup to check is Baraka. The maintainer also still needs to confirm the Retailers' official addresses.
