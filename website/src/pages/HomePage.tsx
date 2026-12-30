@@ -8,6 +8,9 @@ export function HomePage() {
     <>
       <h1>{t('site.name')}</h1>
       <p>{t('site.intro')}</p>
+      <p>
+        <Link to="/build">{t('build.start')}</Link>
+      </p>
       <ul className="categories">
         {CATEGORIES.map((category) => (
           <li key={category}>

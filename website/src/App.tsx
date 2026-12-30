@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Route, Routes } from 'react-router'
 import { CATEGORIES } from './catalog'
+import { BuildPage } from './pages/BuildPage'
 import { CategoryPage } from './pages/CategoryPage'
 import { HomePage } from './pages/HomePage'
 import { ProductPage } from './pages/ProductPage'
@@ -23,11 +24,15 @@ export function App() {
             </NavLink>
           ))}
         </nav>
+        <NavLink to="/build" className="build-link">
+          {t('build.title')}
+        </NavLink>
       </header>
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/categories/:category" element={<CategoryPage />} />
+          <Route path="/build" element={<BuildPage />} />
           <Route path="/products/:id" element={<ProductPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

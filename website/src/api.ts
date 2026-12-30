@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import type { Chosen } from './chosen'
 
 /** A null spec is not known. */
 type Specs<Name extends string> = Record<Name, string | number | boolean | null>
 
 export type CpuSpec =
   | 'socket'
+  | 'generation'
   | 'cores'
   | 'threads'
   | 'base_clock_mhz'
@@ -25,17 +27,44 @@ export type MotherboardSpec =
 
 export type SpecName = CpuSpec | MotherboardSpec
 
+export type Outcome = 'compatible' | 'warning' | 'unknown' | 'incompatible'
+
+export type Verdict = {
+  outcome: Outcome
+  values: Record<string, string | null>
+} & (
+  | { rule: 'cpu_socket'; reason: 'socket_match' | 'socket_mismatch' | 'socket_unknown' }
+  | {
+      rule: 'bios_support'
+      reason:
+        | 'bios_any_version'
+        | 'bios_version_needed'
+        | 'bios_update_may_be_needed'
+        | 'bios_never_supports_cpu'
+        | 'bios_support_unknown'
+    }
+)
+
+export type Compatibility = { outcome: Outcome; verdicts: Verdict[] }
+
 export type Product = {
   id: number
   manufacturer: string
   name: string
   part_number: string
+  /** With the rest of the Build. Only in lists, and null when there is nothing to compare with. */
+  compatibility: Compatibility | null
 } & (
   | { category: 'cpu'; specs: Specs<CpuSpec> }
   | { category: 'motherboard'; specs: Specs<MotherboardSpec> }
 )
 
 export type Category = Product['category']
+
+export type Build = {
+  parts: Record<Category, Product | null>
+  compatibility: Compatibility | null
+}
 
 type Result<Data> =
   | { status: 'loading' }
@@ -68,8 +97,20 @@ function usePublicApi<Data>(path: string): Result<Data> {
   return latest?.path === path ? latest.result : { status: 'loading' }
 }
 
-export const useProducts = (category: Category) =>
-  usePublicApi<Product[]>(`/api/products?category=${category}`)
+function withQuery(path: string, parameters: Record<string, string | number>) {
+  const query = new URLSearchParams(
+    Object.entries(parameters).map(([name, value]) => [name, String(value)]),
+  )
+  return query.size ? `${path}?${query}` : path
+}
+
+export function useProducts(category: Category, chosen: Chosen) {
+  // The Build's own Product of this category would be replaced, so it plays no part.
+  const { [category]: _, ...others } = chosen
+  return usePublicApi<Product[]>(withQuery('/api/products', { category, ...others }))
+}
+
+export const useBuild = (chosen: Chosen) => usePublicApi<Build>(withQuery('/api/build', chosen))
 
 export const useProduct = (id: string) =>
   usePublicApi<Product>(`/api/products/${encodeURIComponent(id)}`)

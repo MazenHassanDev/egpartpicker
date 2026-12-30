@@ -10,6 +10,6 @@ def add_el_badr(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("catalog", "0003_listings")]
+    dependencies = [("catalog", "0004_listings")]
 
     operations = [migrations.RunPython(add_el_badr, migrations.RunPython.noop)]

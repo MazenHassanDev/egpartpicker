@@ -2,6 +2,8 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models.functions import Lower
 
+from compatibility import BiosSupportLevel as EngineLevel
+
 
 class Socket(models.Model):
     """A CPU socket. Kept as data so that supporting a new one needs no code change."""
@@ -9,6 +11,24 @@ class Socket(models.Model):
     name = models.CharField(max_length=20, unique=True)
 
     class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class CpuGeneration(models.Model):
+    """CPUs that a motherboard starts supporting with the same BIOS version."""
+
+    name = models.CharField(
+        max_length=50,
+        unique=True,
+        help_text="CPUs that motherboards support from the same BIOS version, such as "
+        "“Ryzen 7000”. Split a generation if some of its CPUs need a newer version.",
+    )
+
+    class Meta:
+        verbose_name = "CPU generation"
         ordering = ["name"]
 
     def __str__(self):
@@ -87,6 +107,9 @@ class Cpu(Product):
     CATEGORY = Category.CPU
 
     socket = known_or_missing(models.ForeignKey, Socket, on_delete=models.PROTECT)
+    generation = known_or_missing(
+        models.ForeignKey, CpuGeneration, on_delete=models.PROTECT, verbose_name="CPU generation"
+    )
     cores = positive_number()
     threads = positive_number()
     base_clock_mhz = positive_number("base clock (MHz)")
@@ -112,6 +135,49 @@ class Motherboard(Product):
     max_memory_gb = positive_number("maximum memory (GB)")
     m2_slots = known_or_missing(models.PositiveIntegerField, "M.2 slots")
     sata_ports = known_or_missing(models.PositiveIntegerField, "SATA ports")
+
+
+class BiosSupportLevel(models.TextChoices):
+    ANY_VERSION = EngineLevel.ANY_VERSION, "Works with every BIOS version"
+    NEWER_VERSION = EngineLevel.NEWER_VERSION, "Needs a newer BIOS version"
+    NEVER = EngineLevel.NEVER, "Never works"
+
+
+class BiosSupport(models.Model):
+    """Whether a motherboard's BIOS supports a CPU generation. Without a record, it is not known."""
+
+    motherboard = models.ForeignKey(
+        Motherboard, on_delete=models.CASCADE, related_name="bios_support"
+    )
+    generation = models.ForeignKey(
+        CpuGeneration, on_delete=models.PROTECT, verbose_name="CPU generation"
+    )
+    level = models.CharField("support", max_length=20, choices=BiosSupportLevel)
+    minimum_version = known_or_missing(
+        models.CharField,
+        "minimum BIOS version",
+        max_length=50,
+        help_text="Only when a newer version is needed. Leave blank if you cannot confirm it.",
+    )
+
+    class Meta:
+        verbose_name = "BIOS support"
+        verbose_name_plural = "BIOS support"
+        ordering = ["generation__name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["motherboard", "generation"], name="bios_support_once_per_generation"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(level=EngineLevel.NEWER_VERSION.value)
+                | models.Q(minimum_version__isnull=True),
+                name="minimum_bios_version_only_when_needed",
+                violation_error_message="Give a minimum version only when a newer one is needed.",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.generation}: {self.get_level_display()}"
 
 
 class Retailer(models.Model):

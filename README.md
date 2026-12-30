@@ -35,6 +35,12 @@ Code changes appear without a restart. After changing dependencies, run `docker 
 
 In the admin, add a CPU or a Motherboard. Leave a spec blank if you cannot confirm it: it is stored as missing, and the website shows "Not known". AM4 and AM5 are already there; add other sockets under Sockets.
 
+To check BIOS support, give each CPU a generation (create them under CPU generations), then list the generations a motherboard supports, and those it never will, at the bottom of its page. A generation that is not listed is Unknown.
+
+## Compatibility
+
+`backend/compatibility.py` holds every Rule, without Django. It returns reason codes and values; `website/src/locales/` turns each code into text, so a new reason needs an entry there and in `website/src/api.ts`.
+
 ## Crawl a Retailer
 
 ```sh

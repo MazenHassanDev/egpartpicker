@@ -6,7 +6,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("catalog", "0002_v1_sockets"),
+        ("catalog", "0003_bios_support"),
     ]
 
     operations = [

@@ -31,6 +31,7 @@ export const ryzen = {
   part_number: '100-100001015BOX',
   specs: {
     socket: 'AM5',
+    generation: 'Ryzen 7000',
     cores: 6,
     threads: 12,
     base_clock_mhz: 3800,
