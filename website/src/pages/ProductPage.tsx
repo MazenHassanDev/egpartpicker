@@ -1,0 +1,38 @@
+import { useTranslation } from 'react-i18next'
+import { Link, useParams } from 'react-router'
+import { useProduct } from '../api'
+import { CATALOG } from '../catalog'
+import { SpecValue } from '../SpecValue'
+import { NoData } from './status'
+
+export function ProductPage() {
+  const { t } = useTranslation()
+  const { id = '' } = useParams()
+  const result = useProduct(id)
+
+  if (result.status !== 'loaded') return <NoData status={result.status} />
+
+  const product = result.data
+  return (
+    <>
+      <Link to={`/categories/${product.category}`}>{t(`category.${product.category}`)}</Link>
+      <h1>
+        <bdi>{`${product.manufacturer} ${product.name}`}</bdi>
+      </h1>
+      <p>
+        {t('product.part_number')}: <bdi>{product.part_number}</bdi>
+      </p>
+      <h2>{t('product.specs')}</h2>
+      <dl className="specs">
+        {CATALOG[product.category].specs.map((name) => (
+          <div key={name}>
+            <dt>{t(`spec.${name}`)}</dt>
+            <dd>
+              <SpecValue product={product} name={name} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  )
+}

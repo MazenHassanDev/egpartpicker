@@ -1,0 +1,95 @@
+import { act, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import i18next from 'i18next'
+import { afterEach, describe, expect, test } from 'vitest'
+import { b650, publicApiIsDown, publicApiReturns, ryzen, visit } from './test/website'
+
+/** The value shown next to a spec's label. */
+async function spec(label: string) {
+  return (await screen.findByText(label, { selector: 'dt' })).nextElementSibling
+}
+
+describe('browsing', () => {
+  test('a visitor goes from the home page to a category to a Product', async () => {
+    publicApiReturns({ '/api/products?category=cpu': [ryzen], '/api/products/1': ryzen })
+    const visitor = userEvent.setup()
+    visit('/')
+
+    await visitor.click(screen.getAllByRole('link', { name: 'CPUs' })[0])
+    await visitor.click(await screen.findByRole('link', { name: 'AMD Ryzen 5 7600' }))
+
+    expect(await screen.findByRole('heading', { name: 'AMD Ryzen 5 7600' })).toBeVisible()
+    expect(screen.getByText('100-100001015BOX')).toBeVisible()
+  })
+
+  test('motherboards have their own category', async () => {
+    publicApiReturns({ '/api/products?category=motherboard': [b650] })
+    visit('/categories/motherboard')
+
+    expect(await screen.findByRole('heading', { name: 'Motherboards' })).toBeVisible()
+    expect(await screen.findByRole('link', { name: 'MSI PRO B650M-A WIFI' })).toBeVisible()
+  })
+
+  test('a category without Products says so', async () => {
+    publicApiReturns({ '/api/products?category=cpu': [] })
+    visit('/categories/cpu')
+
+    expect(await screen.findByText('No products here yet.')).toBeVisible()
+  })
+})
+
+describe('specs', () => {
+  test('are shown with their units', async () => {
+    publicApiReturns({ '/api/products/1': ryzen })
+    visit('/products/1')
+
+    expect(await spec('Socket')).toHaveTextContent('AM5')
+    expect(await spec('Boost clock')).toHaveTextContent('5.1 GHz')
+    expect(await spec('TDP')).toHaveTextContent('65 W')
+    expect(await spec('Integrated graphics')).toHaveTextContent('Yes')
+    expect(await spec('Cooler included')).toHaveTextContent('No')
+  })
+
+  test('that are missing are shown as not known, unlike zero', async () => {
+    publicApiReturns({ '/api/products/2': b650 })
+    visit('/products/2')
+
+    expect(await spec('Maximum memory')).toHaveTextContent('Not known')
+    expect(await spec('SATA ports')).toHaveTextContent(/^0$/)
+  })
+})
+
+describe('when something is wrong', () => {
+  test.each(['/products/999', '/categories/laptop', '/nowhere'])(
+    '%s is reported as not found',
+    async (address) => {
+      publicApiReturns({})
+      visit(address)
+
+      expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeVisible()
+    },
+  )
+
+  test('a failing API is not presented as an empty category', async () => {
+    publicApiIsDown()
+    visit('/categories/cpu')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('could not be loaded')
+    expect(screen.queryByText('No products here yet.')).not.toBeInTheDocument()
+  })
+})
+
+describe('reading direction', () => {
+  afterEach(() => act(() => i18next.changeLanguage('en')))
+
+  test('follows the language', async () => {
+    publicApiReturns({})
+    visit('/')
+    expect(document.documentElement).toHaveAttribute('dir', 'ltr')
+
+    await act(() => i18next.changeLanguage('ar'))
+
+    expect(document.documentElement).toHaveAttribute('dir', 'rtl')
+    expect(document.documentElement).toHaveAttribute('lang', 'ar')
+  })
+})

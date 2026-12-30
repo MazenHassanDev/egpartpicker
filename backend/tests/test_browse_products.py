@@ -1,0 +1,72 @@
+"""The maintainer enters Products through the admin; visitors read them through the public API."""
+
+import pytest
+
+pytestmark = pytest.mark.django_db
+
+
+def test_a_cpu_entered_in_the_admin_can_be_browsed(maintainer, client):
+    maintainer.add_product("cpu", name="Ryzen 5 7600", socket="AM5", cores="6")
+
+    [product] = client.get("/api/products?category=cpu").json()
+
+    assert product["name"] == "Ryzen 5 7600"
+    assert product["category"] == "cpu"
+    assert product["specs"]["socket"] == "AM5"
+    assert product["specs"]["cores"] == 6
+
+
+def test_a_category_lists_only_its_own_products(maintainer, client):
+    maintainer.add_product("cpu", name="Ryzen 5 7600")
+    maintainer.add_product("motherboard", name="PRO B650M-A WIFI", socket="AM5", memory_type="DDR5")
+
+    [product] = client.get("/api/products?category=motherboard").json()
+
+    assert product["name"] == "PRO B650M-A WIFI"
+    assert product["category"] == "motherboard"
+    assert product["specs"]["socket"] == "AM5"
+    assert product["specs"]["memory_type"] == "DDR5"
+
+
+@pytest.mark.parametrize("category", ["cpu", "motherboard"])
+def test_specs_left_blank_in_the_admin_are_missing(maintainer, client, category):
+    maintainer.add_product(category)
+
+    [product] = client.get(f"/api/products?category={category}").json()
+
+    assert product["specs"]
+    assert set(product["specs"].values()) == {None}
+
+
+def test_zero_and_no_are_known_values(maintainer, client):
+    maintainer.add_product("cpu", integrated_graphics="false")
+    maintainer.add_product("motherboard", sata_ports="0")
+
+    [cpu] = client.get("/api/products?category=cpu").json()
+    [motherboard] = client.get("/api/products?category=motherboard").json()
+
+    assert cpu["specs"]["integrated_graphics"] is False
+    assert motherboard["specs"]["sata_ports"] == 0
+
+
+def test_a_product_can_be_opened(maintainer, client):
+    maintainer.add_product("cpu", part_number="100-100001015BOX", socket="AM5")
+    maintainer.add_product("motherboard", part_number="7D77-001R", form_factor="Micro-ATX")
+
+    for category, spec, value in [
+        ("cpu", "socket", "AM5"),
+        ("motherboard", "form_factor", "Micro-ATX"),
+    ]:
+        [listed] = client.get(f"/api/products?category={category}").json()
+        opened = client.get(f"/api/products/{listed['id']}").json()
+
+        assert opened == listed
+        assert opened["specs"][spec] == value
+
+
+def test_an_unknown_product_is_not_found(client):
+    assert client.get("/api/products/999").status_code == 404
+
+
+def test_an_unknown_category_is_rejected(client):
+    assert client.get("/api/products?category=laptop").status_code == 422
