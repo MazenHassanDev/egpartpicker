@@ -38,6 +38,7 @@ function ProductTable({ category, products }: { category: Category; products: Pr
         <thead>
           <tr>
             <th scope="col">{t('category.product')}</th>
+            <th scope="col">{t('product.part_number')}</th>
             {summary.map((name) => (
               <th key={name} scope="col">
                 {t(`spec.${name}`)}
@@ -53,6 +54,9 @@ function ProductTable({ category, products }: { category: Category; products: Pr
                   <bdi>{`${product.manufacturer} ${product.name}`}</bdi>
                 </Link>
               </th>
+              <td>
+                <bdi>{product.part_number}</bdi>
+              </td>
               {summary.map((name) => (
                 <td key={name}>
                   <SpecValue product={product} name={name} />

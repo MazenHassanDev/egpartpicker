@@ -30,11 +30,20 @@ describe('browsing', () => {
     expect(await screen.findByRole('link', { name: 'MSI PRO B650M-A WIFI' })).toBeVisible()
   })
 
+  test('variants with the same name are told apart by part number', async () => {
+    const tray = { ...ryzen, id: 3, part_number: '100-000001015' }
+    publicApiReturns({ '/api/products?category=cpu': [ryzen, tray] })
+    visit('/categories/cpu')
+
+    expect(await screen.findByRole('cell', { name: '100-100001015BOX' })).toBeVisible()
+    expect(screen.getByRole('cell', { name: '100-000001015' })).toBeVisible()
+  })
+
   test('a category without Products says so', async () => {
     publicApiReturns({ '/api/products?category=cpu': [] })
     visit('/categories/cpu')
 
-    expect(await screen.findByText('No products here yet.')).toBeVisible()
+    expect(await screen.findByText('No Products here yet.')).toBeVisible()
   })
 })
 
@@ -75,7 +84,7 @@ describe('when something is wrong', () => {
     visit('/categories/cpu')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('could not be loaded')
-    expect(screen.queryByText('No products here yet.')).not.toBeInTheDocument()
+    expect(screen.queryByText('No Products here yet.')).not.toBeInTheDocument()
   })
 })
 

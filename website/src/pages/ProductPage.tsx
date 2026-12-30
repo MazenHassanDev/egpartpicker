@@ -19,11 +19,14 @@ export function ProductPage() {
       <h1>
         <bdi>{`${product.manufacturer} ${product.name}`}</bdi>
       </h1>
-      <p>
-        {t('product.part_number')}: <bdi>{product.part_number}</bdi>
-      </p>
       <h2>{t('product.specs')}</h2>
       <dl className="specs">
+        <div>
+          <dt>{t('product.part_number')}</dt>
+          <dd>
+            <bdi>{product.part_number}</bdi>
+          </dd>
+        </div>
         {CATALOG[product.category].specs.map((name) => (
           <div key={name}>
             <dt>{t(`spec.${name}`)}</dt>

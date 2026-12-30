@@ -33,7 +33,10 @@ class MemoryType(models.TextChoices):
 
 
 class Product(models.Model):
-    """What every category has in common. Each category's specs live in a subclass."""
+    """What every category has in common. Each category's specs live in a subclass.
+
+    Subclasses set CATEGORY. Create Products through a subclass, never directly.
+    """
 
     category = models.CharField(max_length=20, choices=Category, editable=False)
     manufacturer = models.CharField(max_length=100)
@@ -59,6 +62,11 @@ class Product(models.Model):
     def __str__(self):
         return f"{self.manufacturer} {self.name} ({self.part_number})"
 
+    def save(self, *args, **kwargs):
+        # A row loaded as a plain Product already knows its category.
+        self.category = getattr(self, "CATEGORY", self.category)
+        super().save(*args, **kwargs)
+
 
 def known_or_missing(field_class, *args, **kwargs):
     """A spec that may be missing.
@@ -68,7 +76,7 @@ def known_or_missing(field_class, *args, **kwargs):
     return field_class(*args, null=True, blank=True, **kwargs)
 
 
-def count_or_size(*args, **kwargs):
+def positive_number(*args, **kwargs):
     """A spec for which zero is always a typing mistake."""
     return known_or_missing(
         models.PositiveIntegerField, *args, validators=[MinValueValidator(1)], **kwargs
@@ -76,35 +84,31 @@ def count_or_size(*args, **kwargs):
 
 
 class Cpu(Product):
+    CATEGORY = Category.CPU
+
     socket = known_or_missing(models.ForeignKey, Socket, on_delete=models.PROTECT)
-    cores = count_or_size()
-    threads = count_or_size()
-    base_clock_mhz = count_or_size("base clock (MHz)")
-    boost_clock_mhz = count_or_size("boost clock (MHz)")
-    tdp_watts = count_or_size("TDP (W)")
+    cores = positive_number()
+    threads = positive_number()
+    base_clock_mhz = positive_number("base clock (MHz)")
+    boost_clock_mhz = positive_number("boost clock (MHz)")
+    tdp_watts = positive_number("TDP (W)")
     integrated_graphics = known_or_missing(models.BooleanField)
     cooler_included = known_or_missing(models.BooleanField)
 
     class Meta:
         verbose_name = "CPU"
 
-    def save(self, *args, **kwargs):
-        self.category = Category.CPU
-        super().save(*args, **kwargs)
-
 
 class Motherboard(Product):
+    CATEGORY = Category.MOTHERBOARD
+
     socket = known_or_missing(models.ForeignKey, Socket, on_delete=models.PROTECT)
     motherboard_chipset = known_or_missing(
         models.CharField, max_length=20, help_text="Such as “B650”."
     )
     form_factor = known_or_missing(models.CharField, max_length=20, choices=FormFactor)
     memory_type = known_or_missing(models.CharField, max_length=10, choices=MemoryType)
-    memory_slots = count_or_size()
-    max_memory_gb = count_or_size("maximum memory (GB)")
+    memory_slots = positive_number()
+    max_memory_gb = positive_number("maximum memory (GB)")
     m2_slots = known_or_missing(models.PositiveIntegerField, "M.2 slots")
     sata_ports = known_or_missing(models.PositiveIntegerField, "SATA ports")
-
-    def save(self, *args, **kwargs):
-        self.category = Category.MOTHERBOARD
-        super().save(*args, **kwargs)
