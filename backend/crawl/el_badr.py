@@ -1,0 +1,97 @@
+import re
+from decimal import Decimal
+from urllib.parse import urlsplit
+
+from catalog.models import Category
+
+from .reading import CategoryPage, FoundListing, Unreadable
+from .spider import RetailerSpider
+
+# "Coming soon" Listings cannot be bought, and El Badr styles them as out of stock.
+STOCK = {"In Stock": True, "Out Of Stock": False, "Coming soon": False}
+# Shown instead of a price on some Listings that are out of stock.
+PLACEHOLDER_PRICE = 1
+SHOWING = re.compile(r"Showing (\d+) to (\d+) of \d+ \((\d+) Pages\)")
+PRICE = re.compile(r"(\d{1,3}(?:,\d{3})*|\d+)(\.\d+)?\s*EGP")
+# How AMD and Intel part numbers start, unlike model names such as "i5-14400".
+CPU_PART_NUMBER = re.compile(r"(100-\d|BX|CM\d)\S+")
+
+
+class ElBadrSpider(RetailerSpider):
+    name = "el-badr"
+    home = "https://elbadrgroupeg.store/"
+    allowed_domains = ["elbadrgroupeg.store"]
+    categories = {
+        Category.CPU: f"{home}cpu",
+        Category.MOTHERBOARD: f"{home}?path=107_33",
+    }
+
+    def read_category(self, response, category):
+        showing = SHOWING.search(" ".join(response.css(".pagination-results ::text").getall()))
+        if not showing:
+            raise Unreadable("The page does not say which Listings it shows.")
+        first, last, page_count = map(int, showing.groups())
+
+        page = CategoryPage()
+        # Other parts of the page advertise Listings from any category.
+        cards = response.css(".main-products .product-layout")
+        if len(cards) != last - first + 1:
+            page.problems.append(
+                f"The page says it shows {last - first + 1} Listings, but {len(cards)} were found."
+            )
+        for card in cards:
+            title = text_of(card, ".name a")
+            try:
+                page.listings.append(self._read_card(card, title))
+            except Unreadable as problem:
+                page.problems.append(f"{title or 'A Listing without a title'}: {problem}")
+
+        start = self.categories[category]
+        separator = "&" if "?" in start else "?"
+        page.other_pages = [f"{start}{separator}page={n}" for n in range(2, page_count + 1)]
+        return page
+
+    def read_part_number(self, response, category):
+        details = response.css(".product-details .product-stats")
+        if not details:
+            raise Unreadable("The page does not have a Listing's details.")
+        if part_number := text_of(details, ".product-mpn span"):
+            return part_number
+        # Without an MPN, CPUs may have it as the model. Motherboards have the model's name there.
+        model = text_of(details, ".product-model span")
+        if category == Category.CPU and CPU_PART_NUMBER.fullmatch(model):
+            return model
+        return ""
+
+    def _read_card(self, card, title):
+        if not title:
+            raise Unreadable("There is no title.")
+
+        # The same Listing has several addresses, which differ only before its last part.
+        slug = urlsplit(card.css(".name a::attr(href)").get("")).path.rstrip("/").split("/")[-1]
+        if not slug:
+            raise Unreadable("There is no address that identifies it.")
+
+        stock = text_of(card, ".stat-stock span:not(.stats-label)")
+        if stock not in STOCK:
+            raise Unreadable(f"The stock is given as “{stock}”.")
+        in_stock = STOCK[stock]
+
+        shown = text_of(card, ".price-normal, .price-new")
+        price = PRICE.fullmatch(shown)
+        if not price:
+            raise Unreadable(f"The price is given as “{shown}”.")
+        price_egp = Decimal(price[0].removesuffix("EGP").replace(",", "").strip())
+        if price_egp <= PLACEHOLDER_PRICE:
+            if in_stock:
+                raise Unreadable(f"It is in stock for “{shown}”, which cannot be the price.")
+            price_egp = None
+
+        return FoundListing(
+            url=f"{self.home}{slug}", title=title, price_egp=price_egp, in_stock=in_stock
+        )
+
+
+def text_of(selector, css):
+    """The text of the first match, or "" if there is none."""
+    return " ".join(selector.css(css).xpath("string()").get("").split())

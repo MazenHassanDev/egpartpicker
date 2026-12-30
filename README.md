@@ -35,6 +35,16 @@ Code changes appear without a restart. After changing dependencies, run `docker 
 
 In the admin, add a CPU or a Motherboard. Leave a spec blank if you cannot confirm it: it is stored as missing, and the website shows "Not known". AM4 and AM5 are already there; add other sockets under Sockets.
 
+## Crawl a Retailer
+
+```sh
+docker compose exec backend python manage.py crawl el-badr
+```
+
+This collects El Badr's CPU and motherboard Listings. In the admin, Listings shows each one with its latest price and stock, and Crawl failures shows what could not be read. The crawler follows `robots.txt` and waits at least 5 seconds between pages, so the first crawl takes about 45 minutes and later ones about 4. The first is longer because each new Listing is opened once to look for its part number.
+
+If the Retailer says it is busy, the crawl stops and records it. Wait before trying again; the next crawl continues with the part numbers that are left.
+
 ## Tests
 
 With the services running:

@@ -1,0 +1,127 @@
+from asgiref.sync import sync_to_async
+from protego import Protego
+from scrapy import Request, Spider
+from scrapy.exceptions import CloseSpider, IgnoreRequest
+from scrapy.spidermiddlewares.httperror import HttpError
+
+from . import storage
+from .middleware import BUSY, RetailerBusy
+from .reading import Unreadable
+
+
+class RetailerSpider(Spider):
+    """Crawls one Retailer's categories. Subclasses say where they are and how to read them.
+
+    Category pages give the price and stock. A Listing's own page is opened only until its
+    part number has been looked for once, which keeps the daily crawl short.
+    """
+
+    home: str
+    categories: dict[str, str]
+
+    def read_category(self, response, category):
+        """Returns a CategoryPage, or raises Unreadable."""
+        raise NotImplementedError
+
+    def read_part_number(self, response, category):
+        """Returns "" if the page gives none, or raises Unreadable if it is not a Listing."""
+        raise NotImplementedError
+
+    def __init__(self, retailer, report, **kwargs):
+        super().__init__(**kwargs)
+        self.retailer = retailer
+        self.report = report
+        self.checked = set()
+
+    async def start(self):
+        # Scrapy treats a robots.txt it could not read as permission, so it is read here first.
+        # Scrapy then applies its rules to every later request.
+        yield Request(
+            f"{self.home}robots.txt",
+            self.parse_robots,
+            errback=self.robots_failed,
+            meta={
+                "handle_httpstatus_list": [404, 410],
+                # A second robots.txt request would wait forever for the first one to finish.
+                "dont_retry": True,
+                "dont_redirect": True,
+            },
+        )
+
+    async def parse_robots(self, response):
+        if response.status == 200:
+            self._follow_crawl_delay(response)
+        for category, url in self.categories.items():
+            yield self._category_request(url, category)
+
+    async def robots_failed(self, failure):
+        await self._record_failure(failure.request.url, describe(failure))
+        raise CloseSpider("robots_unreadable")
+
+    async def parse_category(self, response, category):
+        try:
+            page = self.read_category(response, category)
+        except Unreadable as problem:
+            await self._record_failure(response.url, str(problem))
+            return
+        for problem in page.problems:
+            await self._record_failure(response.url, problem)
+        for url in page.other_pages:
+            yield self._category_request(url, category)
+        for found in page.listings:
+            # Listings can move to a later page while we crawl, and so be seen twice.
+            if found.url in self.checked:
+                continue
+            self.checked.add(found.url)
+            listing = await sync_to_async(storage.store_check)(self.retailer, category, found)
+            self.report.checked += 1
+            if listing.details_read_at is None:
+                yield Request(
+                    listing.url,
+                    self.parse_listing,
+                    errback=self.page_failed,
+                    cb_kwargs={"listing": listing},
+                    # Prices first: they matter more if the crawl is cut short.
+                    priority=-1,
+                )
+
+    async def parse_listing(self, response, listing):
+        try:
+            part_number = self.read_part_number(response, listing.category)
+        except Unreadable as problem:
+            await self._record_failure(response.url, str(problem))
+            return
+        await sync_to_async(storage.store_part_number)(listing, part_number)
+
+    async def page_failed(self, failure):
+        if failure.check(RetailerBusy):
+            return
+        await self._record_failure(failure.request.url, describe(failure))
+        if failure.check(HttpError) and failure.value.response.status in BUSY:
+            raise CloseSpider("retailer_busy")
+
+    def _category_request(self, url, category):
+        return Request(
+            url,
+            self.parse_category,
+            errback=self.page_failed,
+            cb_kwargs={"category": category},
+        )
+
+    def _follow_crawl_delay(self, response):
+        rules = Protego.parse(response.text)
+        delay = rules.crawl_delay(self.settings["ROBOTSTXT_USER_AGENT"]) or 0
+        slot = self.crawler.engine.downloader.slots[response.meta["download_slot"]]
+        slot.delay = max(slot.delay, delay)
+
+    async def _record_failure(self, url, reason):
+        self.report.failures += 1
+        await sync_to_async(storage.store_failure)(self.retailer, url, reason)
+
+
+def describe(failure):
+    if failure.check(HttpError):
+        return f"The Retailer answered with HTTP {failure.value.response.status}."
+    if failure.check(IgnoreRequest):
+        return f"Not requested: {failure.getErrorMessage()}"
+    return f"The page could not be loaded: {failure.type.__name__}: {failure.getErrorMessage()}"

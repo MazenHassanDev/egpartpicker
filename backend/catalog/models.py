@@ -112,3 +112,98 @@ class Motherboard(Product):
     max_memory_gb = positive_number("maximum memory (GB)")
     m2_slots = known_or_missing(models.PositiveIntegerField, "M.2 slots")
     sata_ports = known_or_missing(models.PositiveIntegerField, "SATA ports")
+
+
+class Retailer(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    slug = models.SlugField(unique=True, help_text="Names the Retailer in the crawl command.")
+    website = models.URLField()
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class ListingQuerySet(models.QuerySet):
+    def with_latest_check(self):
+        """Adds the price, stock and time of each Listing's most recent check."""
+        latest = PriceCheck.objects.filter(listing=models.OuterRef("pk")).order_by(
+            "-checked_at", "-pk"
+        )
+        return self.annotate(
+            price_egp=models.Subquery(latest.values("price_egp")[:1]),
+            in_stock=models.Subquery(latest.values("in_stock")[:1]),
+            last_checked_at=models.Subquery(latest.values("checked_at")[:1]),
+        )
+
+
+class Listing(models.Model):
+    """A Retailer's page for something it sells, exactly as found.
+
+    Price and stock belong to its price checks, so that earlier ones are kept.
+    """
+
+    retailer = models.ForeignKey(Retailer, on_delete=models.PROTECT, related_name="listings")
+    url = models.URLField("URL", max_length=500)
+    title = models.CharField(max_length=500)
+    category = models.CharField(max_length=20, choices=Category)
+    part_number = models.CharField(
+        max_length=200, blank=True, help_text="As the Retailer gives it, which may be wrong."
+    )
+    details_read_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="When the Listing's own page was last read for its part number.",
+    )
+    first_seen_at = models.DateTimeField(auto_now_add=True)
+
+    objects = ListingQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["retailer", "title"]
+        constraints = [
+            models.UniqueConstraint(fields=["retailer", "url"], name="unique_url_per_retailer")
+        ]
+
+    def __str__(self):
+        return self.title
+
+
+class PriceCheck(models.Model):
+    """What a Listing's price and stock were at one time. Never changed afterwards."""
+
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name="price_checks")
+    price_egp = known_or_missing(
+        models.DecimalField,
+        "price (EGP)",
+        max_digits=10,
+        decimal_places=2,
+        help_text="Missing when an out-of-stock Listing shows no real price.",
+    )
+    in_stock = models.BooleanField()
+    checked_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["-checked_at", "-pk"]
+        indexes = [models.Index(fields=["listing", "-checked_at"])]
+
+    def __str__(self):
+        stock = "in stock" if self.in_stock else "out of stock"
+        return f"{self.price_egp or 'no price'}, {stock}"
+
+
+class CrawlFailure(models.Model):
+    """A page, or part of one, that a crawl could not read or understand."""
+
+    retailer = models.ForeignKey(Retailer, on_delete=models.CASCADE, related_name="crawl_failures")
+    url = models.URLField("URL", max_length=2000)
+    reason = models.TextField()
+    failed_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["-failed_at", "-pk"]
+
+    def __str__(self):
+        return f"{self.url}: {self.reason}"

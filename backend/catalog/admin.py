@@ -1,9 +1,10 @@
 from django.contrib import admin
 
-from .models import Cpu, Motherboard, Socket
+from .models import Cpu, CrawlFailure, Listing, Motherboard, PriceCheck, Retailer, Socket
 
 admin.site.site_header = "Egypt PC Part Picker"
 admin.site.register(Socket)
+admin.site.register(Retailer)
 
 
 @admin.register(Cpu, Motherboard)
@@ -32,3 +33,60 @@ class ProductAdmin(admin.ModelAdmin):
                 },
             ),
         ]
+
+
+class CollectedByCrawl:
+    """The maintainer can look at what the crawler stored, but not change it."""
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+class PriceCheckInline(CollectedByCrawl, admin.TabularInline):
+    model = PriceCheck
+    fields = ["checked_at", "price_egp", "in_stock"]
+
+
+@admin.register(Listing)
+class ListingAdmin(CollectedByCrawl, admin.ModelAdmin):
+    list_display = [
+        "title",
+        "retailer",
+        "category",
+        "price",
+        "in_stock",
+        "part_number",
+        "last_checked",
+    ]
+    list_filter = ["retailer", "category"]
+    list_select_related = ["retailer"]
+    search_fields = ["title", "part_number", "url"]
+    inlines = [PriceCheckInline]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).with_latest_check()
+
+    @admin.display(description="price (EGP)", ordering="price_egp")
+    def price(self, listing):
+        return listing.price_egp
+
+    @admin.display(boolean=True, ordering="in_stock")
+    def in_stock(self, listing):
+        return listing.in_stock
+
+    @admin.display(ordering="last_checked_at")
+    def last_checked(self, listing):
+        return listing.last_checked_at
+
+
+@admin.register(CrawlFailure)
+class CrawlFailureAdmin(CollectedByCrawl, admin.ModelAdmin):
+    list_display = ["failed_at", "retailer", "url", "reason"]
+    list_filter = ["retailer"]
+    list_select_related = ["retailer"]
