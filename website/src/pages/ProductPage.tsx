@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { useProduct } from '../api'
+import { BuildButton, fullName } from '../BuildButtons'
 import { CATALOG } from '../catalog'
 import { SpecValue } from '../SpecValue'
 import { NoData } from './status'
@@ -17,8 +18,9 @@ export function ProductPage() {
     <>
       <Link to={`/categories/${product.category}`}>{t(`category.${product.category}`)}</Link>
       <h1>
-        <bdi>{`${product.manufacturer} ${product.name}`}</bdi>
+        <bdi>{fullName(product)}</bdi>
       </h1>
+      <BuildButton product={product} />
       <h2>{t('product.specs')}</h2>
       <dl className="specs">
         <div>

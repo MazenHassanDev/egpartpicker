@@ -1,16 +1,14 @@
 from typing import Annotated, Literal
 
 from django.shortcuts import get_object_or_404
-from ninja import Field, Router, Schema
+from ninja import Field, Query, Router, Schema
 
-from .models import Category, Cpu, Motherboard, Product
+from compatibility import Outcome
+
+from .builds import PRODUCTS, evaluate, evaluate_each, find_parts
+from .models import Category, Product
 
 router = Router()
-
-MODELS = {
-    Category.CPU: Cpu,
-    Category.MOTHERBOARD: Motherboard,
-}
 
 
 class SocketedSpecs(Schema):
@@ -22,6 +20,7 @@ class SocketedSpecs(Schema):
 
 
 class CpuSpecs(SocketedSpecs):
+    generation: str | None
     cores: int | None
     threads: int | None
     base_clock_mhz: int | None
@@ -29,6 +28,10 @@ class CpuSpecs(SocketedSpecs):
     tdp_watts: int | None
     integrated_graphics: bool | None
     cooler_included: bool | None
+
+    @staticmethod
+    def resolve_generation(product):
+        return product.generation and product.generation.name
 
 
 class MotherboardSpecs(SocketedSpecs):
@@ -41,11 +44,24 @@ class MotherboardSpecs(SocketedSpecs):
     sata_ports: int | None
 
 
+class VerdictOut(Schema):
+    rule: str
+    outcome: Outcome
+    reason: str
+    values: dict[str, str | None]
+
+
+class CompatibilityOut(Schema):
+    outcome: Outcome
+    verdicts: list[VerdictOut]
+
+
 class ProductBase(Schema):
     id: int
     manufacturer: str
     name: str
     part_number: str
+    compatibility: CompatibilityOut | None = None
 
     @staticmethod
     def resolve_specs(product):
@@ -66,14 +82,50 @@ class MotherboardOut(ProductBase):
 ProductOut = Annotated[CpuOut | MotherboardOut, Field(discriminator="category")]
 
 
+class ChosenParts(Schema):
+    """The id of the Product chosen for each category of a Build."""
+
+    cpu: int | None = None
+    motherboard: int | None = None
+
+
+class PartsOut(Schema):
+    cpu: CpuOut | None
+    motherboard: MotherboardOut | None
+
+
+class BuildOut(Schema):
+    parts: PartsOut
+    compatibility: CompatibilityOut | None
+
+
 @router.get("/products", response=list[ProductOut])
-def list_products(request, category: Category):
-    """Every Product in a category. A spec that is null is not known."""
-    return MODELS[category].objects.select_related("socket")
+def list_products(request, category: Category, chosen: Query[ChosenParts]):
+    """Every Product in a category. A spec that is null is not known.
+
+    Given the parts of a Build, each Product says how it would do in that Build. `compatibility`
+    is null when there is nothing to compare it with.
+    """
+    products = list(PRODUCTS[category].all())
+    evaluations = evaluate_each(category, products, find_parts(chosen.dict()))
+    for product, evaluation in zip(products, evaluations, strict=True):
+        product.compatibility = evaluation
+    return products
 
 
 @router.get("/products/{int:product_id}", response=ProductOut)
 def get_product(request, product_id: int):
     """One Product of any category. A spec that is null is not known."""
     category = get_object_or_404(Product, pk=product_id).category
-    return MODELS[category].objects.select_related("socket").get(pk=product_id)
+    return PRODUCTS[category].get(pk=product_id)
+
+
+@router.get("/build", response=BuildOut)
+def get_build(request, chosen: Query[ChosenParts]):
+    """A Build's Products and whether they work together.
+
+    `compatibility` is null until there are Products to compare. A part is null when none is
+    chosen or the chosen Product no longer exists.
+    """
+    parts = find_parts(chosen.dict())
+    return {"parts": parts, "compatibility": evaluate(parts)}

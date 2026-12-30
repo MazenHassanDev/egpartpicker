@@ -76,3 +76,38 @@ def test_a_new_socket_needs_only_new_data(maintainer, client):
     maintainer.add_product("cpu", socket="AM6")
 
     assert only_product(client, "cpu")["specs"]["socket"] == "AM6"
+
+
+def test_a_cpu_generation_is_kept(maintainer, client):
+    maintainer.add_cpu_generation("Ryzen 7000")
+
+    maintainer.add_product("cpu", generation="Ryzen 7000")
+
+    assert only_product(client, "cpu")["specs"]["generation"] == "Ryzen 7000"
+
+
+@pytest.mark.parametrize("level", ["Works with every BIOS version", "Never works"])
+def test_a_minimum_bios_version_only_goes_with_needing_one(maintainer, level):
+    maintainer.add_cpu_generation("Ryzen 7000")
+
+    response = maintainer.submit_new_product(
+        "motherboard", bios_support=[("Ryzen 7000", level, "7D77v1D")]
+    )
+
+    assert response.status_code == 200
+    assert "minimum version" in str(response.context["errors"])
+
+
+def test_bios_support_is_recorded_once_per_cpu_generation(maintainer):
+    maintainer.add_cpu_generation("Ryzen 7000")
+
+    response = maintainer.submit_new_product(
+        "motherboard",
+        bios_support=[
+            ("Ryzen 7000", "Never works", ""),
+            ("Ryzen 7000", "Works with every BIOS version", ""),
+        ],
+    )
+
+    assert response.status_code == 200
+    assert response.context["errors"]

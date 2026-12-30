@@ -1,12 +1,12 @@
 from django.contrib import admin
 
-from .models import Cpu, Motherboard, Socket
+from .models import BiosSupport, Cpu, CpuGeneration, Motherboard, Socket
 
 admin.site.site_header = "Egypt PC Part Picker"
-admin.site.register(Socket)
+admin.site.register([Socket, CpuGeneration])
 
 
-@admin.register(Cpu, Motherboard)
+@admin.register(Cpu)
 class ProductAdmin(admin.ModelAdmin):
     list_display = ["name", "manufacturer", "part_number", "socket"]
     list_filter = ["manufacturer", "socket"]
@@ -32,3 +32,13 @@ class ProductAdmin(admin.ModelAdmin):
                 },
             ),
         ]
+
+
+class BiosSupportInline(admin.TabularInline):
+    model = BiosSupport
+    extra = 0
+
+
+@admin.register(Motherboard)
+class MotherboardAdmin(ProductAdmin):
+    inlines = [BiosSupportInline]

@@ -5,6 +5,7 @@ export const CATALOG: Record<Category, { specs: SpecName[]; summary: SpecName[] 
   cpu: {
     specs: [
       'socket',
+      'generation',
       'cores',
       'threads',
       'base_clock_mhz',
