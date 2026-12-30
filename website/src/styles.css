@@ -1,0 +1,107 @@
+/* Use logical properties only (inline/block, start/end), never left/right, so that the layout
+   mirrors itself when the page is right-to-left. */
+
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#1b1f24, #e7eaee);
+  --muted: light-dark(#5b6470, #a0a9b5);
+  --line: light-dark(#d8dde3, #363d47);
+  --surface: light-dark(#ffffff, #15181d);
+  --accent: light-dark(#0b5cad, #7db8f5);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface);
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  align-items: baseline;
+  padding: 1rem 1.5rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.site-name {
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+nav a.active {
+  font-weight: 600;
+}
+
+main {
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  padding: 1.5rem;
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.categories a {
+  display: block;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding-block: 0.6rem;
+  padding-inline: 0 1.5rem;
+  text-align: start;
+  border-block-end: 1px solid var(--line);
+}
+
+.specs > div {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) 1fr;
+  gap: 1rem;
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--line);
+}
+
+dt,
+thead th,
+.not-known {
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+}
+
+.not-known {
+  font-style: italic;
+}

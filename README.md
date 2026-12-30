@@ -1,0 +1,57 @@
+# Egypt PC Part Picker
+
+Helps people in Egypt put together a compatible PC and see which local stores sell each part, and for how much. `CONTEXT.md` defines the terms used throughout the project.
+
+- `backend/`: Django, with the maintainer's admin and the public API
+- `website/`: React and TypeScript, using only the public API
+
+## Run it locally
+
+You need Docker. From the repository root:
+
+```sh
+docker compose up
+```
+
+The first start takes a few minutes. The database is created and updated automatically.
+
+| What | Address |
+|---|---|
+| Website | http://localhost:5173 |
+| Admin | http://localhost:8000/admin/ |
+| API documentation | http://localhost:8000/api/docs |
+
+To log in to the admin, create an account once, in a second terminal:
+
+```sh
+docker compose exec backend python manage.py createsuperuser
+```
+
+Code changes appear without a restart. After changing dependencies, run `docker compose up --build --renew-anon-volumes`.
+
+`docker compose down` stops everything and keeps the data. Adding `--volumes` also deletes the local database.
+
+## Add Products
+
+In the admin, add a CPU or a Motherboard. Leave a spec blank if you cannot confirm it: it is stored as missing, and the website shows "Not known". AM4 and AM5 are already there; add other sockets under Sockets.
+
+## Tests
+
+With the services running:
+
+```sh
+docker compose exec backend pytest
+docker compose exec backend ruff check .
+docker compose exec website npm test
+docker compose exec website npm run typecheck
+```
+
+GitHub runs the same checks on every pull request.
+
+## Interface text and right-to-left
+
+All website text is in `website/src/locales/`, and TypeScript rejects a key that is not there. Styles use logical properties (`margin-inline`, `text-align: start`), never left or right. To check a screen right-to-left, run this in the browser console:
+
+```js
+document.documentElement.dir = 'rtl'
+```

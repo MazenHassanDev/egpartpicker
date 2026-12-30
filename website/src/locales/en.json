@@ -1,0 +1,48 @@
+{
+  "site": {
+    "name": "Egypt PC Part Picker",
+    "categories": "Categories",
+    "intro": "Browse PC parts and compare their specs."
+  },
+  "category": {
+    "cpu": "CPUs",
+    "motherboard": "Motherboards",
+    "empty": "No Products here yet.",
+    "product": "Product"
+  },
+  "product": {
+    "specs": "Specs",
+    "part_number": "Part number"
+  },
+  "spec": {
+    "socket": "Socket",
+    "cores": "Cores",
+    "threads": "Threads",
+    "base_clock_mhz": "Base clock",
+    "boost_clock_mhz": "Boost clock",
+    "tdp_watts": "TDP",
+    "integrated_graphics": "Integrated graphics",
+    "cooler_included": "Cooler included",
+    "motherboard_chipset": "Motherboard chipset",
+    "form_factor": "Form factor",
+    "memory_type": "Memory type",
+    "memory_slots": "Memory slots",
+    "max_memory_gb": "Maximum memory",
+    "m2_slots": "M.2 slots",
+    "sata_ports": "SATA ports"
+  },
+  "spec_value": {
+    "not_known": "Not known",
+    "yes": "Yes",
+    "no": "No",
+    "gigahertz": "{{amount}} GHz",
+    "gigabytes": "{{amount}} GB",
+    "watts": "{{amount}} W"
+  },
+  "status": {
+    "loading": "Loading…",
+    "failed": "This page could not be loaded. Please try again in a moment.",
+    "not_found": "Page not found",
+    "back_home": "Back to the home page"
+  }
+}

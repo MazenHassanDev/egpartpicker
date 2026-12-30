@@ -1,0 +1,49 @@
+# Local development only. The passwords and keys here are not secrets.
+name: egpartpicker
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: egpartpicker
+      POSTGRES_USER: egpartpicker
+      POSTGRES_PASSWORD: egpartpicker
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "egpartpicker"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build: ./backend
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DJANGO_SECRET_KEY: local-development-only
+      DJANGO_DEBUG: "1"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      POSTGRES_HOST: db
+      POSTGRES_PASSWORD: egpartpicker
+    volumes:
+      - ./backend:/app
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  website:
+    build: ./website
+    environment:
+      API_ORIGIN: http://backend:8000
+    volumes:
+      - ./website:/app
+      - /app/node_modules
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:

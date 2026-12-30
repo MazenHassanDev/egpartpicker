@@ -1,0 +1,60 @@
+import { render } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { vi } from 'vitest'
+import { App } from '../App'
+import '../i18n'
+
+/** Stands in for the public API. Anything not listed is answered with a 404. */
+export function publicApiReturns(responses: Record<string, unknown>) {
+  vi.stubGlobal('fetch', async (url: string) =>
+    url in responses ? Response.json(responses[url]) : new Response('Not Found', { status: 404 }),
+  )
+}
+
+export function publicApiIsDown() {
+  vi.stubGlobal('fetch', async () => new Response('Server Error', { status: 500 }))
+}
+
+export function visit(address: string) {
+  return render(
+    <MemoryRouter initialEntries={[address]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+export const ryzen = {
+  id: 1,
+  category: 'cpu',
+  manufacturer: 'AMD',
+  name: 'Ryzen 5 7600',
+  part_number: '100-100001015BOX',
+  specs: {
+    socket: 'AM5',
+    cores: 6,
+    threads: 12,
+    base_clock_mhz: 3800,
+    boost_clock_mhz: 5100,
+    tdp_watts: 65,
+    integrated_graphics: true,
+    cooler_included: false,
+  },
+}
+
+export const b650 = {
+  id: 2,
+  category: 'motherboard',
+  manufacturer: 'MSI',
+  name: 'PRO B650M-A WIFI',
+  part_number: '7D77-001R',
+  specs: {
+    socket: 'AM5',
+    motherboard_chipset: 'B650',
+    form_factor: 'Micro-ATX',
+    memory_type: 'DDR5',
+    memory_slots: 4,
+    max_memory_gb: null,
+    m2_slots: 2,
+    sata_ports: 0,
+  },
+}

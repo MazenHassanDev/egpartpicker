@@ -1,0 +1,36 @@
+import type { Category, CpuSpec, MotherboardSpec, SpecName } from './api'
+
+/** The specs of each category in display order. `summary` specs also appear in the category's list. */
+export const CATALOG: Record<Category, { specs: SpecName[]; summary: SpecName[] }> = {
+  cpu: {
+    specs: [
+      'socket',
+      'cores',
+      'threads',
+      'base_clock_mhz',
+      'boost_clock_mhz',
+      'tdp_watts',
+      'integrated_graphics',
+      'cooler_included',
+    ] satisfies CpuSpec[],
+    summary: ['socket', 'cores', 'boost_clock_mhz'] satisfies CpuSpec[],
+  },
+  motherboard: {
+    specs: [
+      'socket',
+      'motherboard_chipset',
+      'form_factor',
+      'memory_type',
+      'memory_slots',
+      'max_memory_gb',
+      'm2_slots',
+      'sata_ports',
+    ] satisfies MotherboardSpec[],
+    summary: ['socket', 'form_factor', 'memory_type'] satisfies MotherboardSpec[],
+  },
+}
+
+export const CATEGORIES = Object.keys(CATALOG) as Category[]
+
+export const isCategory = (value: string | undefined): value is Category =>
+  CATEGORIES.some((category) => category === value)
