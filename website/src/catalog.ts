@@ -3,8 +3,10 @@ import type {
   Category,
   CoolerSpec,
   CpuSpec,
+  GraphicsCardSpec,
   MemorySpec,
   MotherboardSpec,
+  PowerSupplySpec,
   Product,
   SpecName,
   StorageSpec,
@@ -49,18 +51,27 @@ export const CATALOG: Record<Category, { specs: SpecName[]; summary: SpecName[] 
     ] satisfies MemorySpec[],
     summary: ['memory_type', 'capacity_gb', 'modules', 'speed_mts'] satisfies MemorySpec[],
   },
+  graphics_card: {
+    specs: ['chipset', 'memory_gb', 'length_mm', 'power_watts'] satisfies GraphicsCardSpec[],
+    summary: ['chipset', 'memory_gb', 'length_mm'] satisfies GraphicsCardSpec[],
+  },
   storage: {
     specs: ['storage_type', 'connection', 'capacity_gb'] satisfies StorageSpec[],
     summary: ['storage_type', 'connection', 'capacity_gb'] satisfies StorageSpec[],
   },
+  power_supply: {
+    specs: ['capacity_watts'] satisfies PowerSupplySpec[],
+    summary: ['capacity_watts'] satisfies PowerSupplySpec[],
+  },
   case: {
     specs: [
       'largest_motherboard',
+      'max_graphics_card_mm',
       'max_cooler_height_mm',
       'max_radiator_120_mm',
       'max_radiator_140_mm',
     ] satisfies CaseSpec[],
-    summary: ['largest_motherboard', 'max_cooler_height_mm'] satisfies CaseSpec[],
+    summary: ['largest_motherboard', 'max_graphics_card_mm', 'max_cooler_height_mm'] satisfies CaseSpec[],
   },
   cooler: {
     specs: ['cooler_type', 'sockets', 'height_mm', 'radiator_mm'] satisfies CoolerSpec[],
@@ -77,3 +88,7 @@ export const isCategory = (value: string | undefined): value is Category =>
   CATEGORIES.some((category) => category === value)
 
 export const fullName = (product: Product) => `${product.manufacturer} ${product.name}`
+
+/** Where the graphics cards that share a Chipset are listed. */
+export const chipsetAddress = (chipset: string) =>
+  `/categories/graphics_card?${new URLSearchParams({ chipset })}`

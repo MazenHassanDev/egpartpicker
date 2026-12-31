@@ -9,9 +9,11 @@ import {
   lancool,
   publicApiIsDown,
   publicApiReturns,
+  rm750e,
   ryzen,
   ssd,
   visit,
+  windforce,
 } from './test/website'
 
 const b450 = { ...b650, id: 3, name: 'B450 TOMAHAWK', part_number: '7C02-020R' }
@@ -56,14 +58,16 @@ const nothingChosen = {
   cpu: null,
   motherboard: null,
   memory: null,
+  graphics_card: null,
   storage: [],
+  power_supply: null,
   case: null,
   cooler: null,
 }
 
 const nothingPriced: BuildPrice = {
   total_egp: null,
-  offers: { cpu: null, motherboard: null, memory: null, storage: [], case: null, cooler: null },
+  offers: nothingChosen,
   some_parts_unpriced: false,
 }
 
@@ -76,6 +80,7 @@ const build = (
   parts: { ...nothingChosen, cpu, motherboard },
   compatibility,
   reminders: [] as string[],
+  missing: [] as string[],
   price,
 })
 
@@ -474,6 +479,7 @@ describe('memory and storage', () => {
     parts: { ...nothingChosen, storage },
     compatibility,
     reminders: [],
+    missing: [],
     price: {
       total_egp,
       offers: { ...nothingPriced.offers, storage: offers },
@@ -664,6 +670,14 @@ describe('cases and coolers', () => {
       'cooler_may_be_needed',
       'Whether this CPU comes with a cooler is not known. You may need to add one.',
     ],
+    [
+      'no_display_output',
+      'This CPU has no integrated graphics, so nothing can produce a picture. Remember to add a graphics card.',
+    ],
+    [
+      'graphics_card_may_be_needed',
+      'Whether this CPU has integrated graphics is not known. You may need to add a graphics card to get a picture.',
+    ],
   ])('a Build with the reminder %s says so without changing its Outcome', async (code, text) => {
     localStorage.setItem('build', JSON.stringify({ cpu: 1, motherboard: 2 }))
     publicApiReturns({
@@ -683,4 +697,94 @@ describe('cases and coolers', () => {
     await part('Compatibility')
     expect(screen.queryByRole('region', { name: 'Reminders' })).not.toBeInTheDocument()
   })
+})
+
+describe('graphics cards and power supplies', () => {
+  const complete = {
+    ...build(ryzen, null, {
+      outcome: 'warning',
+      verdicts: [
+        verdict('graphics_card_length', 'warning', 'graphics_card_fits_tightly', {
+          length_mm: '282',
+          max_graphics_card_mm: '285',
+        }),
+        verdict('power_supply_wattage', 'warning', 'little_power_to_spare', {
+          capacity_watts: '450',
+          estimated_watts: '390',
+          recommended_watts: '507',
+        }),
+      ],
+    }),
+    parts: { ...nothingChosen, cpu: ryzen, graphics_card: windforce, power_supply: rm750e },
+  }
+
+  test('can be added, and are judged with the relevant numbers', async () => {
+    localStorage.setItem('build', JSON.stringify({ cpu: 1 }))
+    publicApiReturns({
+      ...responses,
+      '/api/products?category=graphics_card&cpu=1': [windforce],
+      '/api/build?cpu=1&graphics_card=10': {
+        ...build(ryzen, null),
+        parts: { ...nothingChosen, cpu: ryzen, graphics_card: windforce },
+      },
+      '/api/products?category=power_supply&cpu=1&graphics_card=10': [rm750e],
+      '/api/build?cpu=1&graphics_card=10&power_supply=11': complete,
+    })
+    visit('/build')
+
+    await click('link', 'Choose a graphics card')
+    await click('button', 'Add to Build: Gigabyte RTX 5070 WINDFORCE')
+    await click('link', 'Choose a power supply')
+    await click('button', 'Add to Build: Corsair RM750e')
+
+    expect(
+      (await part('Graphics card')).getByRole('link', { name: 'Gigabyte RTX 5070 WINDFORCE' }),
+    ).toBeVisible()
+    expect((await part('Power supply')).getByRole('link', { name: 'Corsair RM750e' })).toBeVisible()
+    const compatibility = await part('Compatibility')
+    expect(
+      compatibility.getByText(
+        `The graphics card is ${isolated('282')} mm long, and the case has room for only ${isolated('285')} mm. It should fit, but very tightly.`,
+      ),
+    ).toBeVisible()
+    expect(
+      compatibility.getByText(
+        `The power supply gives ${isolated('450')} W. That covers the ${isolated('390')} W we estimate your parts need, but we recommend at least ${isolated('507')} W.`,
+      ),
+    ).toBeVisible()
+  })
+})
+
+describe('what a Build still misses', () => {
+  test('is listed by category', async () => {
+    publicApiReturns({
+      ...responses,
+      '/api/build': { ...build(null, null), missing: ['graphics_card', 'power_supply'] },
+    })
+    visit('/build')
+
+    expect((await part('Still missing')).getByText('Graphics card, Power supply')).toBeVisible()
+  })
+
+  test('is nothing once every part is chosen', async () => {
+    publicApiReturns(responses)
+    visit('/build')
+
+    expect(
+      (await part('Still missing')).getByText(/You have chosen every part this Build needs/),
+    ).toBeVisible()
+  })
+})
+
+test('the Build page lists what is not checked', async () => {
+  publicApiReturns(responses)
+  visit('/build')
+
+  const notChecked = await part('What we do not check')
+  expect(notChecked.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+    'Whether tall memory gets in the way of the cooler',
+    'Whether the power supply has the exact connectors your parts need',
+    'Whether the motherboard’s manufacturer has tested your memory kit with it',
+    'Whether using a storage slot turns off other slots or ports on the motherboard',
+  ])
 })

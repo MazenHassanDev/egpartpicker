@@ -8,9 +8,13 @@
     "cpu": "CPUs",
     "motherboard": "Motherboards",
     "memory": "Memory",
+    "graphics_card": "Graphics cards",
     "storage": "Storage",
+    "power_supply": "Power supplies",
     "case": "Cases",
     "cooler": "Coolers",
+    "with_chipset": "{{chipset}} graphics cards",
+    "every_chipset": "See graphics cards with any Chipset",
     "empty": "No Products here yet.",
     "product": "Product",
     "show_incompatible": "Show Incompatible Products ({{amount}})",
@@ -18,7 +22,8 @@
   },
   "product": {
     "specs": "Specs",
-    "part_number": "Part number"
+    "part_number": "Part number",
+    "same_chipset": "See every {{chipset}} graphics card"
   },
   "offer": {
     "title": "Offers",
@@ -55,9 +60,15 @@
     "capacity_gb": "Capacity",
     "speed_mts": "Speed",
     "cas_latency": "CAS latency",
+    "chipset": "Chipset",
+    "memory_gb": "Memory",
+    "length_mm": "Length",
+    "power_watts": "Power draw",
     "storage_type": "Type",
     "connection": "Connection",
+    "capacity_watts": "Wattage",
     "largest_motherboard": "Largest motherboard",
+    "max_graphics_card_mm": "Maximum graphics card length",
     "max_cooler_height_mm": "Maximum cooler height",
     "max_radiator_120_mm": "Largest radiator (120 mm fans)",
     "max_radiator_140_mm": "Largest radiator (140 mm fans)",
@@ -86,7 +97,9 @@
     "cpu": "CPU",
     "motherboard": "Motherboard",
     "memory": "Memory",
+    "graphics_card": "Graphics card",
     "storage": "Storage",
+    "power_supply": "Power supply",
     "case": "Case",
     "cooler": "Cooler"
   },
@@ -95,13 +108,19 @@
     "start": "Start a Build",
     "compatibility": "Compatibility",
     "reminders": "Reminders",
+    "missing": "Still missing",
+    "nothing_missing": "Nothing. You have chosen every part this Build needs.",
+    "not_checked": "What we do not check",
+    "check_yourself": "Look into these yourself before you buy:",
     "nothing_to_check": "Nothing to compare yet. Add parts that have to fit each other, such as a CPU and a motherboard.",
     "no_longer_listed": "The Product you chose is no longer listed.",
     "choose": {
       "cpu": "Choose a CPU",
       "motherboard": "Choose a motherboard",
       "memory": "Choose a memory kit",
+      "graphics_card": "Choose a graphics card",
       "storage": "Choose a storage drive",
+      "power_supply": "Choose a power supply",
       "case": "Choose a case",
       "cooler": "Choose a cooler"
     },
@@ -109,6 +128,8 @@
       "cpu": "Replace the CPU",
       "motherboard": "Replace the motherboard",
       "memory": "Replace the memory kit",
+      "graphics_card": "Replace the graphics card",
+      "power_supply": "Replace the power supply",
       "case": "Replace the case",
       "cooler": "Replace the cooler"
     },
@@ -142,11 +163,15 @@
     "storage_slots": "Storage connections",
     "motherboard_size": "Motherboard size",
     "cooler_socket": "Cooler socket",
-    "cooler_size": "Cooler size"
+    "cooler_size": "Cooler size",
+    "graphics_card_length": "Graphics card length",
+    "power_supply_wattage": "Power supply wattage"
   },
   "reminder": {
     "no_cooler": "This CPU comes without a cooler. Remember to add one.",
-    "cooler_may_be_needed": "Whether this CPU comes with a cooler is not known. You may need to add one."
+    "cooler_may_be_needed": "Whether this CPU comes with a cooler is not known. You may need to add one.",
+    "no_display_output": "This CPU has no integrated graphics, so nothing can produce a picture. Remember to add a graphics card.",
+    "graphics_card_may_be_needed": "Whether this CPU has integrated graphics is not known. You may need to add a graphics card to get a picture."
   },
   "reason": {
     "socket_match": "The CPU and motherboard both use socket {{cpu_socket}}.",
@@ -184,7 +209,21 @@
     "radiator_too_long": "The cooler has a {{radiator_mm}} mm radiator, but the case holds at most {{max_radiator_mm}} mm of that width.",
     "no_place_for_radiator": "The cooler has a {{radiator_mm}} mm radiator, but the case holds none of that width.",
     "radiator_size_unknown": "The size of the cooler’s radiator, the largest the case holds, or both are not known.",
-    "cooler_type_unknown": "Whether this is an air or a liquid cooler is not known, so its fit in the case is not either."
+    "cooler_type_unknown": "Whether this is an air or a liquid cooler is not known, so its fit in the case is not either.",
+    "graphics_card_fits": "The graphics card is {{length_mm}} mm long, and the case has room for {{max_graphics_card_mm}} mm.",
+    "graphics_card_fits_tightly": "The graphics card is {{length_mm}} mm long, and the case has room for only {{max_graphics_card_mm}} mm. It should fit, but very tightly.",
+    "graphics_card_too_long": "The graphics card is {{length_mm}} mm long, but the case has room for {{max_graphics_card_mm}} mm.",
+    "graphics_card_length_unknown": "The length of the graphics card, the room in the case, or both are not known.",
+    "enough_power": "The power supply gives {{capacity_watts}} W. We estimate that your parts need {{estimated_watts}} W and recommend at least {{recommended_watts}} W.",
+    "little_power_to_spare": "The power supply gives {{capacity_watts}} W. That covers the {{estimated_watts}} W we estimate your parts need, but we recommend at least {{recommended_watts}} W.",
+    "not_enough_power": "The power supply gives {{capacity_watts}} W, but we estimate that your parts need at least {{estimated_watts}} W.",
+    "power_need_unknown": "The wattage of the power supply, the power your parts need, or both are not known."
+  },
+  "not_checked": {
+    "memory_height": "Whether tall memory gets in the way of the cooler",
+    "power_connectors": "Whether the power supply has the exact connectors your parts need",
+    "tested_memory": "Whether the motherboard’s manufacturer has tested your memory kit with it",
+    "shared_storage_slots": "Whether using a storage slot turns off other slots or ports on the motherboard"
   },
   "status": {
     "loading": "Loading…",

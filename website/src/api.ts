@@ -30,10 +30,15 @@ export type MotherboardSpec =
 
 export type MemorySpec = 'memory_type' | 'modules' | 'capacity_gb' | 'speed_mts' | 'cas_latency'
 
+export type GraphicsCardSpec = 'chipset' | 'memory_gb' | 'length_mm' | 'power_watts'
+
 export type StorageSpec = 'storage_type' | 'connection' | 'capacity_gb'
+
+export type PowerSupplySpec = 'capacity_watts'
 
 export type CaseSpec =
   | 'largest_motherboard'
+  | 'max_graphics_card_mm'
   | 'max_cooler_height_mm'
   /** Zero when the case is known to hold no radiator of that width. */
   | 'max_radiator_120_mm'
@@ -45,7 +50,9 @@ export type SpecName =
   | CpuSpec
   | MotherboardSpec
   | MemorySpec
+  | GraphicsCardSpec
   | StorageSpec
+  | PowerSupplySpec
   | CaseSpec
   | CoolerSpec
 
@@ -108,10 +115,30 @@ export type Verdict = {
         | 'radiator_size_unknown'
         | 'cooler_type_unknown'
     }
+  | {
+      rule: 'graphics_card_length'
+      reason:
+        | 'graphics_card_fits'
+        | 'graphics_card_fits_tightly'
+        | 'graphics_card_too_long'
+        | 'graphics_card_length_unknown'
+    }
+  | {
+      rule: 'power_supply_wattage'
+      reason:
+        | 'enough_power'
+        | 'little_power_to_spare'
+        | 'not_enough_power'
+        | 'power_need_unknown'
+    }
 )
 
 /** Something the Build seems to lack. It does not change the Outcome. */
-export type Reminder = 'no_cooler' | 'cooler_may_be_needed'
+export type Reminder =
+  | 'no_cooler'
+  | 'cooler_may_be_needed'
+  | 'no_display_output'
+  | 'graphics_card_may_be_needed'
 
 export type Compatibility = { outcome: Outcome; verdicts: Verdict[] }
 
@@ -140,7 +167,12 @@ export type Product = {
   | { category: 'cpu'; specs: Specs<CpuSpec> }
   | { category: 'motherboard'; specs: Specs<MotherboardSpec> }
   | { category: 'memory'; specs: Specs<MemorySpec> }
+  | {
+      category: 'graphics_card'
+      specs: Specs<Exclude<GraphicsCardSpec, 'chipset'>> & { chipset: string | null }
+    }
   | { category: 'storage'; specs: Specs<StorageSpec> }
+  | { category: 'power_supply'; specs: Specs<PowerSupplySpec> }
   | { category: 'case'; specs: Specs<CaseSpec> }
   | {
       category: 'cooler'
@@ -170,6 +202,8 @@ export type Build = {
   parts: PerPart<Product>
   compatibility: Compatibility | null
   reminders: Reminder[]
+  /** Categories still to choose from, without what the CPU makes optional. */
+  missing: Category[]
   price: BuildPrice
 }
 
@@ -213,12 +247,17 @@ function withQuery(path: string, parameters: string[][]) {
   return query.size ? `${path}?${query}` : path
 }
 
-export function useProducts(category: Category, chosen: Chosen) {
+/** Given the name of a Chipset, only the graphics cards that share it. */
+export function useProducts(category: Category, chosen: Chosen, chipset: string | null) {
   // The Build's own Product of this category would be replaced, so it plays no part. Storage
   // drives are added to those already there.
   const others = allowsSeveral(category) ? chosen : { ...chosen, [category]: undefined }
   return usePublicApi<Product[]>(
-    withQuery('/api/products', [['category', category], ...asQuery(others)]),
+    withQuery('/api/products', [
+      ['category', category],
+      ...(chipset === null ? [] : [['chipset', chipset]]),
+      ...asQuery(others),
+    ]),
   )
 }
 

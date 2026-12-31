@@ -11,19 +11,26 @@ from compatibility import (
     CoolerType,
     Cpu,
     FormFactor,
+    GraphicsCard,
+    Limits,
     Memory,
     Motherboard,
     Outcome,
+    PowerSupply,
     Reminder,
     Storage,
     StorageConnection,
     evaluate,
+    missing_parts,
     reminders,
 )
 
+# Chosen by these tests, so that they hold whatever the starting values are.
+LIMITS = Limits(tight_fit_mm=10, power_margin_percent=30)
+
 
 def verdict_of(rule, **parts):
-    evaluation = evaluate(Build(**parts))
+    evaluation = evaluate(Build(**parts), LIMITS)
     [verdict] = [verdict for verdict in evaluation.verdicts if verdict.rule == rule]
     return verdict
 
@@ -441,6 +448,147 @@ def test_a_cooler_that_may_be_air_or_liquid_is_unknown():
     assert verdict.reason == "cooler_type_unknown"
 
 
+def graphics_card_verdict(length_mm, allowed):
+    return verdict_of(
+        "graphics_card_length",
+        graphics_card=GraphicsCard(length_mm=length_mm),
+        case=Case(max_graphics_card_mm=allowed),
+    )
+
+
+@pytest.mark.parametrize("length_mm", [240, 320])
+def test_a_graphics_card_with_room_to_spare_is_compatible(length_mm):
+    verdict = graphics_card_verdict(length_mm, 330)
+
+    assert verdict.outcome == Outcome.COMPATIBLE
+    assert verdict.reason == "graphics_card_fits"
+    assert verdict.values == {"length_mm": str(length_mm), "max_graphics_card_mm": "330"}
+
+
+@pytest.mark.parametrize("length_mm", [321, 330])
+def test_a_graphics_card_that_barely_fits_is_a_warning(length_mm):
+    verdict = graphics_card_verdict(length_mm, 330)
+
+    assert verdict.outcome == Outcome.WARNING
+    assert verdict.reason == "graphics_card_fits_tightly"
+    assert verdict.values == {"length_mm": str(length_mm), "max_graphics_card_mm": "330"}
+
+
+def test_a_graphics_card_that_is_too_long_is_incompatible():
+    verdict = graphics_card_verdict(331, 330)
+
+    assert verdict.outcome == Outcome.INCOMPATIBLE
+    assert verdict.reason == "graphics_card_too_long"
+    assert verdict.values == {"length_mm": "331", "max_graphics_card_mm": "330"}
+
+
+@pytest.mark.parametrize(("length_mm", "allowed"), [(None, 330), (300, None), (None, None)])
+def test_a_missing_graphics_card_length_or_allowance_is_unknown(length_mm, allowed):
+    verdict = graphics_card_verdict(length_mm, allowed)
+
+    assert verdict.outcome == Outcome.UNKNOWN
+    assert verdict.reason == "graphics_card_length_unknown"
+
+
+def test_the_tight_fit_distance_can_be_changed():
+    build = Build(graphics_card=GraphicsCard(length_mm=315), case=Case(max_graphics_card_mm=330))
+
+    assert evaluate(build, Limits(tight_fit_mm=15)).outcome == Outcome.COMPATIBLE
+    assert evaluate(build, Limits(tight_fit_mm=16)).outcome == Outcome.WARNING
+
+
+def wattage_verdict(capacity_watts, tdp_watts=125, power_watts=300):
+    return verdict_of(
+        "power_supply_wattage",
+        cpu=Cpu(tdp_watts=tdp_watts),
+        graphics_card=GraphicsCard(power_watts=power_watts),
+        power_supply=PowerSupply(capacity_watts=capacity_watts),
+    )
+
+
+# The CPU's 125 W, the card's 300 W and 75 W for the rest make 500 W. With 30% more, 650 W.
+@pytest.mark.parametrize(
+    ("capacity_watts", "outcome", "reason"),
+    [
+        (850, Outcome.COMPATIBLE, "enough_power"),
+        (650, Outcome.COMPATIBLE, "enough_power"),
+        (649, Outcome.WARNING, "little_power_to_spare"),
+        (500, Outcome.WARNING, "little_power_to_spare"),
+        (499, Outcome.INCOMPATIBLE, "not_enough_power"),
+    ],
+)
+def test_a_power_supply_is_judged_by_the_estimated_need(capacity_watts, outcome, reason):
+    verdict = wattage_verdict(capacity_watts)
+
+    assert verdict.outcome == outcome
+    assert verdict.reason == reason
+    assert verdict.values == {
+        "capacity_watts": str(capacity_watts),
+        "estimated_watts": "500",
+        "recommended_watts": "650",
+    }
+
+
+def test_the_recommended_wattage_is_rounded_up():
+    verdict = wattage_verdict(651, tdp_watts=126)
+
+    assert verdict.values["recommended_watts"] == "652"
+    assert verdict.outcome == Outcome.WARNING
+
+
+@pytest.mark.parametrize(
+    ("capacity_watts", "tdp_watts", "power_watts"),
+    [(None, 125, 300), (850, None, 300), (850, 125, None), (None, None, None)],
+)
+def test_a_missing_wattage_is_unknown(capacity_watts, tdp_watts, power_watts):
+    verdict = wattage_verdict(capacity_watts, tdp_watts, power_watts)
+
+    assert verdict.outcome == Outcome.UNKNOWN
+    assert verdict.reason == "power_need_unknown"
+
+
+@pytest.mark.parametrize(("tdp_watts", "power_watts"), [(None, 450), (450, None)])
+def test_a_power_supply_too_weak_for_one_part_is_incompatible_whatever_the_other_needs(
+    tdp_watts, power_watts
+):
+    verdict = wattage_verdict(500, tdp_watts, power_watts)
+
+    assert verdict.outcome == Outcome.INCOMPATIBLE
+    assert verdict.reason == "not_enough_power"
+    assert verdict.values["estimated_watts"] == "525"
+
+
+def test_the_power_margin_can_be_changed():
+    build = Build(cpu=Cpu(tdp_watts=125), power_supply=PowerSupply(capacity_watts=240))
+
+    assert evaluate(build, Limits(power_margin_percent=20)).outcome == Outcome.COMPATIBLE
+    assert evaluate(build, Limits(power_margin_percent=21)).outcome == Outcome.WARNING
+
+
+@pytest.mark.parametrize(
+    "part", [{"cpu": Cpu(tdp_watts=125)}, {"graphics_card": GraphicsCard(power_watts=125)}]
+)
+def test_a_power_supply_is_judged_with_only_a_cpu_or_a_graphics_card(part):
+    verdict = verdict_of(
+        "power_supply_wattage", power_supply=PowerSupply(capacity_watts=199), **part
+    )
+
+    assert verdict.outcome == Outcome.INCOMPATIBLE
+    assert verdict.values["estimated_watts"] == "200"
+
+
+def test_a_part_is_not_blamed_when_the_others_already_need_too_much_power():
+    build = Build(
+        cpu=Cpu(tdp_watts=65),
+        graphics_card=GraphicsCard(power_watts=575),
+        power_supply=PowerSupply(capacity_watts=500),
+    )
+
+    assert evaluate(build, LIMITS, about="cpu") is None
+    assert evaluate(build, LIMITS, about="graphics_card").outcome == Outcome.INCOMPATIBLE
+    assert evaluate(build, LIMITS, about="power_supply").outcome == Outcome.INCOMPATIBLE
+
+
 ANY_VERSION = BiosSupport(BiosSupportLevel.ANY_VERSION)
 NEWER_VERSION = BiosSupport(BiosSupportLevel.NEWER_VERSION)
 NEVER = BiosSupport(BiosSupportLevel.NEVER)
@@ -473,6 +621,8 @@ def test_a_build_takes_its_worst_outcome(motherboard_socket, support, worst):
         Build(cpu=Cpu(socket="AM5")),
         Build(motherboard=Motherboard(socket="AM5")),
         Build(cpu=Cpu(), memory=Memory(), storage=[Storage()]),
+        Build(cpu=Cpu(), graphics_card=GraphicsCard()),
+        Build(power_supply=PowerSupply(), case=Case()),
     ],
 )
 def test_a_build_no_rule_applies_to_has_no_outcome(build):
@@ -508,21 +658,84 @@ def test_one_part_can_be_judged_without_problems_between_the_others():
     ],
 )
 def test_a_cpu_without_a_cooler_gives_a_reminder(cooler_included, expected):
-    assert reminders(Build(cpu=Cpu(cooler_included=cooler_included))) == expected
+    cpu = Cpu(cooler_included=cooler_included, integrated_graphics=True)
+
+    assert reminders(Build(cpu=cpu)) == expected
 
 
 @pytest.mark.parametrize(
-    "build", [Build(), Build(cpu=Cpu(cooler_included=False), cooler=Cooler()), Build(case=Case())]
+    "build",
+    [
+        Build(),
+        Build(case=Case()),
+        Build(cpu=Cpu(), cooler=Cooler(), graphics_card=GraphicsCard()),
+    ],
 )
-def test_there_is_no_cooler_reminder_with_a_cooler_or_without_a_cpu(build):
+def test_there_are_no_reminders_with_the_parts_or_without_a_cpu(build):
     assert reminders(build) == []
+
+
+@pytest.mark.parametrize(
+    ("integrated_graphics", "expected"),
+    [
+        (False, [Reminder.NO_DISPLAY_OUTPUT]),
+        (None, [Reminder.GRAPHICS_CARD_MAY_BE_NEEDED]),
+        (True, []),
+    ],
+)
+def test_nothing_to_produce_a_picture_gives_a_reminder(integrated_graphics, expected):
+    cpu = Cpu(integrated_graphics=integrated_graphics)
+
+    assert reminders(Build(cpu=cpu, cooler=Cooler())) == expected
+
+
+ALL_PARTS = {
+    "cpu": Cpu(),
+    "motherboard": Motherboard(),
+    "memory": Memory(),
+    "graphics_card": GraphicsCard(),
+    "storage": [Storage()],
+    "power_supply": PowerSupply(),
+    "case": Case(),
+    "cooler": Cooler(),
+}
+
+
+def test_an_empty_build_misses_every_part():
+    assert missing_parts(Build()) == list(ALL_PARTS)
+
+
+def test_a_build_with_every_part_misses_none():
+    assert missing_parts(Build(**ALL_PARTS)) == []
+
+
+@pytest.mark.parametrize("part", ALL_PARTS)
+def test_a_part_that_is_not_chosen_is_missing(part):
+    others = {name: chosen for name, chosen in ALL_PARTS.items() if name != part}
+
+    assert missing_parts(Build(**others)) == [part]
+
+
+@pytest.mark.parametrize(
+    ("part", "spec"), [("cooler", "cooler_included"), ("graphics_card", "integrated_graphics")]
+)
+@pytest.mark.parametrize(("known", "missing"), [(True, False), (False, True), (None, True)])
+def test_what_the_cpu_brings_itself_is_not_missing(part, spec, known, missing):
+    parts = ALL_PARTS | {"cpu": Cpu(**{spec: known}), part: None}
+
+    assert missing_parts(Build(**parts)) == ([part] if missing else [])
 
 
 def test_a_reminder_does_not_change_the_outcome():
     build = Build(
-        cpu=Cpu(socket="AM5", generation="Ryzen 7000", cooler_included=False),
+        cpu=Cpu(
+            socket="AM5",
+            generation="Ryzen 7000",
+            cooler_included=False,
+            integrated_graphics=False,
+        ),
         motherboard=Motherboard(socket="AM5", bios_support={"Ryzen 7000": ANY_VERSION}),
     )
 
-    assert reminders(build) == [Reminder.NO_COOLER]
+    assert reminders(build) == [Reminder.NO_COOLER, Reminder.NO_DISPLAY_OUTPUT]
     assert evaluate(build).outcome == Outcome.COMPATIBLE

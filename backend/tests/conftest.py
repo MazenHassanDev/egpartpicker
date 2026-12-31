@@ -19,6 +19,12 @@ REQUIRED = {
         "part_number": "KF560C30BBK2-32",
     },
     "storage": {"manufacturer": "Samsung", "name": "990 PRO 2TB", "part_number": "MZ-V9P2T0BW"},
+    "graphics_card": {
+        "manufacturer": "Gigabyte",
+        "name": "RTX 5070 WINDFORCE",
+        "part_number": "GV-N5070WF3OC-12GD",
+    },
+    "power_supply": {"manufacturer": "Corsair", "name": "RM750e", "part_number": "CP-9020295"},
     "case": {"manufacturer": "Lian Li", "name": "LANCOOL 216", "part_number": "G99.LAN216X.00"},
     "cooler": {"manufacturer": "DeepCool", "name": "AK400", "part_number": "R-AK400-BKNNMN-G-1"},
 }
@@ -36,21 +42,25 @@ class Maintainer:
         response = self.browser.post("/admin/catalog/cpugeneration/add/", {"name": name})
         assert response.status_code == 302, response.context["errors"]
 
+    def add_chipset(self, name):
+        response = self.browser.post("/admin/catalog/chipset/add/", {"name": name})
+        assert response.status_code == 302, response.context["errors"]
+
     def add_product(self, category, **fields):
         response = self.submit_new_product(category, **fields)
         assert response.status_code == 302, response.context["errors"]
 
     def submit_new_product(self, category, **fields):
-        return self._submit(f"/admin/catalog/{category}/add/", REQUIRED[category] | fields)
+        return self._submit(f"{self._screen(category)}add/", REQUIRED[category] | fields)
 
     def edit_product(self, category, product_id, **fields):
-        url = f"/admin/catalog/{category}/{product_id}/change/"
+        url = f"{self._screen(category)}{product_id}/change/"
         response = self._submit(url, self.form_values(category, product_id) | fields)
         assert response.status_code == 302, response.context["errors"]
 
     def form_values(self, category, product_id):
         """What the edit screen currently shows."""
-        return self._form_values(f"/admin/catalog/{category}/{product_id}/change/")
+        return self._form_values(f"{self._screen(category)}{product_id}/change/")
 
     def _form_values(self, url):
         form = self.browser.get(url).context["adminform"].form
@@ -60,7 +70,11 @@ class Maintainer:
 
     def products(self, category, **filters):
         """The rows of a category's screen."""
-        return self._rows(category, filters)
+        return self._rows(category.replace("_", ""), filters)
+
+    def _screen(self, category):
+        """Where the admin lists a category. Django names it after the model."""
+        return f"/admin/catalog/{category.replace('_', '')}/"
 
     def listings(self):
         """The rows of the Listings screen."""
@@ -164,7 +178,7 @@ class Maintainer:
         rows = fields.pop("bios_support", [])
         page = self.browser.get(url).context
         form = page["adminform"].form
-        for name in ("socket", "generation"):
+        for name in ("socket", "generation", "chipset"):
             if label := fields.get(name):
                 fields[name] = self._option_value(form, name, label)
         if "sockets" in fields:

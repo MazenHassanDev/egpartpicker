@@ -12,14 +12,17 @@ from .builds import PRODUCTS
 from .models import (
     BiosSupport,
     Case,
+    Chipset,
     Cooler,
     Cpu,
     CpuGeneration,
     CrawlFailure,
+    GraphicsCard,
     Listing,
     ListingReview,
     Memory,
     Motherboard,
+    PowerSupply,
     PriceCheck,
     Product,
     Retailer,
@@ -29,7 +32,7 @@ from .models import (
 )
 
 admin.site.site_header = "Egypt PC Part Picker"
-admin.site.register([Socket, CpuGeneration])
+admin.site.register([Socket, CpuGeneration, Chipset])
 
 # In the address of the screen that adds a Product, names the Listing it is created from.
 FROM_LISTING = "from_listing"
@@ -107,6 +110,18 @@ def known_details(listing):
 class MemoryAdmin(ProductAdmin):
     list_display = [*ProductAdmin.list_display, "memory_type", "capacity_gb"]
     list_filter = [*ProductAdmin.list_filter, "memory_type"]
+
+
+@admin.register(GraphicsCard)
+class GraphicsCardAdmin(ProductAdmin):
+    list_display = [*ProductAdmin.list_display, "chipset"]
+    list_filter = [*ProductAdmin.list_filter, "chipset"]
+    list_select_related = ["chipset"]
+
+
+@admin.register(PowerSupply)
+class PowerSupplyAdmin(ProductAdmin):
+    list_display = [*ProductAdmin.list_display, "capacity_watts"]
 
 
 @admin.register(Storage)

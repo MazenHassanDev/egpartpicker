@@ -39,11 +39,29 @@ class CpuGeneration(models.Model):
         return self.name
 
 
+class Chipset(models.Model):
+    """The graphics chip that several graphics cards share."""
+
+    name = models.CharField(
+        max_length=50,
+        unique=True,
+        help_text="Without the manufacturer, such as “RTX 5070”. Not a motherboard chipset.",
+    )
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
 class Category(models.TextChoices):
     CPU = "cpu", "CPU"
     MOTHERBOARD = "motherboard", "Motherboard"
     MEMORY = "memory", "Memory"
+    GRAPHICS_CARD = "graphics_card", "Graphics card"
     STORAGE = "storage", "Storage"
+    POWER_SUPPLY = "power_supply", "Power supply"
     CASE = "case", "Case"
     COOLER = "cooler", "Cooler"
 
@@ -173,6 +191,24 @@ class Memory(Product):
         verbose_name = "memory kit"
 
 
+class GraphicsCard(Product):
+    CATEGORY = Category.GRAPHICS_CARD
+
+    chipset = known_or_missing(
+        models.ForeignKey, Chipset, on_delete=models.PROTECT, related_name="+"
+    )
+    memory_gb = positive_number("memory (GB)")
+    length_mm = positive_number("length (mm)", help_text="Round a fraction up.")
+    power_watts = positive_number(
+        "power draw (W)",
+        help_text="Of the whole card, often called board power. "
+        "Not the power supply that its manufacturer recommends.",
+    )
+
+    class Meta:
+        verbose_name = "graphics card"
+
+
 class Storage(Product):
     CATEGORY = Category.STORAGE
 
@@ -187,6 +223,16 @@ class Storage(Product):
 
     class Meta:
         verbose_name = "storage drive"
+
+
+class PowerSupply(Product):
+    CATEGORY = Category.POWER_SUPPLY
+
+    capacity_watts = positive_number("wattage (W)", help_text="Such as 750.")
+
+    class Meta:
+        verbose_name = "power supply"
+        verbose_name_plural = "power supplies"
 
 
 class BiosSupportLevel(models.TextChoices):
@@ -266,6 +312,11 @@ class Case(Product):
     )
     max_cooler_height_mm = positive_number(
         "maximum cooler height (mm)", help_text="Round a fraction down."
+    )
+    max_graphics_card_mm = positive_number(
+        "maximum graphics card length (mm)",
+        help_text="Round a fraction down. If a radiator or fans at the front leave less room, "
+        "give the length without them.",
     )
     # Two specs, because a place for a 360 mm radiator is too narrow for a 280 mm one.
     max_radiator_120_mm = known_or_missing(

@@ -9,9 +9,11 @@ import {
   lancool,
   publicApiIsDown,
   publicApiReturns,
+  rm750e,
   ryzen,
   ssd,
   visit,
+  windforce,
 } from './test/website'
 
 /** The value shown next to a spec's label. */
@@ -135,6 +137,62 @@ describe('the specs of cases and coolers', () => {
     expect(await spec('Supported sockets')).toHaveTextContent('Not known')
     expect(await spec('Radiator')).toHaveTextContent('Not known')
     expect(await spec('Height')).toHaveTextContent('Does not apply')
+  })
+})
+
+describe('graphics cards and power supplies', () => {
+  const ventus = { ...windforce, id: 12, manufacturer: 'MSI', name: 'RTX 5070 VENTUS' }
+
+  test('show their specs with units', async () => {
+    publicApiReturns({ '/api/products/10': windforce, '/api/products/11': rm750e })
+    const { unmount } = visit('/products/10')
+    expect(await spec('Chipset')).toHaveTextContent('RTX 5070')
+    expect(await spec('Memory')).toHaveTextContent('12 GB')
+    expect(await spec('Length')).toHaveTextContent('282 mm')
+    expect(await spec('Power draw')).toHaveTextContent('250 W')
+    unmount()
+
+    visit('/products/11')
+    expect(await spec('Wattage')).toHaveTextContent('750 W')
+  })
+
+  test('a visitor goes from a graphics card to every one with its Chipset, and back to all', async () => {
+    const radeon = { ...windforce, id: 13, name: 'RX 9070 GAMING' }
+    publicApiReturns({
+      '/api/products/10': windforce,
+      '/api/products?category=graphics_card&chipset=RTX+5070': [windforce, ventus],
+      '/api/products?category=graphics_card': [windforce, ventus, radeon],
+    })
+    const visitor = userEvent.setup()
+    visit('/products/10')
+
+    await visitor.click(await screen.findByRole('link', { name: 'See every RTX 5070 graphics card' }))
+
+    expect(await screen.findByRole('heading', { name: 'RTX 5070 graphics cards' })).toBeVisible()
+    expect(await screen.findByRole('link', { name: 'MSI RTX 5070 VENTUS' })).toBeVisible()
+    expect(screen.queryByRole('link', { name: 'Gigabyte RX 9070 GAMING' })).not.toBeInTheDocument()
+
+    await visitor.click(screen.getByRole('link', { name: 'See graphics cards with any Chipset' }))
+    expect(await screen.findByRole('link', { name: 'Gigabyte RX 9070 GAMING' })).toBeVisible()
+  })
+
+  test('the Chipset in the list leads to the cards that share it', async () => {
+    publicApiReturns({ '/api/products?category=graphics_card': [windforce] })
+    visit('/categories/graphics_card')
+
+    expect(await screen.findByRole('link', { name: 'RTX 5070' })).toHaveAttribute(
+      'href',
+      '/categories/graphics_card?chipset=RTX+5070',
+    )
+  })
+
+  test('a graphics card whose Chipset is not known does not offer others', async () => {
+    const specs = { ...windforce.specs, chipset: null }
+    publicApiReturns({ '/api/products/10': { ...windforce, specs } })
+    visit('/products/10')
+
+    expect(await spec('Chipset')).toHaveTextContent('Not known')
+    expect(screen.queryByRole('link', { name: /See every/ })).not.toBeInTheDocument()
   })
 })
 
