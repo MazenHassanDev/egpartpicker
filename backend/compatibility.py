@@ -4,8 +4,8 @@ Plain Python, so that it can be tested alone and reused outside the website. Ver
 reason codes and values, never sentences: putting them into words is the website's job.
 """
 
-from collections.abc import Mapping, Set
-from dataclasses import dataclass, field
+from collections.abc import Callable, Mapping, Sequence, Set
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
 
@@ -22,6 +22,21 @@ class BiosSupportLevel(StrEnum):
     ANY_VERSION = "any_version"
     NEWER_VERSION = "newer_version"
     NEVER = "never"
+
+
+@dataclass(frozen=True)
+class BiosSupport:
+    level: BiosSupportLevel
+    minimum_version: str | None = None
+
+
+class StorageConnection(StrEnum):
+    """What a storage drive takes up on the motherboard."""
+
+    M2 = "M.2"
+    # An M.2 drive that uses SATA. Many M.2 slots do not support one.
+    M2_SATA = "M.2 SATA"
+    SATA = "SATA"
 
 
 class FormFactor(StrEnum):
@@ -45,12 +60,6 @@ class Reminder(StrEnum):
     COOLER_MAY_BE_NEEDED = "cooler_may_be_needed"
 
 
-@dataclass(frozen=True)
-class BiosSupport:
-    level: BiosSupportLevel
-    minimum_version: str | None = None
-
-
 # A spec that is None is not known.
 
 
@@ -67,6 +76,28 @@ class Motherboard:
     form_factor: FormFactor | None = None
     # By CPU generation. A generation that is absent is not known to be supported or unsupported.
     bios_support: Mapping[str, BiosSupport] = field(default_factory=dict)
+    memory_type: str | None = None
+    memory_slots: int | None = None
+    max_memory_gb: int | None = None
+    m2_slots: int | None = None
+    sata_ports: int | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class Memory:
+    """A memory kit."""
+
+    memory_type: str | None = None
+    modules: int | None = None
+    # Of the whole kit.
+    capacity_gb: int | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class Storage:
+    """One storage drive."""
+
+    connection: StorageConnection | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -94,6 +125,8 @@ class Cooler:
 class Build:
     cpu: Cpu | None = None
     motherboard: Motherboard | None = None
+    memory: Memory | None = None
+    storage: Sequence[Storage] = ()
     case: Case | None = None
     cooler: Cooler | None = None
 
@@ -103,7 +136,7 @@ class Verdict:
     rule: str
     outcome: Outcome
     reason: str
-    values: Mapping[str, str | int | None]
+    values: Mapping[str, str | None]
 
 
 @dataclass(frozen=True)
@@ -133,6 +166,72 @@ def bios_support(build: Build) -> Verdict:
         return Verdict("bios_support", Outcome.WARNING, "bios_update_may_be_needed", {})
     values = {"minimum_version": support.minimum_version}
     return Verdict("bios_support", Outcome.WARNING, "bios_version_needed", values)
+
+
+def memory_type(build: Build) -> Verdict:
+    values = {
+        "memory_type": build.memory.memory_type,
+        "motherboard_memory_type": build.motherboard.memory_type,
+    }
+    if None in values.values():
+        return Verdict("memory_type", Outcome.UNKNOWN, "memory_type_unknown", values)
+    if build.memory.memory_type != build.motherboard.memory_type:
+        return Verdict("memory_type", Outcome.INCOMPATIBLE, "memory_type_mismatch", values)
+    return Verdict("memory_type", Outcome.COMPATIBLE, "memory_type_match", values)
+
+
+def memory_fit(build: Build) -> Verdict:
+    memory, motherboard = build.memory, build.motherboard
+    values = {
+        "modules": _text(memory.modules),
+        "memory_slots": _text(motherboard.memory_slots),
+        "capacity_gb": _text(memory.capacity_gb),
+        "max_memory_gb": _text(motherboard.max_memory_gb),
+    }
+    match (
+        _exceeds(memory.modules, motherboard.memory_slots),
+        _exceeds(memory.capacity_gb, motherboard.max_memory_gb),
+    ):
+        case True, True:
+            outcome, reason = Outcome.INCOMPATIBLE, "too_many_modules_and_too_much_memory"
+        case True, _:
+            outcome, reason = Outcome.INCOMPATIBLE, "too_many_modules"
+        case _, True:
+            outcome, reason = Outcome.INCOMPATIBLE, "too_much_memory"
+        case False, False:
+            outcome, reason = Outcome.COMPATIBLE, "memory_fits"
+        case _:
+            outcome, reason = Outcome.UNKNOWN, "memory_fit_unknown"
+    return Verdict("memory_fit", outcome, reason, values)
+
+
+def storage_slots(build: Build) -> Verdict:
+    connections = [drive.connection for drive in build.storage]
+    m2_sata_drives = connections.count(StorageConnection.M2_SATA)
+    m2_drives = connections.count(StorageConnection.M2) + m2_sata_drives
+    sata_drives = connections.count(StorageConnection.SATA)
+    m2_slots, sata_ports = build.motherboard.m2_slots, build.motherboard.sata_ports
+    values = {
+        "m2_drives": _text(m2_drives),
+        "m2_slots": _text(m2_slots),
+        "sata_drives": _text(sata_drives),
+        "sata_ports": _text(sata_ports),
+    }
+    match _exceeds(m2_drives, m2_slots), _exceeds(sata_drives, sata_ports):
+        case True, True:
+            outcome, reason = Outcome.INCOMPATIBLE, "not_enough_m2_slots_or_sata_ports"
+        case True, _:
+            outcome, reason = Outcome.INCOMPATIBLE, "not_enough_m2_slots"
+        case _, True:
+            outcome, reason = Outcome.INCOMPATIBLE, "not_enough_sata_ports"
+        case False, False if m2_sata_drives and None not in connections:
+            # Nobody records which M.2 slots support SATA.
+            outcome, reason = Outcome.UNKNOWN, "m2_sata_support_unknown"
+        case False, False if None not in connections:
+            outcome, reason = Outcome.COMPATIBLE, "storage_fits"
+        case _:
+            outcome, reason = Outcome.UNKNOWN, "storage_slots_unknown"
+    return Verdict("storage_slots", outcome, reason, values)
 
 
 def motherboard_size(build: Build) -> Verdict:
@@ -168,7 +267,7 @@ def cooler_size(build: Build) -> Verdict:
 
 def _cooler_height(cooler: Cooler, case: Case) -> Verdict:
     height, allowed = cooler.height_mm, case.max_cooler_height_mm
-    values = {"height_mm": height, "max_cooler_height_mm": allowed}
+    values = {"height_mm": _text(height), "max_cooler_height_mm": _text(allowed)}
     if None in values.values():
         return Verdict("cooler_size", Outcome.UNKNOWN, "cooler_height_unknown", values)
     if height > allowed:
@@ -183,7 +282,7 @@ def _radiator_size(cooler: Cooler, case: Case) -> Verdict:
     else:
         # A radiator's length is a multiple of its fans' size.
         largest = case.max_radiator_140_mm if size % 140 == 0 else case.max_radiator_120_mm
-    values = {"radiator_mm": size, "max_radiator_mm": largest}
+    values = {"radiator_mm": _text(size), "max_radiator_mm": _text(largest)}
     if None in values.values():
         return Verdict("cooler_size", Outcome.UNKNOWN, "radiator_size_unknown", values)
     if largest == 0:
@@ -193,26 +292,50 @@ def _radiator_size(cooler: Cooler, case: Case) -> Verdict:
     return Verdict("cooler_size", Outcome.COMPATIBLE, "radiator_fits", values)
 
 
-# Each Rule with the parts it compares. It applies only when a Build has them all.
-RULES = [
+def with_another_drive(build: Build, drive: Storage) -> Build:
+    """The Build as it concerns one more drive: without drives that cannot compete for its slot."""
+    m2 = {StorageConnection.M2, StorageConnection.M2_SATA}
+    competing = m2 if drive.connection in m2 else {drive.connection}
+    others = [other for other in build.storage if other.connection in competing | {None}]
+    return replace(build, storage=[*others, drive])
+
+
+def _exceeds(needed: int | None, limit: int | None) -> bool | None:
+    """None when that is not known. Needing nothing never exceeds a limit."""
+    if needed == 0:
+        return False
+    if needed is None or limit is None:
+        return None
+    return needed > limit
+
+
+def _text(number: int | None) -> str | None:
+    return None if number is None else str(number)
+
+
+# Each Rule with the parts it compares. It applies only when all of them are present.
+RULES: list[tuple[Callable[[Build], Verdict], set[str]]] = [
     (cpu_socket, {"cpu", "motherboard"}),
     (bios_support, {"cpu", "motherboard"}),
+    (memory_type, {"memory", "motherboard"}),
+    (memory_fit, {"memory", "motherboard"}),
+    (storage_slots, {"storage", "motherboard"}),
     (motherboard_size, {"motherboard", "case"}),
     (cooler_socket, {"cpu", "cooler"}),
     (cooler_size, {"cooler", "case"}),
 ]
 
 
-def evaluate(build: Build, involving: str | None = None) -> Evaluation | None:
+def evaluate(build: Build, about: str | None = None) -> Evaluation | None:
     """Every applicable Rule's verdict and the worst Outcome among them.
 
-    Given the name of a part, only the Rules that compare it: problems between the other parts
-    say nothing about it. None when no Rule applies yet, which is not the same as Compatible.
+    `about` names one part, to leave out Rules that only compare the others. None when no Rule
+    applies yet, which is not the same as Compatible.
     """
     verdicts = [
         rule(build)
-        for rule, parts in RULES
-        if all(getattr(build, part) for part in parts) and (involving is None or involving in parts)
+        for rule, compared in RULES
+        if all(getattr(build, part) for part in compared) and (about is None or about in compared)
     ]
     if not verdicts:
         return None

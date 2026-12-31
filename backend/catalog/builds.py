@@ -6,7 +6,21 @@ from django.db.models import Prefetch
 
 import compatibility
 
-from .models import Case, Category, Cooler, Cpu, Listing, Motherboard, Product
+from .models import (
+    Case,
+    Category,
+    Cooler,
+    Cpu,
+    Listing,
+    Memory,
+    Motherboard,
+    Product,
+    Storage,
+)
+
+# A Build's Products by category: one, or None, except that storage drives are a list. None means
+# that nothing is chosen or that the chosen Product no longer exists.
+type Parts = dict[str, Product | None | list[Product | None]]
 
 # What the engine needs and the API shows apart from Offers, without a query per Product.
 PRODUCTS = {
@@ -14,6 +28,8 @@ PRODUCTS = {
     Category.MOTHERBOARD: Motherboard.objects.select_related("socket").prefetch_related(
         "bios_support__generation"
     ),
+    Category.MEMORY: Memory.objects.all(),
+    Category.STORAGE: Storage.objects.all(),
     Category.CASE: Case.objects.all(),
     Category.COOLER: Cooler.objects.prefetch_related("sockets"),
 }
@@ -24,43 +40,55 @@ def products_with_offers(category: Category):
     return PRODUCTS[category].prefetch_related(offers)
 
 
-def find_parts(chosen: dict[str, int | None]) -> dict[str, Product | None]:
-    """The chosen Product of each category. None if nothing is chosen or it no longer exists."""
-    return {
-        category: products_with_offers(category).filter(pk=product_id).first()
-        if product_id is not None
-        else None
-        for category, product_id in chosen.items()
-    }
+def find_parts(chosen: dict[str, int | None | list[int]]) -> Parts:
+    """The chosen Products. Each storage drive keeps its place, even if it no longer exists."""
+    parts = {}
+    for category, choice in chosen.items():
+        ids = choice if isinstance(choice, list) else [choice]
+        found = {
+            product.pk: product for product in products_with_offers(category).filter(pk__in=ids)
+        }
+        products = [found.get(product_id) for product_id in ids]
+        parts[category] = products if isinstance(choice, list) else products[0]
+    return parts
 
 
-def evaluate(parts: dict[str, Product | None]) -> compatibility.Evaluation | None:
+def evaluate(parts: Parts) -> compatibility.Evaluation | None:
     return compatibility.evaluate(_build(parts))
 
 
-def reminders(parts: dict[str, Product | None]) -> list[compatibility.Reminder]:
+def reminders(parts: Parts) -> list[compatibility.Reminder]:
     return compatibility.reminders(_build(parts))
 
 
 def evaluate_each(
-    category: Category, products: list[Product], parts: dict[str, Product | None]
+    category: Category, products: list[Product], parts: Parts
 ) -> list[compatibility.Evaluation | None]:
-    """How each Product would do in the Build, in place of any other of its category.
+    """How each Product would do in the Build, without problems that only concern other parts.
 
-    Problems between the Build's other parts are left out.
+    It takes the place of any other of its category, except that a storage drive is one more.
     """
     build = _build(parts)
     return [
-        compatibility.evaluate(
-            replace(build, **{category.value: _part(product)}), involving=category.value
-        )
+        compatibility.evaluate(_with(build, category, _part(product)), about=category.value)
         for product in products
     ]
 
 
+def _with(build, category, part):
+    if category == Category.STORAGE:
+        return compatibility.with_another_drive(build, part)
+    return replace(build, **{category.value: part})
+
+
 def _build(parts):
     return compatibility.Build(
-        **{category: product and _part(product) for category, product in parts.items()}
+        **{
+            category: [_part(product) for product in chosen if product]
+            if isinstance(chosen, list)
+            else chosen and _part(chosen)
+            for category, chosen in parts.items()
+        }
     )
 
 
@@ -79,19 +107,38 @@ def _cpu(product):
 def _motherboard(product):
     return compatibility.Motherboard(
         socket=product.socket and product.socket.name,
-        form_factor=_known(compatibility.FormFactor, product.form_factor),
+        form_factor=product.form_factor and compatibility.FormFactor(product.form_factor),
         bios_support={
             support.generation.name: compatibility.BiosSupport(
                 compatibility.BiosSupportLevel(support.level), support.minimum_version
             )
             for support in product.bios_support.all()
         },
+        memory_type=product.memory_type,
+        memory_slots=product.memory_slots,
+        max_memory_gb=product.max_memory_gb,
+        m2_slots=product.m2_slots,
+        sata_ports=product.sata_ports,
     )
+
+
+def _memory(product):
+    return compatibility.Memory(
+        memory_type=product.memory_type,
+        modules=product.modules,
+        capacity_gb=product.capacity_gb,
+    )
+
+
+def _storage(product):
+    connection = product.connection and compatibility.StorageConnection(product.connection)
+    return compatibility.Storage(connection=connection)
 
 
 def _case(product):
     return compatibility.Case(
-        largest_motherboard=_known(compatibility.FormFactor, product.largest_motherboard),
+        largest_motherboard=product.largest_motherboard
+        and compatibility.FormFactor(product.largest_motherboard),
         max_cooler_height_mm=product.max_cooler_height_mm,
         max_radiator_120_mm=product.max_radiator_120_mm,
         max_radiator_140_mm=product.max_radiator_140_mm,
@@ -102,19 +149,17 @@ def _cooler(product):
     return compatibility.Cooler(
         # None recorded means not known, rather than that it supports none.
         sockets={socket.name for socket in product.sockets.all()} or None,
-        cooler_type=_known(compatibility.CoolerType, product.cooler_type),
+        cooler_type=product.cooler_type and compatibility.CoolerType(product.cooler_type),
         height_mm=product.height_mm,
         radiator_mm=product.radiator_mm,
     )
 
 
-def _known(kind, value):
-    return None if value is None else kind(value)
-
-
 PARTS = {
     Category.CPU: _cpu,
     Category.MOTHERBOARD: _motherboard,
+    Category.MEMORY: _memory,
+    Category.STORAGE: _storage,
     Category.CASE: _case,
     Category.COOLER: _cooler,
 }

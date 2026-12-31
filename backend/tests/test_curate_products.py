@@ -31,6 +31,28 @@ def test_a_product_can_be_edited(maintainer, client, category):
     assert product["specs"]["socket"] == "AM5"
 
 
+@pytest.mark.parametrize(
+    ("category", "spec", "wrong", "right"),
+    [("memory", "memory_type", "DDR4", "DDR5"), ("storage", "connection", "SATA", "M.2")],
+)
+def test_memory_and_storage_can_be_edited(maintainer, client, category, spec, wrong, right):
+    maintainer.add_product(category, **{spec: wrong})
+    product_id = only_product(client, category)["id"]
+
+    maintainer.edit_product(category, product_id, **{spec: right})
+
+    assert only_product(client, category)["specs"][spec] == right
+
+
+@pytest.mark.parametrize("category", ["cpu", "motherboard", "memory", "storage"])
+def test_a_categorys_products_are_listed_in_the_admin(maintainer, category):
+    maintainer.add_product(category, part_number="LISTED")
+
+    page = maintainer.browser.get(f"/admin/catalog/{category}/")
+
+    assert "LISTED" in page.content.decode()
+
+
 def test_a_spec_can_be_cleared_again(maintainer, client):
     maintainer.add_product("motherboard", memory_type="DDR5", memory_slots="4")
     product_id = only_product(client, "motherboard")["id"]
@@ -67,7 +89,7 @@ def test_a_cooler_has_only_the_size_of_its_type(maintainer, specs):
     assert "cooler" in str(response.context["errors"])
 
 
-@pytest.mark.parametrize("category", ["cpu", "motherboard", "case", "cooler"])
+@pytest.mark.parametrize("category", ["cpu", "motherboard", "memory", "storage", "case", "cooler"])
 def test_the_list_of_each_category_can_be_searched(maintainer, category):
     maintainer.add_product(category, part_number="FINDME")
 
@@ -75,7 +97,7 @@ def test_the_list_of_each_category_can_be_searched(maintainer, category):
     assert maintainer.products(category, q="other") == []
 
 
-@pytest.mark.parametrize("category", ["cpu", "motherboard", "case", "cooler"])
+@pytest.mark.parametrize("category", ["cpu", "motherboard", "memory", "storage", "case", "cooler"])
 def test_where_specs_came_from_is_kept(maintainer, client, category):
     maintainer.add_product(category, spec_sources="https://example.com/datasheet")
     product_id = only_product(client, category)["id"]

@@ -6,6 +6,7 @@ from django.db.models.functions import Lower
 from compatibility import BiosSupportLevel as EngineLevel
 from compatibility import CoolerType as EngineCoolerType
 from compatibility import FormFactor as EngineFormFactor
+from compatibility import StorageConnection as EngineConnection
 
 
 class Socket(models.Model):
@@ -41,6 +42,8 @@ class CpuGeneration(models.Model):
 class Category(models.TextChoices):
     CPU = "cpu", "CPU"
     MOTHERBOARD = "motherboard", "Motherboard"
+    MEMORY = "memory", "Memory"
+    STORAGE = "storage", "Storage"
     CASE = "case", "Case"
     COOLER = "cooler", "Cooler"
 
@@ -55,6 +58,17 @@ class FormFactor(models.TextChoices):
 class MemoryType(models.TextChoices):
     DDR4 = "DDR4", "DDR4"
     DDR5 = "DDR5", "DDR5"
+
+
+class StorageType(models.TextChoices):
+    SSD = "SSD", "SSD"
+    HDD = "HDD", "Hard drive"
+
+
+class StorageConnection(models.TextChoices):
+    M2 = EngineConnection.M2, "M.2 (NVMe)"
+    M2_SATA = EngineConnection.M2_SATA, "M.2 (SATA)"
+    SATA = EngineConnection.SATA, "SATA cable"
 
 
 class Product(models.Model):
@@ -140,6 +154,39 @@ class Motherboard(Product):
     max_memory_gb = positive_number("maximum memory (GB)")
     m2_slots = known_or_missing(models.PositiveIntegerField, "M.2 slots")
     sata_ports = known_or_missing(models.PositiveIntegerField, "SATA ports")
+
+
+class Memory(Product):
+    """A memory kit. Its Product is the whole kit, so another number of modules is another one."""
+
+    CATEGORY = Category.MEMORY
+
+    memory_type = known_or_missing(models.CharField, max_length=10, choices=MemoryType)
+    modules = positive_number("number of modules")
+    capacity_gb = positive_number(
+        "capacity (GB)", help_text="Of the whole kit, such as 32 for two modules of 16 GB."
+    )
+    speed_mts = positive_number("speed (MT/s)", help_text="Such as 6000 for DDR5-6000.")
+    cas_latency = positive_number("CAS latency", help_text="Such as 30 for CL30.")
+
+    class Meta:
+        verbose_name = "memory kit"
+
+
+class Storage(Product):
+    CATEGORY = Category.STORAGE
+
+    storage_type = known_or_missing(models.CharField, "type", max_length=10, choices=StorageType)
+    connection = known_or_missing(
+        models.CharField,
+        max_length=10,
+        choices=StorageConnection,
+        help_text="How the drive attaches to the motherboard. An M.2 drive can use NVMe or SATA.",
+    )
+    capacity_gb = positive_number("capacity (GB)", help_text="Such as 1000 for 1 TB.")
+
+    class Meta:
+        verbose_name = "storage drive"
 
 
 class BiosSupportLevel(models.TextChoices):

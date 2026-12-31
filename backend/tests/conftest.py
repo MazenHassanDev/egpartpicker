@@ -13,6 +13,12 @@ REQUIRED = {
         "name": "PRO B650M-A WIFI",
         "part_number": "7D77-001R",
     },
+    "memory": {
+        "manufacturer": "Kingston",
+        "name": "FURY Beast 32GB",
+        "part_number": "KF560C30BBK2-32",
+    },
+    "storage": {"manufacturer": "Samsung", "name": "990 PRO 2TB", "part_number": "MZ-V9P2T0BW"},
     "case": {"manufacturer": "Lian Li", "name": "LANCOOL 216", "part_number": "G99.LAN216X.00"},
     "cooler": {"manufacturer": "DeepCool", "name": "AK400", "part_number": "R-AK400-BKNNMN-G-1"},
 }

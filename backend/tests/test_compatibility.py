@@ -1,7 +1,5 @@
 """Rules judge parts and specs. Nothing here touches a database."""
 
-from dataclasses import replace
-
 import pytest
 
 from compatibility import (
@@ -13,9 +11,12 @@ from compatibility import (
     CoolerType,
     Cpu,
     FormFactor,
+    Memory,
     Motherboard,
     Outcome,
     Reminder,
+    Storage,
+    StorageConnection,
     evaluate,
     reminders,
 )
@@ -108,6 +109,178 @@ def test_bios_support_nobody_recorded_is_unknown(generation):
     assert verdict.reason == "bios_support_unknown"
 
 
+def memory_type_verdict(memory_type, motherboard_type):
+    return verdict_of(
+        "memory_type",
+        memory=Memory(memory_type=memory_type),
+        motherboard=Motherboard(memory_type=motherboard_type),
+    )
+
+
+def test_memory_of_the_motherboards_type_is_compatible():
+    verdict = memory_type_verdict("DDR5", "DDR5")
+
+    assert verdict.outcome == Outcome.COMPATIBLE
+    assert verdict.reason == "memory_type_match"
+    assert verdict.values == {"memory_type": "DDR5", "motherboard_memory_type": "DDR5"}
+
+
+def test_memory_of_another_type_is_incompatible():
+    verdict = memory_type_verdict("DDR4", "DDR5")
+
+    assert verdict.outcome == Outcome.INCOMPATIBLE
+    assert verdict.reason == "memory_type_mismatch"
+    assert verdict.values == {"memory_type": "DDR4", "motherboard_memory_type": "DDR5"}
+
+
+@pytest.mark.parametrize(
+    ("memory_type", "motherboard_type"), [(None, "DDR5"), ("DDR5", None), (None, None)]
+)
+def test_a_missing_memory_type_is_unknown(memory_type, motherboard_type):
+    verdict = memory_type_verdict(memory_type, motherboard_type)
+
+    assert verdict.outcome == Outcome.UNKNOWN
+    assert verdict.reason == "memory_type_unknown"
+
+
+def memory_fit_verdict(modules, capacity_gb, memory_slots, max_memory_gb):
+    return verdict_of(
+        "memory_fit",
+        memory=Memory(modules=modules, capacity_gb=capacity_gb),
+        motherboard=Motherboard(memory_slots=memory_slots, max_memory_gb=max_memory_gb),
+    )
+
+
+@pytest.mark.parametrize("kit", [(2, 32), (4, 128)], ids=["with room left", "exactly"])
+def test_a_memory_kit_within_the_motherboards_limits_is_compatible(kit):
+    verdict = memory_fit_verdict(*kit, memory_slots=4, max_memory_gb=128)
+
+    assert verdict.outcome == Outcome.COMPATIBLE
+    assert verdict.reason == "memory_fits"
+
+
+@pytest.mark.parametrize(
+    ("kit", "limits", "reason"),
+    [
+        ((4, 64), (2, 128), "too_many_modules"),
+        ((2, 96), (4, 64), "too_much_memory"),
+        ((4, 192), (2, 128), "too_many_modules_and_too_much_memory"),
+        # What is known is enough to rule the kit out.
+        ((4, None), (2, 128), "too_many_modules"),
+        ((4, 64), (2, None), "too_many_modules"),
+        ((None, 96), (4, 64), "too_much_memory"),
+        ((2, 96), (None, 64), "too_much_memory"),
+    ],
+)
+def test_a_memory_kit_beyond_the_motherboards_limits_is_incompatible(kit, limits, reason):
+    verdict = memory_fit_verdict(*kit, *limits)
+
+    assert verdict.outcome == Outcome.INCOMPATIBLE
+    assert verdict.reason == reason
+
+
+def test_a_memory_verdict_carries_the_numbers_it_compared():
+    assert memory_fit_verdict(4, 192, 2, None).values == {
+        "modules": "4",
+        "memory_slots": "2",
+        "capacity_gb": "192",
+        "max_memory_gb": None,
+    }
+
+
+@pytest.mark.parametrize(
+    ("kit", "limits"),
+    [
+        ((None, 32), (4, 128)),
+        ((2, None), (4, 128)),
+        ((2, 32), (None, 128)),
+        ((2, 32), (4, None)),
+    ],
+)
+def test_a_memory_kit_that_may_not_fit_is_unknown(kit, limits):
+    verdict = memory_fit_verdict(*kit, *limits)
+
+    assert verdict.outcome == Outcome.UNKNOWN
+    assert verdict.reason == "memory_fit_unknown"
+
+
+def storage_verdict(connections, m2_slots, sata_ports):
+    return verdict_of(
+        "storage_slots",
+        storage=[Storage(connection=connection) for connection in connections],
+        motherboard=Motherboard(m2_slots=m2_slots, sata_ports=sata_ports),
+    )
+
+
+M2, SATA = StorageConnection.M2, StorageConnection.SATA
+M2_SATA = StorageConnection.M2_SATA
+
+
+@pytest.mark.parametrize(
+    ("connections", "m2_slots", "sata_ports"),
+    [
+        ([M2], 2, 4),
+        ([M2, M2, SATA], 2, 1),
+        # Nothing needs the slots that are not known.
+        ([M2], 1, None),
+        ([SATA], None, 1),
+    ],
+)
+def test_a_slot_for_every_drive_is_compatible(connections, m2_slots, sata_ports):
+    verdict = storage_verdict(connections, m2_slots, sata_ports)
+
+    assert verdict.outcome == Outcome.COMPATIBLE
+    assert verdict.reason == "storage_fits"
+
+
+@pytest.mark.parametrize(
+    ("connections", "m2_slots", "sata_ports", "reason"),
+    [
+        ([M2], 0, 4, "not_enough_m2_slots"),
+        ([M2, M2, M2], 2, 4, "not_enough_m2_slots"),
+        ([SATA], 2, 0, "not_enough_sata_ports"),
+        ([M2, SATA, SATA], 2, 1, "not_enough_sata_ports"),
+        ([M2, M2, SATA], 1, 0, "not_enough_m2_slots_or_sata_ports"),
+        # What is known is enough to rule the drives out.
+        ([M2, M2, None], 1, None, "not_enough_m2_slots"),
+        ([M2, SATA], None, 0, "not_enough_sata_ports"),
+        ([M2, M2_SATA], 1, 4, "not_enough_m2_slots"),
+    ],
+)
+def test_a_drive_without_a_slot_is_incompatible(connections, m2_slots, sata_ports, reason):
+    verdict = storage_verdict(connections, m2_slots, sata_ports)
+
+    assert verdict.outcome == Outcome.INCOMPATIBLE
+    assert verdict.reason == reason
+
+
+def test_a_storage_verdict_counts_every_drive():
+    assert storage_verdict([M2, SATA, M2], 1, None).values == {
+        "m2_drives": "2",
+        "m2_slots": "1",
+        "sata_drives": "1",
+        "sata_ports": None,
+    }
+
+
+@pytest.mark.parametrize(
+    ("connections", "m2_slots", "sata_ports"),
+    [([M2], None, 4), ([SATA], 2, None), ([None], 2, 4), ([M2, None], 2, 4)],
+)
+def test_a_drive_that_may_have_no_slot_is_unknown(connections, m2_slots, sata_ports):
+    verdict = storage_verdict(connections, m2_slots, sata_ports)
+
+    assert verdict.outcome == Outcome.UNKNOWN
+    assert verdict.reason == "storage_slots_unknown"
+
+
+def test_an_m2_drive_that_uses_sata_is_unknown_even_with_a_free_slot():
+    verdict = storage_verdict([M2_SATA], 2, 4)
+
+    assert verdict.outcome == Outcome.UNKNOWN
+    assert verdict.reason == "m2_sata_support_unknown"
+
+
 def motherboard_size_verdict(form_factor, largest_motherboard):
     return verdict_of(
         "motherboard_size",
@@ -187,7 +360,7 @@ def test_an_air_cooler_no_taller_than_the_case_allows_is_compatible(height_mm):
 
     assert verdict.outcome == Outcome.COMPATIBLE
     assert verdict.reason == "cooler_height_fits"
-    assert verdict.values == {"height_mm": height_mm, "max_cooler_height_mm": 160}
+    assert verdict.values == {"height_mm": str(height_mm), "max_cooler_height_mm": "160"}
 
 
 def test_an_air_cooler_that_is_too_tall_is_incompatible():
@@ -195,7 +368,7 @@ def test_an_air_cooler_that_is_too_tall_is_incompatible():
 
     assert verdict.outcome == Outcome.INCOMPATIBLE
     assert verdict.reason == "cooler_too_tall"
-    assert verdict.values == {"height_mm": 161, "max_cooler_height_mm": 160}
+    assert verdict.values == {"height_mm": "161", "max_cooler_height_mm": "160"}
 
 
 @pytest.mark.parametrize(("height_mm", "allowed"), [(None, 160), (160, None), (None, None)])
@@ -221,7 +394,7 @@ def test_a_radiator_the_case_has_a_place_for_is_compatible(radiator_mm):
 
     assert verdict.outcome == Outcome.COMPATIBLE
     assert verdict.reason == "radiator_fits"
-    assert verdict.values["radiator_mm"] == radiator_mm
+    assert verdict.values["radiator_mm"] == str(radiator_mm)
 
 
 @pytest.mark.parametrize(("radiator_mm", "largest"), [(360, 240), (420, 280)])
@@ -230,7 +403,10 @@ def test_a_radiator_that_is_too_long_is_incompatible(radiator_mm, largest):
 
     assert verdict.outcome == Outcome.INCOMPATIBLE
     assert verdict.reason == "radiator_too_long"
-    assert verdict.values == {"radiator_mm": radiator_mm, "max_radiator_mm": largest}
+    assert verdict.values == {
+        "radiator_mm": str(radiator_mm),
+        "max_radiator_mm": str(largest),
+    }
 
 
 def test_a_radiator_of_a_width_the_case_never_holds_is_incompatible():
@@ -238,7 +414,7 @@ def test_a_radiator_of_a_width_the_case_never_holds_is_incompatible():
 
     assert verdict.outcome == Outcome.INCOMPATIBLE
     assert verdict.reason == "no_place_for_radiator"
-    assert verdict.values == {"radiator_mm": 280, "max_radiator_mm": 0}
+    assert verdict.values == {"radiator_mm": "280", "max_radiator_mm": "0"}
 
 
 @pytest.mark.parametrize(
@@ -291,29 +467,36 @@ def test_a_build_takes_its_worst_outcome(motherboard_socket, support, worst):
 
 
 @pytest.mark.parametrize(
-    "build", [Build(), Build(cpu=Cpu(socket="AM5")), Build(motherboard=Motherboard(socket="AM5"))]
+    "build",
+    [
+        Build(),
+        Build(cpu=Cpu(socket="AM5")),
+        Build(motherboard=Motherboard(socket="AM5")),
+        Build(cpu=Cpu(), memory=Memory(), storage=[Storage()]),
+    ],
 )
 def test_a_build_no_rule_applies_to_has_no_outcome(build):
     assert evaluate(build) is None
 
 
-def test_a_part_is_judged_only_by_the_rules_that_involve_it():
+def test_only_rules_about_the_parts_present_are_judged():
+    build = Build(motherboard=Motherboard(), memory=Memory())
+
+    assert [verdict.rule for verdict in evaluate(build).verdicts] == ["memory_type", "memory_fit"]
+
+
+def test_one_part_can_be_judged_without_problems_between_the_others():
     build = Build(
-        cpu=Cpu(socket="AM5"),
-        motherboard=Motherboard(socket="AM4", form_factor=FormFactor.ATX),
-        case=Case(largest_motherboard=FormFactor.ATX),
+        cpu=Cpu(socket="AM4"),
+        motherboard=Motherboard(
+            socket="AM5", memory_type="DDR5", memory_slots=4, max_memory_gb=128
+        ),
+        memory=Memory(memory_type="DDR5", modules=2, capacity_gb=32),
     )
 
-    evaluation = evaluate(build, involving="case")
-
-    assert evaluation.outcome == Outcome.COMPATIBLE
-    assert [verdict.rule for verdict in evaluation.verdicts] == ["motherboard_size"]
-
-
-def test_a_part_that_no_rule_involves_yet_has_no_outcome():
-    build = Build(cpu=Cpu(socket="AM5"), motherboard=Motherboard(socket="AM5"), case=Case())
-
-    assert evaluate(replace(build, motherboard=None), involving="case") is None
+    assert evaluate(build).outcome == Outcome.INCOMPATIBLE
+    assert evaluate(build, about="memory").outcome == Outcome.COMPATIBLE
+    assert evaluate(build, about="storage") is None
 
 
 @pytest.mark.parametrize(

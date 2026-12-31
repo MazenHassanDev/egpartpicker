@@ -1,9 +1,12 @@
 import { useSyncExternalStore } from 'react'
 import type { Category } from './api'
-import { CATEGORIES } from './catalog'
+import { allowsSeveral, CATEGORIES } from './catalog'
 
-/** The ids of the Products in the visitor's Build. */
-export type Chosen = Partial<Record<Category, number>>
+/** The ids of the Products in the visitor's Build. The same storage drive may be there twice. */
+export type Chosen = Partial<Record<Exclude<Category, 'storage'>, number>> & { storage?: number[] }
+
+export const idsIn = (chosen: Chosen, category: Category): number[] =>
+  [chosen[category] ?? []].flat()
 
 const KEY = 'build'
 
@@ -33,20 +36,38 @@ function parse(saved: string | null): Chosen {
   try {
     const value = JSON.parse(saved ?? '{}')
     return Object.fromEntries(
-      CATEGORIES.filter((category) => Number.isSafeInteger(value?.[category])).map((category) => [
-        category,
-        value[category],
-      ]),
+      CATEGORIES.flatMap((category) => {
+        const ids = [value?.[category]].flat().filter(Number.isSafeInteger)
+        return ids.length ? [[category, allowsSeveral(category) ? ids : ids[0]]] : []
+      }),
     )
   } catch {
     return {}
   }
 }
 
-/** Puts a Product in the Build, or empties the category's place when there is no id. */
-export function choose(category: Category, id: number | undefined) {
+/** Puts a Product in the Build: one more storage drive, or in place of any other category's. */
+export function add(category: Category, id: number) {
+  save((chosen) =>
+    allowsSeveral(category)
+      ? { ...chosen, storage: [...idsIn(chosen, category), id] }
+      : { ...chosen, [category]: id },
+  )
+}
+
+/** Takes a Product out of the Build. If a storage drive is there twice, one stays. */
+export function remove(category: Category, id: number) {
+  save((chosen) => {
+    const ids = idsIn(chosen, category)
+    const position = ids.indexOf(id)
+    const kept = ids.filter((_, index) => index !== position)
+    return { ...chosen, [category]: allowsSeveral(category) ? kept : kept[0] }
+  })
+}
+
+function save(change: (chosen: Chosen) => Chosen) {
   // Read again rather than reusing what is on screen: another tab may have changed it.
-  const saved = JSON.stringify({ ...parse(read()), [category]: id })
+  const saved = JSON.stringify(change(parse(read())))
   try {
     localStorage.setItem(KEY, saved)
     unsaved = null

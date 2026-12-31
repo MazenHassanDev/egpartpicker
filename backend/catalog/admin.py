@@ -18,12 +18,14 @@ from .models import (
     CrawlFailure,
     Listing,
     ListingReview,
+    Memory,
     Motherboard,
     PriceCheck,
     Product,
     Retailer,
     ReviewDecision,
     Socket,
+    Storage,
 )
 
 admin.site.site_header = "Egypt PC Part Picker"
@@ -92,6 +94,27 @@ class ProductAdmin(admin.ModelAdmin):
             return get_object_or_404(Listing, pk=listing_id)
 
 
+def known_details(listing):
+    """What a Listing already says about its Product. The maintainer corrects the rest."""
+    manufacturer, name = "", listing.title
+    for known in Product.objects.order_by("manufacturer").values_list("manufacturer", flat=True):
+        if listing.title.lower().startswith(f"{known.lower()} "):
+            manufacturer, name = known, listing.title[len(known) :].strip()
+    return {"manufacturer": manufacturer, "name": name, "part_number": listing.part_number}
+
+
+@admin.register(Memory)
+class MemoryAdmin(ProductAdmin):
+    list_display = [*ProductAdmin.list_display, "memory_type", "capacity_gb"]
+    list_filter = [*ProductAdmin.list_filter, "memory_type"]
+
+
+@admin.register(Storage)
+class StorageAdmin(ProductAdmin):
+    list_display = [*ProductAdmin.list_display, "connection", "capacity_gb"]
+    list_filter = [*ProductAdmin.list_filter, "connection"]
+
+
 @admin.register(Case)
 class CaseAdmin(ProductAdmin):
     list_display = [*ProductAdmin.list_display, "largest_motherboard"]
@@ -107,8 +130,6 @@ class CoolerAdmin(ProductAdmin):
 
 
 class SocketedAdmin(ProductAdmin):
-    """For a category whose Products have one socket."""
-
     list_display = [*ProductAdmin.list_display, "socket"]
     list_filter = [*ProductAdmin.list_filter, "socket"]
     list_select_related = ["socket"]
@@ -117,15 +138,6 @@ class SocketedAdmin(ProductAdmin):
 @admin.register(Cpu)
 class CpuAdmin(SocketedAdmin):
     pass
-
-
-def known_details(listing):
-    """What a Listing already says about its Product. The maintainer corrects the rest."""
-    manufacturer, name = "", listing.title
-    for known in Product.objects.order_by("manufacturer").values_list("manufacturer", flat=True):
-        if listing.title.lower().startswith(f"{known.lower()} "):
-            manufacturer, name = known, listing.title[len(known) :].strip()
-    return {"manufacturer": manufacturer, "name": name, "part_number": listing.part_number}
 
 
 class BiosSupportInline(admin.TabularInline):

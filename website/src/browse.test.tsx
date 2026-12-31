@@ -2,7 +2,17 @@ import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
 import { afterEach, describe, expect, test } from 'vitest'
-import { ak400, b650, lancool, publicApiIsDown, publicApiReturns, ryzen, visit } from './test/website'
+import {
+  ak400,
+  b650,
+  fury,
+  lancool,
+  publicApiIsDown,
+  publicApiReturns,
+  ryzen,
+  ssd,
+  visit,
+} from './test/website'
 
 /** The value shown next to a spec's label. */
 async function spec(label: string) {
@@ -28,6 +38,20 @@ describe('browsing', () => {
 
     expect(await screen.findByRole('heading', { name: 'Motherboards' })).toBeVisible()
     expect(await screen.findByRole('link', { name: 'MSI PRO B650M-A WIFI' })).toBeVisible()
+  })
+
+  test('memory and storage can be opened from the home page', async () => {
+    publicApiReturns({
+      '/api/products?category=memory': [fury],
+      '/api/products?category=storage': [ssd],
+    })
+    const visitor = userEvent.setup()
+    visit('/')
+
+    await visitor.click(screen.getAllByRole('link', { name: 'Memory' })[0])
+    expect(await screen.findByRole('link', { name: 'Kingston FURY Beast 32GB' })).toBeVisible()
+    await visitor.click(screen.getByRole('link', { name: 'Storage' }))
+    expect(await screen.findByRole('link', { name: 'Samsung 990 PRO 2TB' })).toBeVisible()
   })
 
   test('variants with the same name are told apart by part number', async () => {
@@ -59,6 +83,19 @@ describe('specs', () => {
     expect(await spec('Cooler included')).toHaveTextContent('No')
   })
 
+  test('of memory and storage are shown with their units', async () => {
+    publicApiReturns({ '/api/products/5': fury, '/api/products/6': ssd })
+    const { unmount } = visit('/products/5')
+    expect(await spec('Capacity')).toHaveTextContent('32 GB')
+    expect(await spec('Speed')).toHaveTextContent('6,000 MT/s')
+    expect(await spec('Modules')).toHaveTextContent(/^2$/)
+    unmount()
+
+    visit('/products/6')
+    expect(await spec('Connection')).toHaveTextContent('M.2')
+    expect(await spec('Capacity')).toHaveTextContent('2,000 GB')
+  })
+
   test('that are missing are shown as not known, unlike zero', async () => {
     publicApiReturns({ '/api/products/2': b650 })
     visit('/products/2')
@@ -70,8 +107,8 @@ describe('specs', () => {
 
 describe('the specs of cases and coolers', () => {
   test('show sizes, and tell a case that holds no such radiator from one not known', async () => {
-    publicApiReturns({ '/api/products/5': lancool })
-    visit('/products/5')
+    publicApiReturns({ '/api/products/8': lancool })
+    visit('/products/8')
 
     expect(await spec('Largest motherboard')).toHaveTextContent('E-ATX')
     expect(await spec('Maximum cooler height')).toHaveTextContent('180 mm')
@@ -80,8 +117,8 @@ describe('the specs of cases and coolers', () => {
   })
 
   test('list every supported socket, and leave out the size of the other cooler type', async () => {
-    publicApiReturns({ '/api/products/6': ak400 })
-    visit('/products/6')
+    publicApiReturns({ '/api/products/9': ak400 })
+    visit('/products/9')
 
     expect(await spec('Type')).toHaveTextContent('Air')
     expect(await spec('Supported sockets')).toHaveTextContent('AM4, AM5')
@@ -91,8 +128,8 @@ describe('the specs of cases and coolers', () => {
 
   test('that are missing are not known', async () => {
     const specs = { cooler_type: 'liquid', sockets: null, height_mm: null, radiator_mm: null }
-    publicApiReturns({ '/api/products/6': { ...ak400, specs } })
-    visit('/products/6')
+    publicApiReturns({ '/api/products/9': { ...ak400, specs } })
+    visit('/products/9')
 
     expect(await spec('Type')).toHaveTextContent('All-in-one liquid')
     expect(await spec('Supported sockets')).toHaveTextContent('Not known')

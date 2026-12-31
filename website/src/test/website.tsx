@@ -62,8 +62,28 @@ export const b650 = {
   },
 }
 
-export const lancool = {
+export const fury = {
   id: 5,
+  category: 'memory',
+  manufacturer: 'Kingston',
+  name: 'FURY Beast 32GB',
+  part_number: 'KF560C30BBK2-32',
+  offers: [],
+  specs: { memory_type: 'DDR5', modules: 2, capacity_gb: 32, speed_mts: 6000, cas_latency: 30 },
+}
+
+export const ssd = {
+  id: 6,
+  category: 'storage',
+  manufacturer: 'Samsung',
+  name: '990 PRO 2TB',
+  part_number: 'MZ-V9P2T0BW',
+  offers: [],
+  specs: { storage_type: 'SSD', connection: 'M.2', capacity_gb: 2000 },
+}
+
+export const lancool = {
+  id: 8,
   category: 'case',
   manufacturer: 'Lian Li',
   name: 'LANCOOL 216',
@@ -78,7 +98,7 @@ export const lancool = {
 }
 
 export const ak400 = {
-  id: 6,
+  id: 9,
   category: 'cooler',
   manufacturer: 'DeepCool',
   name: 'AK400',

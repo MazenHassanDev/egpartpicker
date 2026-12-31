@@ -47,6 +47,20 @@ class MotherboardSpecs(SocketedSpecs):
     sata_ports: int | None
 
 
+class MemorySpecs(Schema):
+    memory_type: str | None
+    modules: int | None
+    capacity_gb: int | None
+    speed_mts: int | None
+    cas_latency: int | None
+
+
+class StorageSpecs(Schema):
+    storage_type: str | None
+    connection: str | None
+    capacity_gb: int | None
+
+
 class CaseSpecs(Schema):
     """A largest radiator of zero means that the case is known to hold none of that width."""
 
@@ -73,7 +87,7 @@ class VerdictOut(Schema):
     rule: str
     outcome: Outcome
     reason: str
-    values: dict[str, str | int | None]
+    values: dict[str, str | None]
 
 
 class CompatibilityOut(Schema):
@@ -122,6 +136,16 @@ class MotherboardOut(ProductBase):
     specs: MotherboardSpecs
 
 
+class MemoryOut(ProductBase):
+    category: Literal["memory"]
+    specs: MemorySpecs
+
+
+class StorageOut(ProductBase):
+    category: Literal["storage"]
+    specs: StorageSpecs
+
+
 class CaseOut(ProductBase):
     category: Literal["case"]
     specs: CaseSpecs
@@ -133,15 +157,21 @@ class CoolerOut(ProductBase):
 
 
 ProductOut = Annotated[
-    CpuOut | MotherboardOut | CaseOut | CoolerOut, Field(discriminator="category")
+    CpuOut | MotherboardOut | MemoryOut | StorageOut | CaseOut | CoolerOut,
+    Field(discriminator="category"),
 ]
 
 
 class ChosenParts(Schema):
-    """The id of the Product chosen for each category of a Build."""
+    """The id of the Product chosen for each category of a Build.
+
+    Repeat `storage` for each drive, including two of the same Product.
+    """
 
     cpu: int | None = None
     motherboard: int | None = None
+    memory: int | None = None
+    storage: list[int] = []
     case: int | None = None
     cooler: int | None = None
 
@@ -149,6 +179,8 @@ class ChosenParts(Schema):
 class PartsOut(Schema):
     cpu: CpuOut | None
     motherboard: MotherboardOut | None
+    memory: MemoryOut | None
+    storage: list[StorageOut | None]
     case: CaseOut | None
     cooler: CoolerOut | None
 
@@ -156,6 +188,8 @@ class PartsOut(Schema):
 class CountedOffers(Schema):
     cpu: OfferOut | None
     motherboard: OfferOut | None
+    memory: OfferOut | None
+    storage: list[OfferOut | None]
     case: OfferOut | None
     cooler: OfferOut | None
 
@@ -185,8 +219,9 @@ def list_products(request, category: Category, chosen: Query[ChosenParts]):
     """Every Product in a category. A spec that is null is not known.
 
     Given the parts of a Build, each Product says how it would do in that Build, leaving out
-    problems between the Build's other parts. `compatibility` is null when there is nothing to
-    compare it with.
+    problems that only concern other parts. It takes the place of the chosen Product of its
+    category, but a storage drive is added to those chosen. `compatibility` is null when there is
+    nothing to compare it with.
     """
     products = list(products_with_offers(category))
     evaluations = evaluate_each(category, products, find_parts(chosen.dict()))
@@ -207,7 +242,8 @@ def get_build(request, chosen: Query[ChosenParts]):
     """A Build's Products, whether they work together, and what they cost.
 
     `compatibility` is null until there are Products to compare. A part is null when none is
-    chosen or the chosen Product no longer exists.
+    chosen or the chosen Product no longer exists. Storage drives, and their Offers, are in the
+    order they were asked for.
     """
     parts = find_parts(chosen.dict())
     return {
