@@ -31,10 +31,11 @@ def store_part_number(listing, part_number):
 
 
 @transaction.atomic
-def store_successful_crawl(retailer, found_urls):
+def store_successful_crawl(retailer, found_urls, took):
     """Counts what a crawl did not find. Only for one that read every category page in full."""
     retailer.last_successful_crawl_at = timezone.now()
-    retailer.save(update_fields=["last_successful_crawl_at"])
+    retailer.last_successful_crawl_took = took
+    retailer.save(update_fields=["last_successful_crawl_at", "last_successful_crawl_took"])
     missing = Listing.objects.filter(retailer=retailer).exclude(url__in=found_urls)
     missing.update(missed_crawls=F("missed_crawls") + 1)
 

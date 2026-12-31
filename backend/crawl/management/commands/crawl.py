@@ -23,7 +23,8 @@ class Command(BaseCommand):
         for slug in retailers or sorted(SPIDERS):
             report = crawl_unattended(slug)
             self.stdout.write(
-                f"{slug}: checked {report.checked} Listings, with {len(report.failures)} failures."
+                f"{slug}: checked {report.checked} Listings in {report.took}, "
+                f"with {len(report.failures)} failures."
             )
             if not report.successful:
                 problems.append(f"The crawl of {slug} failed.")

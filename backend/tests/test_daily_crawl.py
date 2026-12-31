@@ -1,5 +1,7 @@
 """The daily crawl runs without help: Listings disappear and return, and crawls fail."""
 
+import re
+
 import pytest
 from django.core.management import CommandError, call_command
 from django.utils import timezone
@@ -268,6 +270,35 @@ def test_the_admin_shows_the_last_successful_crawl(el_badr, maintainer):
 
     retailer.refresh_from_db()
     assert timezone.localtime(retailer.last_successful_crawl_at) == successful_at
+
+
+def test_the_admin_shows_how_long_the_last_successful_crawl_took(el_badr, maintainer):
+    assert maintainer.last_successful_crawl_took("El Badr") == "Not known"
+    el_badr.serve("robots.txt", "User-agent: *\nCrawl-delay: 0.2\n")
+    el_badr.crawl()
+    # At least eleven pages follow robots.txt, each 0.2 seconds after the one before.
+    shown = maintainer.last_successful_crawl_took("El Badr")
+    hours, minutes, seconds = map(int, shown.split(":"))
+    assert (hours, minutes) == (0, 0)
+    assert 2 <= seconds < 30
+
+    # A crawl that is cut short would make it look faster.
+    change_the_design(el_badr)
+    el_badr.serve("robots.txt", "User-agent: *\nDisallow:\n")
+    el_badr.crawl()
+
+    assert maintainer.last_successful_crawl_took("El Badr") == shown
+
+
+def test_the_command_says_how_long_every_crawl_took(daily_crawl, el_badr, capsys):
+    change_the_design(el_badr)
+
+    with pytest.raises(CommandError, match="el-badr"):
+        daily_crawl()
+
+    shown = capsys.readouterr().out
+    assert re.search(r"el-badr: checked \d+ Listings in 0:00:\d\d, with 1 failures", shown)
+    assert re.search(r"other: checked 8 Listings in 0:00:\d\d, with 0 failures", shown)
 
 
 def test_a_page_that_repeats_another_is_a_failure(daily_crawl, el_badr, maintainer, mailoutbox):

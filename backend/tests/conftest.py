@@ -154,9 +154,16 @@ class Maintainer:
 
     def last_successful_crawl(self, retailer):
         """As the Retailers screen shows it."""
+        return self._retailer_column(retailer, "last_successful_crawl_at")
+
+    def last_successful_crawl_took(self, retailer):
+        """As the Retailers screen shows it."""
+        return self._retailer_column(retailer, "crawl_took")
+
+    def _retailer_column(self, retailer, column):
         page = self.browser.get("/admin/catalog/retailer/").content.decode()
         [row] = [row for row in page.split("<tr>") if f">{retailer}</a>" in row]
-        [shown] = re.findall(r"field-last_successful_crawl_at[^>]*>([^<]*)<", row)
+        [shown] = re.findall(rf"field-{column}[^>]*>([^<]*)<", row)
         return shown
 
     def crawl_failures(self):

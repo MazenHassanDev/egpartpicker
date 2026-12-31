@@ -389,6 +389,12 @@ class Retailer(models.Model):
         editable=False,
         help_text="When a crawl last read every page of the Retailer's categories.",
     )
+    last_successful_crawl_took = models.DurationField(
+        null=True,
+        blank=True,
+        editable=False,
+        help_text="From the first request to the last, including new Listings' own pages.",
+    )
 
     class Meta:
         ordering = ["name"]

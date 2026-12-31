@@ -1,4 +1,6 @@
+import time
 from dataclasses import dataclass, field
+from datetime import timedelta
 
 from asgiref.sync import async_to_sync
 from scrapy.crawler import AsyncCrawlerRunner
@@ -36,6 +38,8 @@ SETTINGS = {
 @dataclass
 class CrawlReport:
     checked: int = 0
+    # In whole seconds.
+    took: timedelta = timedelta()
     # What went wrong each time, with the address if there is one.
     failures: list[str] = field(default_factory=list)
     # Whether every category page was read in full, so that what was not found is missing.
@@ -50,7 +54,9 @@ def crawl(slug, **settings):
     report = CrawlReport()
     runner = AsyncCrawlerRunner(SETTINGS | settings)
     crawler = runner.create_crawler(SPIDERS[slug])
+    started = time.monotonic()
     async_to_sync(_run)(runner, crawler, retailer=retailer, report=report)
+    report.took = timedelta(seconds=round(time.monotonic() - started))
     if errors := crawler.stats.get_value("spider_exceptions/count"):
         raise RuntimeError(f"The {retailer} crawler itself failed {errors} times; see the log.")
     report.successful = crawler.spider.read_everything
@@ -61,7 +67,7 @@ def crawl(slug, **settings):
             report.failures.append(f"{url}\n{reason}")
             storage.store_failure(retailer, url, reason)
     if report.successful:
-        storage.store_successful_crawl(retailer, crawler.spider.checked)
+        storage.store_successful_crawl(retailer, crawler.spider.checked, report.took)
     return report
 
 

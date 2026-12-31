@@ -167,10 +167,19 @@ class MotherboardAdmin(SocketedAdmin):
 
 @admin.register(Retailer)
 class RetailerAdmin(admin.ModelAdmin):
-    list_display = ["name", "last_successful_crawl_at"]
+    list_display = ["name", "last_successful_crawl_at", "crawl_took"]
     # Each Retailer needs its own crawler, which finds it by its slug.
-    readonly_fields = ["slug", "last_successful_crawl_at"]
+    readonly_fields = ["slug", "last_successful_crawl_at", "crawl_took"]
     empty_value_display = "Never"
+
+    # Crawls from before this was recorded have a time but no duration.
+    @admin.display(
+        description="last successful crawl took",
+        ordering="last_successful_crawl_took",
+        empty_value="Not known",
+    )
+    def crawl_took(self, retailer):
+        return retailer.last_successful_crawl_took
 
     def has_add_permission(self, request):
         return False
