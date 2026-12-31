@@ -1,11 +1,12 @@
 from django import forms
 from django.contrib import admin, messages
+from django.contrib.admin.views.main import ChangeList
 from django.db import models
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.formats import date_format
-from django.utils.html import format_html
+from django.utils.html import format_html, format_html_join
 from django.utils.timezone import localtime
 
 from .builds import PRODUCTS
@@ -30,6 +31,7 @@ from .models import (
     Socket,
     Storage,
 )
+from .suggestions import add_suggestions
 
 admin.site.site_header = "Egypt PC Part Picker"
 admin.site.register([Socket, CpuGeneration, Chipset])
@@ -71,9 +73,13 @@ class ProductAdmin(admin.ModelAdmin):
         return super().get_changeform_initial_data(request)
 
     def save_model(self, request, obj, form, change):
+        listing = None if change else self._source_listing(request)
+        if listing:
+            # Before the new Product exists, or it would count as one that was suggested.
+            add_suggestions([listing])
         super().save_model(request, obj, form, change)
-        if not change and (listing := self._source_listing(request)):
-            listing.decide(product=obj)
+        if listing:
+            listing.decide(product=obj, suggestions=listing.suggestions, product_is_new=True)
 
     def add_view(self, request, form_url="", extra_context=None):
         if FROM_LISTING in request.GET:
@@ -260,8 +266,20 @@ class ReviewFilter(admin.SimpleListFilter):
 class ReviewDecisionInline(ReadOnly, admin.TabularInline):
     model = ReviewDecision
     verbose_name_plural = "decisions, newest first"
-    fields = ["decided_at", "decision", "product"]
-    readonly_fields = ["decided_at"]
+    fields = ["decided_at", "decision", "product", "suggested"]
+    readonly_fields = ["decided_at", "suggested"]
+
+    @admin.display(description="suggested at the time")
+    def suggested(self, decision):
+        if decision.suggestions is None:
+            return "Not recorded"
+        return numbered_list(suggestion["label"] for suggestion in decision.suggestions)
+
+
+def numbered_list(labels, css_class=""):
+    """The labels as a numbered list, or "None"."""
+    items = format_html_join("", "<li>{}</li>", ((label,) for label in labels))
+    return format_html('<ol class="{}">{}</ol>', css_class, items) if items else "None"
 
 
 class ListingReviewForm(forms.ModelForm):
@@ -272,15 +290,31 @@ class ListingReviewForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # The current Match stays selectable even if the Retailer moved the Listing since.
-        self.fields["product"].queryset = Product.objects.filter(
+        field = self.fields["product"]
+        field.queryset = Product.objects.filter(
             Q(category=self.instance.category) | Q(pk=self.instance.product_id)
         )
+        likely = self.instance.suggestions
+        field.choices = [
+            ("", field.empty_label),
+            ("Likely Products, best first", [(product.pk, str(product)) for product in likely]),
+            (
+                "Other Products",
+                [(product.pk, str(product)) for product in field.queryset if product not in likely],
+            ),
+        ]
+
+
+class ReviewQueue(ChangeList):
+    def get_results(self, request):
+        super().get_results(request)
+        self.result_list = add_suggestions(self.result_list)
 
 
 @admin.register(ListingReview)
 class ListingReviewAdmin(ListingScreen):
     form = ListingReviewForm
-    list_display = [*ListingScreen.list_display, "product"]
+    list_display = ["title", "likely_products", *ListingScreen.list_display[1:], "product"]
     list_select_related = ["retailer", "product"]
     list_filter = [ReviewFilter, *ListingScreen.list_filter]
     actions = ["ignore"]
@@ -294,13 +328,13 @@ class ListingReviewAdmin(ListingScreen):
         "in_stock",
         "last_checked",
     ]
-    readonly_fields = [*as_found, "new_product"]
+    readonly_fields = [*as_found, "likely_products", "new_product"]
     fieldsets = [
         ("What the Retailer says", {"fields": as_found}),
         (
             "Your decision",
             {
-                "fields": ["product", "new_product", "ignored"],
+                "fields": ["likely_products", "product", "new_product", "ignored"],
                 "description": "Match the Listing to a Product, or ignore it. "
                 "Clear both to return it to the review queue.",
             },
@@ -314,9 +348,23 @@ class ListingReviewAdmin(ListingScreen):
     def has_delete_permission(self, request, obj=None):
         return False
 
+    def get_changelist(self, request, **kwargs):
+        return ReviewQueue
+
+    def get_object(self, request, object_id, from_field=None):
+        listing = super().get_object(request, object_id, from_field)
+        if listing:
+            add_suggestions([listing])
+        return listing
+
     def save_model(self, request, obj, form, change):
         if form.changed_data:
-            obj.decide(product=obj.product, ignored=obj.ignored)
+            obj.decide(product=obj.product, ignored=obj.ignored, suggestions=obj.suggestions)
+
+    @admin.display(description="likely Products")
+    def likely_products(self, listing):
+        """Only Suggestions. Choosing one below, and saving, is what makes a Match."""
+        return numbered_list(listing.suggestions, css_class="likely-products")
 
     @admin.display(description="new Product")
     def new_product(self, listing):
@@ -331,9 +379,9 @@ class ListingReviewAdmin(ListingScreen):
     @admin.action(description="Ignore selected Listings", permissions=["change"])
     def ignore(self, request, queryset):
         """Leaves Matches alone. Undoing one is a decision about that Listing."""
-        listings = list(queryset.awaiting_review())
+        listings = add_suggestions(queryset.awaiting_review())
         for listing in listings:
-            listing.decide(ignored=True)
+            listing.decide(ignored=True, suggestions=listing.suggestions)
         self.message_user(request, f"Listings ignored: {len(listings)}.", messages.SUCCESS)
 
 
