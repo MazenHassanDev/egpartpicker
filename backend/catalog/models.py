@@ -203,6 +203,9 @@ class Radiator140(models.IntegerChoices):
 
 
 NO_RADIATOR = (0, "None fits")
+LARGEST_RADIATOR_HELP = (
+    "In any position. Choose “None fits” only if the case is known to hold none."
+)
 
 
 class Case(Product):
@@ -222,13 +225,13 @@ class Case(Product):
         models.PositiveIntegerField,
         "largest radiator with 120 mm fans",
         choices=[NO_RADIATOR, *Radiator120.choices],
-        help_text="In any position. Choose “None fits” only if the case is known to hold none.",
+        help_text=LARGEST_RADIATOR_HELP,
     )
     max_radiator_140_mm = known_or_missing(
         models.PositiveIntegerField,
         "largest radiator with 140 mm fans",
         choices=[NO_RADIATOR, *Radiator140.choices],
-        help_text="In any position. Choose “None fits” only if the case is known to hold none.",
+        help_text=LARGEST_RADIATOR_HELP,
     )
 
 

@@ -42,7 +42,7 @@ class Reminder(StrEnum):
     """Something a Build seems to lack. It never changes the Build's Outcome."""
 
     NO_COOLER = "no_cooler"
-    COOLER_MAY_BE_MISSING = "cooler_may_be_missing"
+    COOLER_MAY_BE_NEEDED = "cooler_may_be_needed"
 
 
 @dataclass(frozen=True)
@@ -224,5 +224,5 @@ def reminders(build: Build) -> list[Reminder]:
     if not build.cpu or build.cooler or build.cpu.cooler_included:
         return []
     if build.cpu.cooler_included is None:
-        return [Reminder.COOLER_MAY_BE_MISSING]
+        return [Reminder.COOLER_MAY_BE_NEEDED]
     return [Reminder.NO_COOLER]

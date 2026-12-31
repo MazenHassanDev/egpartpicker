@@ -158,7 +158,7 @@ def test_a_listed_product_is_not_blamed_for_problems_between_other_parts(
 
 @pytest.mark.parametrize(
     ("cooler_included", "expected"),
-    [("false", ["no_cooler"]), ("", ["cooler_may_be_missing"]), ("true", [])],
+    [("false", ["no_cooler"]), ("", ["cooler_may_be_needed"]), ("true", [])],
 )
 def test_a_build_without_a_cooler_has_a_reminder(client, catalog, cooler_included, expected):
     cpu = catalog("cpu", "CPU", cooler_included=cooler_included)

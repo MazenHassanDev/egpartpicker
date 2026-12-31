@@ -77,7 +77,7 @@ export type Verdict = {
 )
 
 /** Something the Build seems to lack. It does not change the Outcome. */
-export type Reminder = 'no_cooler' | 'cooler_may_be_missing'
+export type Reminder = 'no_cooler' | 'cooler_may_be_needed'
 
 export type Compatibility = { outcome: Outcome; verdicts: Verdict[] }
 

@@ -320,7 +320,7 @@ def test_a_part_that_no_rule_involves_yet_has_no_outcome():
     ("cooler_included", "expected"),
     [
         (False, [Reminder.NO_COOLER]),
-        (None, [Reminder.COOLER_MAY_BE_MISSING]),
+        (None, [Reminder.COOLER_MAY_BE_NEEDED]),
         (True, []),
     ],
 )

@@ -485,7 +485,7 @@ describe('cases and coolers', () => {
   test.each([
     ['no_cooler', 'This CPU comes without a cooler. Remember to add one.'],
     [
-      'cooler_may_be_missing',
+      'cooler_may_be_needed',
       'Whether this CPU comes with a cooler is not known. You may need to add one.',
     ],
   ])('a Build with the reminder %s says so without changing its Outcome', async (code, text) => {
@@ -500,7 +500,7 @@ describe('cases and coolers', () => {
     expect((await part('Compatibility')).getByRole('status')).toHaveTextContent('Compatible')
   })
 
-  test('there are no Reminders when nothing is missing', async () => {
+  test('there are no Reminders when the API gives none', async () => {
     publicApiReturns(responses)
     visit('/build')
 

@@ -106,13 +106,17 @@ class CoolerAdmin(ProductAdmin):
     formfield_overrides = {models.ManyToManyField: {"widget": forms.CheckboxSelectMultiple}}
 
 
-@admin.register(Cpu)
 class SocketedAdmin(ProductAdmin):
     """For a category whose Products have one socket."""
 
     list_display = [*ProductAdmin.list_display, "socket"]
     list_filter = [*ProductAdmin.list_filter, "socket"]
     list_select_related = ["socket"]
+
+
+@admin.register(Cpu)
+class CpuAdmin(SocketedAdmin):
+    pass
 
 
 def known_details(listing):

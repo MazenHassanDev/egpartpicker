@@ -127,7 +127,7 @@
   },
   "reminder": {
     "no_cooler": "This CPU comes without a cooler. Remember to add one.",
-    "cooler_may_be_missing": "Whether this CPU comes with a cooler is not known. You may need to add one."
+    "cooler_may_be_needed": "Whether this CPU comes with a cooler is not known. You may need to add one."
   },
   "reason": {
     "socket_match": "The CPU and motherboard both use socket {{cpu_socket}}.",
