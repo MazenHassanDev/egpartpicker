@@ -60,6 +60,12 @@ Two Rules depend on judgement, so where their Warnings start can be set with env
 
 The estimated need is the CPU's TDP, the graphics card's power draw, and 75 W for everything else. A CPU can draw more than its TDP for a while, which the margin has to cover too.
 
+## Search, filter and sort
+
+The API returns a whole category at once, and the website narrows it down. `website/src/catalog.ts` lists the filters of each category. What a visitor is looking for is kept in the page's address, so it survives a refresh and can be sent to someone else.
+
+A Product with a missing spec is left out when that spec is filtered, and can be found with "Not known". Sorting by price uses the cheapest in-stock Offer, and Products without one come last.
+
 ## The Build's price
 
 `backend/catalog/pricing.py` adds up the cheapest in-stock Offer for each part, counting every storage drive. A part without one stays in the Build and is left out of the total, and the website says so. Delivery is not included.
