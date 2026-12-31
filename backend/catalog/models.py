@@ -1,5 +1,5 @@
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.db.models.functions import Lower
 
 from compatibility import BiosSupportLevel as EngineLevel
@@ -204,6 +204,18 @@ class ListingQuerySet(models.QuerySet):
             last_checked_at=models.Subquery(latest.values("checked_at")[:1]),
         )
 
+    def awaiting_review(self):
+        return self.filter(product__isnull=True, ignored=False)
+
+    def offers(self):
+        """Matched Listings as Offers: in stock first, then the cheapest."""
+        return (
+            self.filter(product__isnull=False)
+            .with_latest_check()
+            .select_related("retailer")
+            .order_by("-in_stock", models.F("price_egp").asc(nulls_last=True), "retailer", "pk")
+        )
+
 
 class Listing(models.Model):
     """A Retailer's page for something it sells, exactly as found.
@@ -224,17 +236,81 @@ class Listing(models.Model):
         help_text="When the Listing's own page was last read for its part number.",
     )
     first_seen_at = models.DateTimeField(auto_now_add=True)
+    # The Match, if there is one. Change it and `ignored` only through decide().
+    product = models.ForeignKey(
+        Product, null=True, blank=True, on_delete=models.PROTECT, related_name="listings"
+    )
+    ignored = models.BooleanField(
+        default=False,
+        help_text="Keeps the Listing out of the review queue, even after later crawls.",
+    )
 
     objects = ListingQuerySet.as_manager()
 
     class Meta:
         ordering = ["retailer", "title"]
         constraints = [
-            models.UniqueConstraint(fields=["retailer", "url"], name="unique_url_per_retailer")
+            models.UniqueConstraint(fields=["retailer", "url"], name="unique_url_per_retailer"),
+            models.CheckConstraint(
+                condition=models.Q(product__isnull=True) | models.Q(ignored=False),
+                name="listing_not_both_matched_and_ignored",
+                violation_error_message="Match the Listing or ignore it, not both.",
+            ),
         ]
 
     def __str__(self):
         return self.title
+
+    @transaction.atomic
+    def decide(self, *, product=None, ignored=False):
+        """Matches the Listing or ignores it. With neither, it awaits review again."""
+        self.product = product
+        self.ignored = ignored
+        # Only these, so that a crawl running at the same time is not undone.
+        self.save(update_fields=["product", "ignored"])
+        if product:
+            decision = ReviewDecision.Decision.MATCHED
+        elif ignored:
+            decision = ReviewDecision.Decision.IGNORED
+        else:
+            decision = ReviewDecision.Decision.RETURNED
+        self.decisions.create(decision=decision, product=product)
+
+
+class ListingReview(Listing):
+    """A Listing as the maintainer reviews it. Listing itself is what the crawler found."""
+
+    class Meta:
+        proxy = True
+        verbose_name = "Listing to review"
+        verbose_name_plural = "review queue"
+
+
+class ReviewDecision(models.Model):
+    """What the maintainer decided about a Listing at one time. The latest one applies."""
+
+    class Decision(models.TextChoices):
+        MATCHED = "matched", "Matched"
+        IGNORED = "ignored", "Ignored"
+        RETURNED = "returned", "Returned to the review queue"
+
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name="decisions")
+    decision = models.CharField(max_length=20, choices=Decision)
+    product = models.ForeignKey(
+        Product,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="The Product it was matched to, unless that was deleted since.",
+    )
+    decided_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-decided_at", "-pk"]
+
+    def __str__(self):
+        return self.get_decision_display()
 
 
 class PriceCheck(models.Model):

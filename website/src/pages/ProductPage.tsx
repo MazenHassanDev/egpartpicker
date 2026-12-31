@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { useProduct } from '../api'
 import { BuildButton } from '../BuildButtons'
 import { CATALOG, fullName } from '../catalog'
+import { Offers } from '../Offers'
 import { SpecValue } from '../SpecValue'
 import { NoData } from './status'
 
@@ -21,6 +22,8 @@ export function ProductPage() {
         <bdi>{fullName(product)}</bdi>
       </h1>
       <BuildButton product={product} />
+      <h2>{t('offer.title')}</h2>
+      <Offers offers={product.offers} />
       <h2>{t('product.specs')}</h2>
       <dl className="specs">
         <div>

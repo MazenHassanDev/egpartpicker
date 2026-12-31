@@ -16,6 +16,19 @@
     "specs": "Specs",
     "part_number": "Part number"
   },
+  "offer": {
+    "title": "Offers",
+    "none": "We have no prices for this Product yet.",
+    "retailer": "Retailer",
+    "price": "Price",
+    "no_price": "No price shown",
+    "stock": "Stock",
+    "in_stock": "In stock",
+    "out_of_stock": "Out of stock",
+    "last_checked": "Last checked",
+    "link": "Retailer’s page",
+    "view": "View at {{retailer}}"
+  },
   "spec": {
     "socket": "Socket",
     "generation": "Generation",

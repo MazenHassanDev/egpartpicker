@@ -1,0 +1,60 @@
+import { useTranslation } from 'react-i18next'
+import type { Offer } from './api'
+
+export function Offers({ offers }: { offers: Offer[] }) {
+  const { t } = useTranslation()
+  if (offers.length === 0) return <p>{t('offer.none')}</p>
+
+  return (
+    <div className="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{t('offer.retailer')}</th>
+            <th scope="col">{t('offer.price')}</th>
+            <th scope="col">{t('offer.stock')}</th>
+            <th scope="col">{t('offer.last_checked')}</th>
+            <th scope="col">{t('offer.link')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {offers.map((offer) => (
+            <tr key={offer.url}>
+              <th scope="row">
+                <bdi>{offer.retailer}</bdi>
+              </th>
+              <td>
+                <Price amount={offer.price_egp} />
+              </td>
+              <td>{t(offer.in_stock ? 'offer.in_stock' : 'offer.out_of_stock')}</td>
+              <td>
+                <Time at={offer.checked_at} />
+              </td>
+              <td>
+                <a href={offer.url}>{t('offer.view', { retailer: offer.retailer })}</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function Price({ amount }: { amount: Offer['price_egp'] }) {
+  const { t, i18n } = useTranslation()
+  if (amount === null) return <span className="not-known">{t('offer.no_price')}</span>
+
+  const price = new Intl.NumberFormat(i18n.language, {
+    style: 'currency',
+    currency: 'EGP',
+    trailingZeroDisplay: 'stripIfInteger',
+  })
+  return <bdi>{price.format(Number(amount))}</bdi>
+}
+
+function Time({ at }: { at: string }) {
+  const { i18n } = useTranslation()
+  const time = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
+  return <time dateTime={at}>{time.format(new Date(at))}</time>
+}

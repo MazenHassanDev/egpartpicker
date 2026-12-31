@@ -47,11 +47,23 @@ export type Verdict = {
 
 export type Compatibility = { outcome: Outcome; verdicts: Verdict[] }
 
+/** One Retailer's price and stock, as they were at `checked_at`. */
+export type Offer = {
+  retailer: string
+  /** In EGP, such as "3999.00". Null when an out-of-stock Listing shows no real price. */
+  price_egp: string | null
+  in_stock: boolean
+  checked_at: string
+  url: string
+}
+
 export type Product = {
   id: number
   manufacturer: string
   name: string
   part_number: string
+  /** Those in stock first, then the cheapest. */
+  offers: Offer[]
   /** With the rest of the Build. Only in lists, and null when there is nothing to compare with. */
   compatibility: Compatibility | null
 } & (
