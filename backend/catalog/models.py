@@ -204,6 +204,9 @@ class ListingQuerySet(models.QuerySet):
             last_checked_at=models.Subquery(latest.values("checked_at")[:1]),
         )
 
+    def awaiting_review(self):
+        return self.filter(product__isnull=True, ignored=False)
+
     def offers(self):
         """Matched Listings as Offers: in stock first, then the cheapest."""
         return (
@@ -238,7 +241,8 @@ class Listing(models.Model):
         Product, null=True, blank=True, on_delete=models.PROTECT, related_name="listings"
     )
     ignored = models.BooleanField(
-        default=False, help_text="Keeps the Listing out of the review queue for good."
+        default=False,
+        help_text="Keeps the Listing out of the review queue, even after later crawls.",
     )
 
     objects = ListingQuerySet.as_manager()

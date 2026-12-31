@@ -76,11 +76,12 @@ class Maintainer:
             fields |= {management.add_prefix(k): v for k, v in management.initial.items()}
         return self.browser.post(url, fields)
 
-    def ignore_together(self, listings):
+    def ignore_together(self, listings, **filters):
         """Ignores several Listings from the list itself."""
         response = self.browser.post(
             "/admin/catalog/listingreview/",
             {"action": "ignore", "_selected_action": [listing.pk for listing in listings]},
+            query_params=filters,
         )
         assert response.status_code == 302
 
@@ -94,8 +95,16 @@ class Maintainer:
         return response
 
     def submit_new_product_from(self, listing, **fields):
+        return self.submit_page(self.new_product_page(listing), **fields)
+
+    def new_product_page(self, listing):
+        """The open form for creating a Product from a Listing, to submit later."""
         url = self._new_product_url(listing)
-        return self._submit(url, self._form_values(url) | fields)
+        return url, self._form_values(url)
+
+    def submit_page(self, page, **fields):
+        url, values = page
+        return self._submit(url, values | fields)
 
     def _new_product_url(self, listing):
         """Where the link on the review screen leads."""

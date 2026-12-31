@@ -67,15 +67,26 @@ class ProductAdmin(admin.ModelAdmin):
         if not change and (listing := self._source_listing(request)):
             listing.decide(product=obj)
 
-    def response_post_save_add(self, request, obj):
-        if self._source_listing(request):
+    def add_view(self, request, form_url="", extra_context=None):
+        if FROM_LISTING in request.GET:
+            extra_context = (extra_context or {}) | {
+                "show_save_and_add_another": False,
+                "show_save_and_continue": False,
+            }
+        return super().add_view(request, form_url, extra_context)
+
+    def response_add(self, request, obj, post_url_continue=None):
+        # Django's other redirects keep the Listing in the address, and so would match it to the
+        # next Product as well.
+        if listing := self._source_listing(request):
+            self.message_user(request, f"Added {obj} and matched “{listing}”.", messages.SUCCESS)
             return redirect("admin:catalog_listingreview_changelist")
-        return super().response_post_save_add(request, obj)
+        return super().response_add(request, obj, post_url_continue)
 
     def _source_listing(self, request):
         """The Listing that a new Product is being created from, if any."""
         if listing_id := request.GET.get(FROM_LISTING):
-            return get_object_or_404(Listing, pk=listing_id, category=self.model.CATEGORY)
+            return get_object_or_404(Listing, pk=listing_id)
 
 
 def known_details(listing):
@@ -183,7 +194,7 @@ class ReviewFilter(admin.SimpleListFilter):
                 return queryset.filter(ignored=True)
             case "all":
                 return queryset
-        return queryset.filter(product__isnull=True, ignored=False)
+        return queryset.awaiting_review()
 
 
 class ReviewDecisionInline(ReadOnly, admin.TabularInline):
@@ -249,15 +260,18 @@ class ListingReviewAdmin(ListingScreen):
 
     @admin.display(description="new Product")
     def new_product(self, listing):
-        model = PRODUCTS[listing.category].model._meta
-        address = reverse(f"admin:catalog_{model.model_name}_add", query={FROM_LISTING: listing.pk})
+        options = PRODUCTS[listing.category].model._meta
+        address = reverse(
+            f"admin:catalog_{options.model_name}_add", query={FROM_LISTING: listing.pk}
+        )
         return format_html(
-            '<a href="{}">Create a {} from this Listing</a>', address, model.verbose_name
+            '<a href="{}">Create a {} from this Listing</a>', address, options.verbose_name
         )
 
     @admin.action(description="Ignore selected Listings", permissions=["change"])
     def ignore(self, request, queryset):
-        listings = list(queryset.filter(ignored=False))
+        """Leaves Matches alone. Undoing one is a decision about that Listing."""
+        listings = list(queryset.awaiting_review())
         for listing in listings:
             listing.decide(ignored=True)
         self.message_user(request, f"Listings ignored: {len(listings)}.", messages.SUCCESS)

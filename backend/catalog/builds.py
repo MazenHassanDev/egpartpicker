@@ -1,4 +1,4 @@
-"""Turns Products into what the compatibility engine judges."""
+"""Loads Products with their Offers, and turns them into what the compatibility engine judges."""
 
 from dataclasses import replace
 

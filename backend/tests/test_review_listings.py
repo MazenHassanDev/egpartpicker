@@ -5,6 +5,8 @@ from datetime import datetime
 import pytest
 from django.utils import timezone
 
+from catalog.models import Listing
+
 from .el_badr_site import ASUS_B850M, GIGABYTE_B760M, HOME, MSI_H610M, RYZEN_3600, by_address
 
 pytestmark = pytest.mark.django_db
@@ -120,6 +122,41 @@ def test_a_product_can_be_created_from_a_listing(crawled, maintainer, client):
     assert [offer["url"] for offer in product["offers"]] == [HOME + MSI_H610M]
     assert response.url == "/admin/catalog/listingreview/"
     assert MSI_H610M not in by_address(maintainer.review_queue())
+
+
+@pytest.mark.parametrize("button", ["_save", "_addanother", "_continue"])
+def test_a_listing_is_matched_only_to_the_product_created_from_it(
+    crawled, maintainer, client, button
+):
+    """Whichever button saves it, the next Product has nothing to do with the Listing."""
+    listing = crawled[MSI_H610M]
+    saved = maintainer.add_product_from(listing, manufacturer="MSI", **{button: "Save"})
+
+    assert saved.url == "/admin/catalog/listingreview/"
+    assert len(offers(client)["911-7E44-013"]) == 1
+    assert len(maintainer.decisions(listing)) == 1
+
+
+def test_a_product_can_still_be_created_if_the_listing_changes_category(
+    crawled, maintainer, client
+):
+    """A crawl can move the Listing while the maintainer fills in the form."""
+    page = maintainer.new_product_page(crawled[MSI_H610M])
+    Listing.objects.filter(pk=crawled[MSI_H610M].pk).update(category="cpu")
+
+    maintainer.submit_page(page, manufacturer="MSI")
+
+    assert len(offers(client)["911-7E44-013"]) == 1
+
+
+def test_ignoring_several_listings_leaves_matches_alone(crawled, maintainer, client):
+    maintainer.add_product("motherboard", part_number="RIGHT")
+    maintainer.review(crawled[MSI_H610M], product="RIGHT")
+
+    maintainer.ignore_together([crawled[MSI_H610M], crawled[RYZEN_3600]], review="all")
+
+    assert len(offers(client)["RIGHT"]) == 1
+    assert set(by_address(maintainer.review_queue(review="ignored"))) == {RYZEN_3600}
 
 
 def test_a_known_manufacturer_is_recognised_in_the_title(crawled, maintainer):

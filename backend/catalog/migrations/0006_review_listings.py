@@ -52,7 +52,8 @@ class Migration(migrations.Migration):
             model_name="listing",
             name="ignored",
             field=models.BooleanField(
-                default=False, help_text="Keeps the Listing out of the review queue for good."
+                default=False,
+                help_text="Keeps the Listing out of the review queue, even after later crawls.",
             ),
         ),
         migrations.AddField(

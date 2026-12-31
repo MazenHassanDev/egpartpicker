@@ -57,7 +57,7 @@ New Listings wait in the admin's Review queue, and stay off the website until yo
 
 - **Match** one by opening it and choosing its Product. Its price then appears on that Product as an Offer.
 - **Create a Product** with the link on the same screen. The form starts with what the Listing says, and saving it also makes the Match.
-- **Ignore** one by ticking Ignored, or several at once with the action above the list. Later crawls do not bring them back.
+- **Ignore** one by ticking Ignored, or several at once with the action above the list, which leaves matched Listings alone. Later crawls do not bring them back.
 
 To correct a decision, use the queue's Review filter to find the Listing and change it. Clearing both choices returns it to the queue. A matched Product cannot be deleted until its Matches are changed. Every decision is kept, with its time, at the bottom of the Listing's review screen.
 
