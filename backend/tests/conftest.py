@@ -44,6 +44,24 @@ class Maintainer:
             name: "" if (value := form[name].value()) is None else value for name in form.fields
         }
 
+    def listings(self):
+        """The rows of the Listings screen."""
+        return self._rows("listing")
+
+    def crawl_failures(self):
+        return self._rows("crawlfailure")
+
+    def price_checks(self, listing):
+        """Every check on a Listing's own screen, newest first."""
+        page = self.browser.get(f"/admin/catalog/listing/{listing.pk}/change/")
+        [checks] = page.context["inline_admin_formsets"]
+        return [form.instance for form in checks.formset.forms]
+
+    def _rows(self, model):
+        page = self.browser.get(f"/admin/catalog/{model}/")
+        assert page.status_code == 200
+        return list(page.context["cl"].result_list)
+
     def _submit(self, url, fields):
         """BIOS support is given as rows of labels: (CPU generation, support, minimum version)."""
         rows = fields.pop("bios_support", [])

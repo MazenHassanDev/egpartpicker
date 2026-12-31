@@ -41,6 +41,16 @@ To check BIOS support, give each CPU a generation (create them under CPU generat
 
 `backend/compatibility.py` holds every Rule, without Django. It returns reason codes and values; `website/src/locales/` turns each code into text, so a new reason needs an entry there and in `website/src/api.ts`.
 
+## Crawl a Retailer
+
+```sh
+docker compose exec backend python manage.py crawl el-badr
+```
+
+This collects El Badr's CPU and motherboard Listings. In the admin, Listings shows each one with its latest price and stock, and Crawl failures shows what could not be read. The crawler follows `robots.txt` and waits at least 5 seconds between pages, so the first crawl takes about 45 minutes and later ones about 4. The first is longer because each new Listing is opened once to look for its part number.
+
+If the Retailer says it is busy, the crawl stops and records it. Wait before trying again; the next crawl continues with the part numbers that are left.
+
 ## Tests
 
 With the services running:

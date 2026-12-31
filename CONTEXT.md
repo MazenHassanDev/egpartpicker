@@ -28,6 +28,10 @@ _Avoid_: Deal, price entry
 A Retailer's page for something it sells, exactly as found, whether or not we know which Product it is.
 _Avoid_: Offer, product page
 
+**Price check**:
+What a Listing's price and stock were at one time. Every successful look at a Listing adds one, even when nothing changed. A Match turns a Listing's latest one into an Offer.
+_Avoid_: Check (on its own), price history entry
+
 **Match**:
 A human-approved link stating that a Listing is selling a particular Product. A Listing without one never produces an Offer.
 _Avoid_: Mapping, guess
