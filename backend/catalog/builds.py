@@ -21,6 +21,9 @@ from .models import (
     Storage,
 )
 
+# The ids of a Build's Products, arranged as Parts are.
+type Chosen = dict[str, int | None | list[int]]
+
 # A Build's Products by category: one, or None, except that storage drives are a list. None means
 # that nothing is chosen or that the chosen Product no longer exists.
 type Parts = dict[str, Product | None | list[Product | None]]
@@ -45,7 +48,7 @@ def products_with_offers(category: Category):
     return PRODUCTS[category].prefetch_related(offers)
 
 
-def find_parts(chosen: dict[str, int | None | list[int]]) -> Parts:
+def find_parts(chosen: Chosen) -> Parts:
     """The chosen Products. Each storage drive keeps its place, even if it no longer exists."""
     parts = {}
     for category, choice in chosen.items():

@@ -43,7 +43,7 @@ export function BuildDetails({ build, chosen, isEditable }: BuildDetailsProps) {
       <MissingSection missing={build.missing} />
       {build.reminders.length > 0 && <Reminders reminders={build.reminders} />}
       <PriceSection price={build.price} />
-      <CompatibilitySection compatibility={build.compatibility} />
+      <CompatibilitySection compatibility={build.compatibility} isEditable={isEditable} />
       <NotCheckedSection />
     </>
   )
@@ -201,13 +201,15 @@ function PriceSection({ price }: { price: BuildPrice }) {
   )
 }
 
-function CompatibilitySection({ compatibility }: { compatibility: Compatibility | null }) {
+type CompatibilitySectionProps = { compatibility: Compatibility | null; isEditable: boolean }
+
+function CompatibilitySection({ compatibility, isEditable }: CompatibilitySectionProps) {
   const { t } = useTranslation()
   return (
     <section aria-labelledby="compatibility">
       <h2 id="compatibility">{t('build.compatibility')}</h2>
       {compatibility === null ? (
-        <p>{t('build.nothing_to_check')}</p>
+        <p>{t(isEditable ? 'build.nothing_to_check' : 'shared.nothing_to_check')}</p>
       ) : (
         <>
           <p role="status">

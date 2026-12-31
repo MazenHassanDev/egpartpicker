@@ -153,7 +153,7 @@
     "title": "Share",
     "intro": "Anyone with the link can see this Build as it is now, at current prices. Nobody can change it.",
     "create": "Create a link",
-    "failed": "The link could not be created. Please try again in a moment.",
+    "failed": "The link could not be created. Reload the page and try again.",
     "lost_part": "Remove the parts that are no longer listed to share your Build.",
     "copy": "Copy link",
     "copied": "Copied",
@@ -162,6 +162,7 @@
   "shared": {
     "title": "Shared Build",
     "intro": "Someone shared this Build with you. Prices are current. Copy it to make changes; the shared one stays as it is.",
+    "nothing_to_check": "None of these parts have to fit each other, so there is nothing to compare.",
     "copy": "Copy and change this Build",
     "loses_own": "This replaces the Build you have now. To keep that one, create a link to it first."
   },

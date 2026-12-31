@@ -10,7 +10,6 @@ from compatibility import CoolerType, Outcome, Reminder
 
 from .builds import (
     Parts,
-    each,
     evaluate,
     evaluate_each,
     find_parts,
@@ -20,7 +19,7 @@ from .builds import (
 )
 from .models import Category, Product, SharedBuild
 from .pricing import price
-from .sharing import share, shared_parts
+from .sharing import CannotShare, share, shared_parts
 
 router = Router()
 
@@ -325,14 +324,10 @@ def share_build(request, chosen: PartsToShare):
 
     Refused when the Build is empty or one of its Products no longer exists.
     """
-    ids = chosen.dict()
-    parts = find_parts(ids)
-    products = [product for product in each(parts) if product]
-    if not products:
-        raise HttpError(422, "There is nothing to share.")
-    if len(products) < sum(1 for product_id in each(ids) if product_id is not None):
-        raise HttpError(422, "One of the Products no longer exists.")
-    return Status(201, share(parts))
+    try:
+        return Status(201, share(chosen.dict()))
+    except CannotShare as reason:
+        raise HttpError(422, str(reason)) from reason
 
 
 @router.get("/shared-builds/{shared_id}", response=BuildOut)

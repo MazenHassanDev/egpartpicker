@@ -8,6 +8,14 @@ export type Chosen = Partial<Record<Exclude<Category, 'storage'>, number>> & { s
 export const idsIn = (chosen: Chosen, category: Category): number[] =>
   [chosen[category] ?? []].flat()
 
+const withIds = (idsOf: (category: Category) => number[]): Chosen =>
+  Object.fromEntries(
+    CATEGORIES.flatMap((category) => {
+      const ids = idsOf(category)
+      return ids.length ? [[category, allowsSeveral(category) ? ids : ids[0]]] : []
+    }),
+  )
+
 export const isEmpty = (chosen: Chosen) =>
   CATEGORIES.every((category) => idsIn(chosen, category).length === 0)
 
@@ -20,12 +28,7 @@ export const isSame = (one: Chosen, other: Chosen) =>
 
 /** The ids of a Build's Products, without those that no longer exist. */
 export const chosenIn = ({ parts }: Build): Chosen =>
-  Object.fromEntries(
-    CATEGORIES.flatMap((category) => {
-      const ids = [parts[category]].flat().flatMap((product) => product?.id ?? [])
-      return ids.length ? [[category, allowsSeveral(category) ? ids : ids[0]]] : []
-    }),
-  )
+  withIds((category) => [parts[category]].flat().flatMap((product) => product?.id ?? []))
 
 const KEY = 'build'
 
@@ -54,12 +57,7 @@ function subscribe(listener: () => void) {
 function parse(saved: string | null): Chosen {
   try {
     const value = JSON.parse(saved ?? '{}')
-    return Object.fromEntries(
-      CATEGORIES.flatMap((category) => {
-        const ids = [value?.[category]].flat().filter(Number.isSafeInteger)
-        return ids.length ? [[category, allowsSeveral(category) ? ids : ids[0]]] : []
-      }),
-    )
+    return withIds((category) => [value?.[category]].flat().filter(Number.isSafeInteger))
   } catch {
     return {}
   }

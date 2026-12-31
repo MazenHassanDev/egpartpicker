@@ -114,7 +114,7 @@ describe('opening a shared Build', () => {
     expect((await part('Storage')).getAllByRole('link', { name: 'Samsung 990 PRO 2TB' })).toHaveLength(2)
     expect((await part('Total price')).getByText(/3,999/)).toBeVisible()
     expect((await part('Still missing')).getByText('Cooler')).toBeVisible()
-    expect(screen.getByRole('region', { name: 'Compatibility' })).toBeVisible()
+    expect((await part('Compatibility')).getByText(/there is nothing to compare/)).toBeVisible()
     expect(screen.queryByRole('button', { name: /Remove/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Replace|Choose|Add another/ })).not.toBeInTheDocument()
   })

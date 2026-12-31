@@ -68,7 +68,7 @@ The estimated need is the CPU's TDP, the graphics card's power draw, and 75 W fo
 
 A visitor can create a link to their Build, such as `/builds/aB3dE6gH9jK2`. It keeps the Build's Products, not their prices, so whoever opens it sees current ones. A shared Build is never changed: a visitor copies it to make changes.
 
-Because of that, a Product that is in a shared Build cannot be deleted from the admin. If one was entered wrongly, correct it instead.
+Because of that, once any visitor has shared a Build with a Product in it, that Product cannot be deleted from the admin. If one was entered wrongly, correct it instead.
 
 ## Crawl Retailers
 
