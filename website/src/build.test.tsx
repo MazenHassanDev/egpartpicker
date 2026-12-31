@@ -2,7 +2,7 @@ import { act, cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 import type { BuildPrice } from './api'
-import { b650, publicApiIsDown, publicApiReturns, ryzen, visit } from './test/website'
+import { ak400, b650, lancool, publicApiIsDown, publicApiReturns, ryzen, visit } from './test/website'
 
 const b450 = { ...b650, id: 3, name: 'B450 TOMAHAWK', part_number: '7C02-020R' }
 const ryzen9700 = { ...ryzen, id: 4, name: 'Ryzen 7 9700X', part_number: '100-100001404WOF' }
@@ -44,7 +44,7 @@ const isolated = (value: string) => `\u2068${value}\u2069`
 
 const nothingPriced: BuildPrice = {
   total_egp: null,
-  offers: { cpu: null, motherboard: null },
+  offers: { cpu: null, motherboard: null, case: null, cooler: null },
   some_parts_unpriced: false,
 }
 
@@ -53,7 +53,12 @@ const build = (
   motherboard: unknown,
   compatibility: unknown = null,
   price: BuildPrice = nothingPriced,
-) => ({ parts: { cpu, motherboard }, compatibility, price })
+) => ({
+  parts: { cpu, motherboard, case: null, cooler: null },
+  compatibility,
+  reminders: [] as string[],
+  price,
+})
 
 const responses = {
   '/api/build': build(null, null),
@@ -313,7 +318,11 @@ describe('the total price', () => {
     cpu: BuildPrice['offers']['cpu'],
     motherboard: BuildPrice['offers']['motherboard'],
     some_parts_unpriced = false,
-  ): BuildPrice => ({ total_egp, offers: { cpu, motherboard }, some_parts_unpriced })
+  ): BuildPrice => ({
+    total_egp,
+    offers: { ...nothingPriced.offers, cpu, motherboard },
+    some_parts_unpriced,
+  })
 
   const priced = {
     ...responses,
@@ -424,5 +433,78 @@ describe('the total price', () => {
 
     const total = await part('Total price')
     expect(total.getByText('Add a part to see what your Build costs.')).toBeVisible()
+  })
+})
+
+describe('cases and coolers', () => {
+  const withCooler = {
+    ...build(ryzen, null),
+    parts: { cpu: ryzen, motherboard: null, case: null, cooler: ak400 },
+  }
+  const complete = {
+    ...build(ryzen, null, {
+      outcome: 'incompatible',
+      verdicts: [
+        verdict('cooler_socket', 'compatible', 'cooler_supports_socket', { cpu_socket: 'AM5' }),
+        verdict('cooler_size', 'incompatible', 'cooler_too_tall', {
+          height_mm: 155,
+          max_cooler_height_mm: 150,
+        }),
+      ],
+    }),
+    parts: { cpu: ryzen, motherboard: null, case: lancool, cooler: ak400 },
+  }
+
+  test('can be added, and are judged with the relevant numbers', async () => {
+    localStorage.setItem('build', JSON.stringify({ cpu: 1 }))
+    publicApiReturns({
+      ...responses,
+      '/api/products?category=cooler&cpu=1': [ak400],
+      '/api/build?cpu=1&cooler=6': withCooler,
+      '/api/products?category=case&cpu=1&cooler=6': [lancool],
+      '/api/build?cpu=1&case=5&cooler=6': complete,
+    })
+    visit('/build')
+
+    await click('link', 'Choose a cooler')
+    await click('button', 'Add to Build: DeepCool AK400')
+    await click('link', 'Choose a case')
+    await click('button', 'Add to Build: Lian Li LANCOOL 216')
+
+    expect((await part('Case')).getByRole('link', { name: 'Lian Li LANCOOL 216' })).toBeVisible()
+    expect((await part('Cooler')).getByRole('link', { name: 'DeepCool AK400' })).toBeVisible()
+    const compatibility = await part('Compatibility')
+    expect(compatibility.getByText('Cooler size')).toBeVisible()
+    expect(
+      compatibility.getByText(
+        `The cooler is ${isolated('155')} mm tall, but the case has room for ${isolated('150')} mm.`,
+      ),
+    ).toBeVisible()
+  })
+
+  test.each([
+    ['no_cooler', 'This CPU comes without a cooler. Remember to add one.'],
+    [
+      'cooler_may_be_missing',
+      'Whether this CPU comes with a cooler is not known. You may need to add one.',
+    ],
+  ])('a Build with the reminder %s says so without changing its Outcome', async (code, text) => {
+    localStorage.setItem('build', JSON.stringify({ cpu: 1, motherboard: 2 }))
+    publicApiReturns({
+      ...responses,
+      '/api/build?cpu=1&motherboard=2': { ...build(ryzen, b650, works), reminders: [code] },
+    })
+    visit('/build')
+
+    expect((await part('Reminders')).getByText(text)).toBeVisible()
+    expect((await part('Compatibility')).getByRole('status')).toHaveTextContent('Compatible')
+  })
+
+  test('there are no Reminders when nothing is missing', async () => {
+    publicApiReturns(responses)
+    visit('/build')
+
+    await part('Compatibility')
+    expect(screen.queryByRole('region', { name: 'Reminders' })).not.toBeInTheDocument()
   })
 })

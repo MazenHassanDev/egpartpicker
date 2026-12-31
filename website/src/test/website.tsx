@@ -61,3 +61,28 @@ export const b650 = {
     sata_ports: 0,
   },
 }
+
+export const lancool = {
+  id: 5,
+  category: 'case',
+  manufacturer: 'Lian Li',
+  name: 'LANCOOL 216',
+  part_number: 'G99.LAN216X.00',
+  offers: [],
+  specs: {
+    largest_motherboard: 'E-ATX',
+    max_cooler_height_mm: 180,
+    max_radiator_120_mm: 360,
+    max_radiator_140_mm: 0,
+  },
+}
+
+export const ak400 = {
+  id: 6,
+  category: 'cooler',
+  manufacturer: 'DeepCool',
+  name: 'AK400',
+  part_number: 'R-AK400-BKNNMN-G-1',
+  offers: [],
+  specs: { cooler_type: 'air', sockets: ['AM4', 'AM5'], height_mm: 155, radiator_mm: null },
+}

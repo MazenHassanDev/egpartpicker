@@ -4,6 +4,8 @@ from django.db import models, transaction
 from django.db.models.functions import Lower
 
 from compatibility import BiosSupportLevel as EngineLevel
+from compatibility import CoolerType as EngineCoolerType
+from compatibility import FormFactor as EngineFormFactor
 
 
 class Socket(models.Model):
@@ -39,13 +41,15 @@ class CpuGeneration(models.Model):
 class Category(models.TextChoices):
     CPU = "cpu", "CPU"
     MOTHERBOARD = "motherboard", "Motherboard"
+    CASE = "case", "Case"
+    COOLER = "cooler", "Cooler"
 
 
 class FormFactor(models.TextChoices):
-    E_ATX = "E-ATX", "E-ATX"
-    ATX = "ATX", "ATX"
-    MICRO_ATX = "Micro-ATX", "Micro-ATX"
-    MINI_ITX = "Mini-ITX", "Mini-ITX"
+    E_ATX = EngineFormFactor.E_ATX, "E-ATX"
+    ATX = EngineFormFactor.ATX, "ATX"
+    MICRO_ATX = EngineFormFactor.MICRO_ATX, "Micro-ATX"
+    MINI_ITX = EngineFormFactor.MINI_ITX, "Mini-ITX"
 
 
 class MemoryType(models.TextChoices):
@@ -179,6 +183,98 @@ class BiosSupport(models.Model):
 
     def __str__(self):
         return f"{self.generation}: {self.get_level_display()}"
+
+
+class Radiator120(models.IntegerChoices):
+    """Lengths of radiators for 120 mm fans."""
+
+    MM_120 = 120, "120 mm"
+    MM_240 = 240, "240 mm"
+    MM_360 = 360, "360 mm"
+    MM_480 = 480, "480 mm"
+
+
+class Radiator140(models.IntegerChoices):
+    """Lengths of radiators for 140 mm fans."""
+
+    MM_140 = 140, "140 mm"
+    MM_280 = 280, "280 mm"
+    MM_420 = 420, "420 mm"
+
+
+NO_RADIATOR = (0, "None fits")
+
+
+class Case(Product):
+    CATEGORY = Category.CASE
+
+    largest_motherboard = known_or_missing(
+        models.CharField,
+        max_length=20,
+        choices=FormFactor,
+        help_text="Smaller motherboards are taken to fit as well.",
+    )
+    max_cooler_height_mm = positive_number(
+        "maximum cooler height (mm)", help_text="Round a fraction down."
+    )
+    # Two specs, because a place for a 360 mm radiator is too narrow for a 280 mm one.
+    max_radiator_120_mm = known_or_missing(
+        models.PositiveIntegerField,
+        "largest radiator with 120 mm fans",
+        choices=[NO_RADIATOR, *Radiator120.choices],
+        help_text="In any position. Choose “None fits” only if the case is known to hold none.",
+    )
+    max_radiator_140_mm = known_or_missing(
+        models.PositiveIntegerField,
+        "largest radiator with 140 mm fans",
+        choices=[NO_RADIATOR, *Radiator140.choices],
+        help_text="In any position. Choose “None fits” only if the case is known to hold none.",
+    )
+
+
+class CoolerType(models.TextChoices):
+    AIR = EngineCoolerType.AIR, "Air"
+    LIQUID = EngineCoolerType.LIQUID, "All-in-one liquid"
+
+
+class Cooler(Product):
+    CATEGORY = Category.COOLER
+
+    cooler_type = known_or_missing(models.CharField, "type", max_length=10, choices=CoolerType)
+    # With none, the supported sockets are not known.
+    sockets = models.ManyToManyField(
+        Socket,
+        blank=True,
+        related_name="+",
+        verbose_name="supported sockets",
+        help_text="Tick every one the cooler supports, or none if you cannot confirm them. "
+        "Once any is ticked, the others count as not supported.",
+    )
+    height_mm = positive_number(
+        "height (mm)", help_text="Only for an air cooler. Round a fraction up."
+    )
+    radiator_mm = known_or_missing(
+        models.PositiveIntegerField,
+        "radiator size",
+        choices=sorted(Radiator120.choices + Radiator140.choices),
+        help_text="Only for a liquid cooler.",
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(cooler_type=EngineCoolerType.AIR.value)
+                | models.Q(height_mm__isnull=True),
+                name="height_only_for_air_coolers",
+                violation_error_message="Give a height only for an air cooler.",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(cooler_type=EngineCoolerType.LIQUID.value)
+                | models.Q(radiator_mm__isnull=True),
+                name="radiator_only_for_liquid_coolers",
+                violation_error_message="Give a radiator size only for a liquid cooler.",
+            ),
+        ]
 
 
 class Retailer(models.Model):

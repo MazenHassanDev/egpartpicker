@@ -62,6 +62,10 @@ _Avoid_: Check, constraint
 A Rule's verdict on a Build: Compatible, Warning, Unknown or Incompatible. A Build takes the worst Outcome of its Rules, worsening in that order.
 _Avoid_: Status, result
 
+**Reminder**:
+A note that a Build seems to lack something, such as a cooler. It never changes the Build's Outcome.
+_Avoid_: Warning, missing part
+
 **Compatible**:
 The known specs satisfy the Rule.
 

@@ -1,4 +1,12 @@
-import type { Category, CpuSpec, MotherboardSpec, Product, SpecName } from './api'
+import type {
+  CaseSpec,
+  Category,
+  CoolerSpec,
+  CpuSpec,
+  MotherboardSpec,
+  Product,
+  SpecName,
+} from './api'
 
 /** The specs of each category in display order. `summary` specs also appear in the category's list. */
 export const CATALOG: Record<Category, { specs: SpecName[]; summary: SpecName[] }> = {
@@ -28,6 +36,19 @@ export const CATALOG: Record<Category, { specs: SpecName[]; summary: SpecName[] 
       'sata_ports',
     ] satisfies MotherboardSpec[],
     summary: ['socket', 'form_factor', 'memory_type'] satisfies MotherboardSpec[],
+  },
+  case: {
+    specs: [
+      'largest_motherboard',
+      'max_cooler_height_mm',
+      'max_radiator_120_mm',
+      'max_radiator_140_mm',
+    ] satisfies CaseSpec[],
+    summary: ['largest_motherboard', 'max_cooler_height_mm'] satisfies CaseSpec[],
+  },
+  cooler: {
+    specs: ['cooler_type', 'sockets', 'height_mm', 'radiator_mm'] satisfies CoolerSpec[],
+    summary: ['cooler_type', 'height_mm', 'radiator_mm'] satisfies CoolerSpec[],
   },
 }
 

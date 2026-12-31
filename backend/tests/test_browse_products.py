@@ -28,7 +28,7 @@ def test_a_category_lists_only_its_own_products(maintainer, client):
     assert product["specs"]["memory_type"] == "DDR5"
 
 
-@pytest.mark.parametrize("category", ["cpu", "motherboard"])
+@pytest.mark.parametrize("category", ["cpu", "motherboard", "case", "cooler"])
 def test_specs_left_blank_in_the_admin_are_missing(maintainer, client, category):
     maintainer.add_product(category)
 
@@ -49,13 +49,58 @@ def test_zero_and_no_are_known_values(maintainer, client):
     assert motherboard["specs"]["sata_ports"] == 0
 
 
+def test_a_case_entered_in_the_admin_can_be_browsed(maintainer, client):
+    maintainer.add_product(
+        "case",
+        largest_motherboard="E-ATX",
+        max_cooler_height_mm="180",
+        max_radiator_120_mm="360",
+        max_radiator_140_mm="0",
+    )
+
+    [case] = client.get("/api/products?category=case").json()
+
+    assert case["category"] == "case"
+    assert case["specs"] == {
+        "largest_motherboard": "E-ATX",
+        "max_cooler_height_mm": 180,
+        "max_radiator_120_mm": 360,
+        "max_radiator_140_mm": 0,
+    }
+
+
+def test_air_and_liquid_coolers_entered_in_the_admin_can_be_browsed(maintainer, client):
+    maintainer.add_product(
+        "cooler", part_number="AIR", cooler_type="air", sockets=["AM5"], height_mm="155"
+    )
+    maintainer.add_product(
+        "cooler", part_number="LIQUID", cooler_type="liquid", sockets=["AM4"], radiator_mm="360"
+    )
+
+    coolers = client.get("/api/products?category=cooler").json()
+
+    assert {cooler["part_number"]: cooler["specs"] for cooler in coolers} == {
+        "AIR": {"cooler_type": "air", "sockets": ["AM5"], "height_mm": 155, "radiator_mm": None},
+        "LIQUID": {
+            "cooler_type": "liquid",
+            "sockets": ["AM4"],
+            "height_mm": None,
+            "radiator_mm": 360,
+        },
+    }
+
+
 def test_a_product_can_be_opened(maintainer, client):
     maintainer.add_product("cpu", part_number="100-100001015BOX", socket="AM5")
     maintainer.add_product("motherboard", part_number="7D77-001R", form_factor="Micro-ATX")
+    maintainer.add_product("case", max_radiator_120_mm="360")
+    maintainer.add_product("cooler", sockets=["AM4", "AM5"])
 
     for category, spec, value in [
         ("cpu", "socket", "AM5"),
         ("motherboard", "form_factor", "Micro-ATX"),
+        ("case", "max_radiator_120_mm", 360),
+        ("cooler", "sockets", ["AM4", "AM5"]),
     ]:
         [listed] = client.get(f"/api/products?category={category}").json()
         opened = client.get(f"/api/products/{listed['id']}").json()

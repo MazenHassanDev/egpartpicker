@@ -5,9 +5,9 @@ from typing import Annotated, Literal
 from django.shortcuts import get_object_or_404
 from ninja import Field, Query, Router, Schema
 
-from compatibility import Outcome
+from compatibility import CoolerType, Outcome, Reminder
 
-from .builds import evaluate, evaluate_each, find_parts, products_with_offers
+from .builds import evaluate, evaluate_each, find_parts, products_with_offers, reminders
 from .models import Category, Product
 from .pricing import price
 
@@ -47,11 +47,33 @@ class MotherboardSpecs(SocketedSpecs):
     sata_ports: int | None
 
 
+class CaseSpecs(Schema):
+    """A largest radiator of zero means that the case is known to hold none of that width."""
+
+    largest_motherboard: str | None
+    max_cooler_height_mm: int | None
+    max_radiator_120_mm: int | None
+    max_radiator_140_mm: int | None
+
+
+class CoolerSpecs(Schema):
+    """An air cooler has a height, and a liquid cooler a radiator size."""
+
+    cooler_type: CoolerType | None
+    sockets: list[str] | None
+    height_mm: int | None
+    radiator_mm: int | None
+
+    @staticmethod
+    def resolve_sockets(product):
+        return [socket.name for socket in product.sockets.all()] or None
+
+
 class VerdictOut(Schema):
     rule: str
     outcome: Outcome
     reason: str
-    values: dict[str, str | None]
+    values: dict[str, str | int | None]
 
 
 class CompatibilityOut(Schema):
@@ -100,7 +122,19 @@ class MotherboardOut(ProductBase):
     specs: MotherboardSpecs
 
 
-ProductOut = Annotated[CpuOut | MotherboardOut, Field(discriminator="category")]
+class CaseOut(ProductBase):
+    category: Literal["case"]
+    specs: CaseSpecs
+
+
+class CoolerOut(ProductBase):
+    category: Literal["cooler"]
+    specs: CoolerSpecs
+
+
+ProductOut = Annotated[
+    CpuOut | MotherboardOut | CaseOut | CoolerOut, Field(discriminator="category")
+]
 
 
 class ChosenParts(Schema):
@@ -108,16 +142,22 @@ class ChosenParts(Schema):
 
     cpu: int | None = None
     motherboard: int | None = None
+    case: int | None = None
+    cooler: int | None = None
 
 
 class PartsOut(Schema):
     cpu: CpuOut | None
     motherboard: MotherboardOut | None
+    case: CaseOut | None
+    cooler: CoolerOut | None
 
 
 class CountedOffers(Schema):
     cpu: OfferOut | None
     motherboard: OfferOut | None
+    case: OfferOut | None
+    cooler: OfferOut | None
 
 
 class PriceOut(Schema):
@@ -135,6 +175,8 @@ class PriceOut(Schema):
 class BuildOut(Schema):
     parts: PartsOut
     compatibility: CompatibilityOut | None
+    # What the Build seems to lack. It does not affect the Outcome.
+    reminders: list[Reminder]
     price: PriceOut
 
 
@@ -142,8 +184,9 @@ class BuildOut(Schema):
 def list_products(request, category: Category, chosen: Query[ChosenParts]):
     """Every Product in a category. A spec that is null is not known.
 
-    Given the parts of a Build, each Product says how it would do in that Build. `compatibility`
-    is null when there is nothing to compare it with.
+    Given the parts of a Build, each Product says how it would do in that Build, leaving out
+    problems between the Build's other parts. `compatibility` is null when there is nothing to
+    compare it with.
     """
     products = list(products_with_offers(category))
     evaluations = evaluate_each(category, products, find_parts(chosen.dict()))
@@ -167,4 +210,9 @@ def get_build(request, chosen: Query[ChosenParts]):
     chosen or the chosen Product no longer exists.
     """
     parts = find_parts(chosen.dict())
-    return {"parts": parts, "compatibility": evaluate(parts), "price": price(parts)}
+    return {
+        "parts": parts,
+        "compatibility": evaluate(parts),
+        "reminders": reminders(parts),
+        "price": price(parts),
+    }

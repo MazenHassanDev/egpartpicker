@@ -86,6 +86,6 @@ def test_an_unavailable_offer_is_not_counted(client, sold_as, el_badr, settings)
 def test_an_empty_build_has_no_total_and_nothing_unpriced(client):
     assert client.get("/api/build").json()["price"] == {
         "total_egp": None,
-        "offers": {"cpu": None, "motherboard": None},
+        "offers": {"cpu": None, "motherboard": None, "case": None, "cooler": None},
         "some_parts_unpriced": False,
     }

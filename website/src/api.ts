@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import type { Chosen } from './chosen'
 
 /** A null spec is not known. */
-type Specs<Name extends string> = Record<Name, string | number | boolean | null>
+type Specs<Name extends string> = Record<Name, SpecData>
+
+export type SpecData = string | number | boolean | string[] | null
 
 export type CpuSpec =
   | 'socket'
@@ -25,13 +27,22 @@ export type MotherboardSpec =
   | 'm2_slots'
   | 'sata_ports'
 
-export type SpecName = CpuSpec | MotherboardSpec
+export type CaseSpec =
+  | 'largest_motherboard'
+  | 'max_cooler_height_mm'
+  /** Zero when the case is known to hold no radiator of that width. */
+  | 'max_radiator_120_mm'
+  | 'max_radiator_140_mm'
+
+export type CoolerSpec = 'cooler_type' | 'sockets' | 'height_mm' | 'radiator_mm'
+
+export type SpecName = CpuSpec | MotherboardSpec | CaseSpec | CoolerSpec
 
 export type Outcome = 'compatible' | 'warning' | 'unknown' | 'incompatible'
 
 export type Verdict = {
   outcome: Outcome
-  values: Record<string, string | null>
+  values: Record<string, string | number | null>
 } & (
   | { rule: 'cpu_socket'; reason: 'socket_match' | 'socket_mismatch' | 'socket_unknown' }
   | {
@@ -43,7 +54,30 @@ export type Verdict = {
         | 'bios_never_supports_cpu'
         | 'bios_support_unknown'
     }
+  | {
+      rule: 'motherboard_size'
+      reason: 'motherboard_fits' | 'motherboard_too_large' | 'motherboard_size_unknown'
+    }
+  | {
+      rule: 'cooler_socket'
+      reason: 'cooler_supports_socket' | 'cooler_does_not_support_socket' | 'cooler_socket_unknown'
+    }
+  | {
+      rule: 'cooler_size'
+      reason:
+        | 'cooler_height_fits'
+        | 'cooler_too_tall'
+        | 'cooler_height_unknown'
+        | 'radiator_fits'
+        | 'radiator_too_long'
+        | 'no_place_for_radiator'
+        | 'radiator_size_unknown'
+        | 'cooler_type_unknown'
+    }
 )
+
+/** Something the Build seems to lack. It does not change the Outcome. */
+export type Reminder = 'no_cooler' | 'cooler_may_be_missing'
 
 export type Compatibility = { outcome: Outcome; verdicts: Verdict[] }
 
@@ -71,6 +105,12 @@ export type Product = {
 } & (
   | { category: 'cpu'; specs: Specs<CpuSpec> }
   | { category: 'motherboard'; specs: Specs<MotherboardSpec> }
+  | { category: 'case'; specs: Specs<CaseSpec> }
+  | {
+      category: 'cooler'
+      /** An air cooler has a height, and a liquid cooler a radiator. */
+      specs: Specs<Exclude<CoolerSpec, 'cooler_type'>> & { cooler_type: 'air' | 'liquid' | null }
+    }
 )
 
 export type Category = Product['category']
@@ -87,6 +127,7 @@ export type BuildPrice = {
 export type Build = {
   parts: Record<Category, Product | null>
   compatibility: Compatibility | null
+  reminders: Reminder[]
   price: BuildPrice
 }
 

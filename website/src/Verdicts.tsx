@@ -8,9 +8,12 @@ export function OutcomeLabel({ outcome }: { outcome: Outcome }) {
 
 /** Why a Rule reached its verdict, in words. */
 export function Reason({ verdict }: { verdict: Verdict }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const values = Object.fromEntries(
-    Object.entries(verdict.values).map(([name, value]) => [name, isolated(value)]),
+    Object.entries(verdict.values).map(([name, value]) => [
+      name,
+      isolated(typeof value === 'number' ? value.toLocaleString(i18n.language) : value),
+    ]),
   )
   return t(`reason.${verdict.reason}`, values)
 }
