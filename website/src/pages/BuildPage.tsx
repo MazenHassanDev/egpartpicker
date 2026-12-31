@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import {
   type BuildPrice,
@@ -66,7 +66,7 @@ function Part({ category, product, offer, isChosen }: PartProps) {
             <bdi>{fullName(product)}</bdi>
           </Link>{' '}
           <bdi>{product.part_number}</bdi>
-          <PartPrice offer={offer} />
+          <PartPrice product={product} offer={offer} />
         </>
       )}
       {!product && isChosen && <p>{t('build.no_longer_listed')}</p>}
@@ -84,16 +84,22 @@ function Part({ category, product, offer, isChosen }: PartProps) {
   )
 }
 
-function PartPrice({ offer }: { offer: Offer | null }) {
+function PartPrice({ product, offer }: { product: Product; offer: Offer | null }) {
   const { t } = useTranslation()
-  if (!offer) return <p className="not-known">{t('build.price.part_unpriced')}</p>
+  if (!offer) {
+    const reason = product.offers.length === 0 ? 'offer.none' : 'build.price.not_in_stock'
+    return <p className="not-known">{t(reason)}</p>
+  }
 
   return (
     <p className="part-price">
       <Price amount={offer.price_egp} />
       <bdi>{offer.retailer}</bdi>
       <span>
-        {t('offer.last_checked')}: <Time at={offer.checked_at} />
+        <Trans
+          i18nKey="build.price.last_checked"
+          components={{ time: <Time at={offer.checked_at} /> }}
+        />
       </span>
     </p>
   )

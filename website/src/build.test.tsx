@@ -361,6 +361,7 @@ describe('the total price', () => {
     expect(cpu.getByText(/^EGP\s8,000$/)).toBeVisible()
     expect(cpu.getByText('El Badr')).toBeVisible()
     expect(cpu.getByText(/Dec 30, 2026/)).toHaveAttribute('datetime', '2026-12-30T10:00:00Z')
+    expect(cpu.getByText(/^Last checked:/)).toHaveTextContent(/Dec 30, 2026/)
     const motherboard = await part('Motherboard')
     expect(motherboard.getByText('Another')).toBeVisible()
     expect(motherboard.getByText(/Dec 28, 2026/)).toBeVisible()
@@ -374,7 +375,7 @@ describe('the total price', () => {
     publicApiReturns({
       ...priced,
       '/api/build?cpu=1&motherboard=2': build(
-        ryzen,
+        { ...ryzen, offers: [{ ...cpuOffer, in_stock: false }] },
         b650,
         works,
         price('3999.00', null, boardOffer, true),
@@ -388,6 +389,19 @@ describe('the total price', () => {
     const total = await part('Total price')
     expect(total.getByText(/^EGP\s3,999$/)).toBeVisible()
     expect(total.getByText('Some parts have no price and are not counted.')).toBeVisible()
+  })
+
+  test('does not call a part out of stock when nobody has checked', async () => {
+    localStorage.setItem('build', JSON.stringify({ cpu: 1 }))
+    publicApiReturns({
+      ...priced,
+      '/api/build?cpu=1': build(ryzen, null, null, price(null, null, null, true)),
+    })
+    visit('/build')
+
+    const cpu = await part('CPU')
+    expect(cpu.getByText('We have no prices for this Product yet.')).toBeVisible()
+    expect(cpu.queryByText(/Not in stock/)).not.toBeInTheDocument()
   })
 
   test('is not shown as zero when no part has a price', async () => {

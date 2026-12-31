@@ -78,7 +78,8 @@
       "nothing_to_price": "Add a part to see what your Build costs.",
       "no_part_priced": "None of your parts has a price.",
       "some_parts_unpriced": "Some parts have no price and are not counted.",
-      "part_unpriced": "Not in stock at any Retailer we track.",
+      "not_in_stock": "Not in stock at any Retailer we track.",
+      "last_checked": "Last checked: <time/>",
       "without_delivery": "Delivery is not included."
     },
     "add": "Add to Build",
