@@ -7,14 +7,12 @@ from catalog.models import Category
 from .reading import CategoryPage, FoundListing, Unreadable
 from .spider import RetailerSpider
 
-# "Coming soon" Listings cannot be bought, and El Badr styles them as out of stock.
-STOCK = {"In Stock": True, "Out Of Stock": False, "Coming soon": False}
 # Shown instead of a price on some Listings that are out of stock.
 PLACEHOLDER_PRICE = 1
 SHOWING = re.compile(r"Showing (\d+) to (\d+) of \d+ \((\d+) Pages\)")
 PRICE = re.compile(r"(\d{1,3}(?:,\d{3})*|\d+)(\.\d+)?\s*EGP")
 # How AMD and Intel part numbers start, unlike model names such as "i5-14400".
-CPU_PART_NUMBER = re.compile(r"(100-\d|BX|CM\d)\S+")
+CPU_PART_NUMBER = re.compile(r"(100-\d|YD|BX|CM\d)\S+")
 
 
 class ElBadrSpider(RetailerSpider):
@@ -68,14 +66,17 @@ class ElBadrSpider(RetailerSpider):
             raise Unreadable("There is no title.")
 
         # The same Listing has several addresses, which differ only before its last part.
-        slug = urlsplit(card.css(".name a::attr(href)").get("")).path.rstrip("/").split("/")[-1]
-        if not slug:
+        address = urlsplit(card.css(".name a::attr(href)").get(""))
+        slug = address.path.rstrip("/").split("/")[-1]
+        if not slug or "route=" in address.query:
             raise Unreadable("There is no address that identifies it.")
 
+        # Listings that cannot be bought are marked, and worded in several ways ("2-3 Days").
+        marked_out = "out-of-stock" in card.attrib["class"].split()
         stock = text_of(card, ".stat-stock span:not(.stats-label)")
-        if stock not in STOCK:
-            raise Unreadable(f"The stock is given as “{stock}”.")
-        in_stock = STOCK[stock]
+        in_stock = stock == "In Stock"
+        if in_stock == marked_out:
+            raise Unreadable(f"The stock is not clear. It is given as “{stock}”.")
 
         shown = text_of(card, ".price-normal, .price-new")
         price = PRICE.fullmatch(shown)

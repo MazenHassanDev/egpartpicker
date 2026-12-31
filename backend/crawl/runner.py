@@ -6,6 +6,7 @@ from scrapy.crawler import AsyncCrawlerRunner
 from catalog.models import Retailer
 
 from .el_badr import ElBadrSpider
+from .middleware import BUSY
 
 SPIDERS = {spider.name: spider for spider in [ElBadrSpider]}
 
@@ -18,8 +19,8 @@ SETTINGS = {
     "DOWNLOAD_DELAY_JITTER": 0,
     "CONCURRENT_REQUESTS": 1,
     "CONCURRENT_REQUESTS_PER_DOMAIN": 1,
-    # Not 429 or 503: a Retailer that is busy is left alone instead.
-    "RETRY_HTTP_CODES": [408, 500, 502, 504, 521, 522, 524],
+    # A Retailer that is busy is left alone instead.
+    "RETRY_HTTP_CODES": sorted({408, 429, 500, 502, 503, 504, 521, 522, 524} - BUSY),
     # Close to the network, so that it sees each response before the next request is sent.
     "DOWNLOADER_MIDDLEWARES": {"crawl.middleware.LeaveBusyRetailerAlone": 950},
     # Without Twisted's reactor, a crawl is an ordinary coroutine. It can then run more than once

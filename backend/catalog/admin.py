@@ -13,7 +13,7 @@ from .models import (
 )
 
 admin.site.site_header = "Egypt PC Part Picker"
-admin.site.register([Socket, CpuGeneration, Retailer])
+admin.site.register([Socket, CpuGeneration])
 
 
 @admin.register(Cpu)
@@ -52,6 +52,15 @@ class BiosSupportInline(admin.TabularInline):
 @admin.register(Motherboard)
 class MotherboardAdmin(ProductAdmin):
     inlines = [BiosSupportInline]
+
+
+@admin.register(Retailer)
+class RetailerAdmin(admin.ModelAdmin):
+    # Each Retailer needs its own crawler, which finds it by its slug.
+    readonly_fields = ["slug"]
+
+    def has_add_permission(self, request):
+        return False
 
 
 class CollectedByCrawl:

@@ -168,6 +168,8 @@ def test_a_page_without_the_expected_contents_is_a_failure(el_badr, maintainer):
         ("3,999EGP", "1EGP"),
         ('<span class="price-normal">3,999EGP</span>', ""),
         (f"{HOME}{MSI_H610M}?path=107_33", f"{HOME}?route=product/product&product_id=8140"),
+        (f"{HOME}{MSI_H610M}?", f"{HOME}index.php?route=product/product&product_id=8140&"),
+        ("3,999EGP", "999,999,999,999EGP"),
     ],
 )
 def test_one_listing_that_cannot_be_understood_does_not_affect_the_rest(
@@ -184,9 +186,10 @@ def test_one_listing_that_cannot_be_understood_does_not_affect_the_rest(
     assert "MSI PRO H610M-S" in failure.reason
 
 
-def test_a_listing_that_is_coming_soon_is_out_of_stock(el_badr, maintainer):
+@pytest.mark.parametrize("wording", ["Coming soon", "2-3 Days"])
+def test_a_listing_marked_out_of_stock_is_so_whatever_the_wording(el_badr, maintainer, wording):
     el_badr.serve_saved(
-        "?path=107_33", "el_badr/motherboard-1.html", replace={"Out Of Stock": "Coming soon"}
+        "?path=107_33", "el_badr/motherboard-1.html", replace={"Out Of Stock": wording}
     )
 
     el_badr.crawl()
@@ -205,6 +208,18 @@ def test_unfamiliar_stock_wording_is_a_failure_and_not_out_of_stock(el_badr, mai
     failures = maintainer.crawl_failures()
     assert len(failures) == 2
     assert all("Ask in store" in failure.reason for failure in failures)
+
+
+def test_contradictory_stock_is_a_failure(el_badr, maintainer):
+    el_badr.serve_saved(
+        "?path=107_33", "el_badr/motherboard-1.html", replace={"Out Of Stock": "In Stock"}
+    )
+
+    el_badr.crawl()
+
+    assert GIGABYTE_B760M not in by_address(maintainer.listings())
+    [failure] = maintainer.crawl_failures()
+    assert "GIGABYTE B760M" in failure.reason
 
 
 def test_listings_missing_from_a_page_are_a_failure(el_badr, maintainer):
@@ -282,6 +297,49 @@ def test_nothing_is_crawled_when_robots_txt_does_not_load(el_badr, maintainer):
     assert el_badr.requested == ["robots.txt"]
     [failure] = maintainer.crawl_failures()
     assert failure.url == "https://elbadrgroupeg.store/robots.txt"
+
+
+def test_nothing_is_crawled_when_a_web_page_is_served_as_robots_txt(el_badr, maintainer):
+    el_badr.serve("robots.txt", "\n<!DOCTYPE html><html>We will be back soon</html>")
+
+    el_badr.crawl()
+
+    assert el_badr.requested == ["robots.txt"]
+    [failure] = maintainer.crawl_failures()
+    assert failure.url == HOME + "robots.txt"
+
+
+def test_a_page_that_is_not_a_web_page_is_a_failure(el_badr, maintainer):
+    el_badr.serve("?path=107_33", '{"error": "maintenance"}', content_type="application/json")
+
+    el_badr.crawl()
+
+    [failure] = maintainer.crawl_failures()
+    assert failure.url == HOME + "?path=107_33"
+
+
+def test_an_older_amd_part_number_is_recognised(el_badr, maintainer):
+    el_badr.serve_saved(
+        RYZEN_3600,
+        "el_badr/listing-threadripper-7985wx.html",
+        replace={"100-100000454WOF": "YD2600BBAFBOX"},
+    )
+
+    el_badr.crawl()
+
+    assert by_address(maintainer.listings())[RYZEN_3600].part_number == "YD2600BBAFBOX"
+
+
+def test_a_cpu_model_name_is_not_a_part_number(el_badr, maintainer):
+    el_badr.serve_saved(
+        RYZEN_3600,
+        "el_badr/listing-threadripper-7985wx.html",
+        replace={"100-100000454WOF": "i7-12700KF"},
+    )
+
+    el_badr.crawl()
+
+    assert by_address(maintainer.listings())[RYZEN_3600].part_number == ""
 
 
 def test_a_busy_retailer_is_left_alone(el_badr, maintainer):

@@ -4,7 +4,8 @@ import time
 from pathlib import Path
 
 from scrapy.core.downloader.handlers.base import BaseDownloadHandler
-from scrapy.http import HtmlResponse, TextResponse
+from scrapy.http import Headers
+from scrapy.responsetypes import responsetypes
 
 from crawl.runner import crawl
 
@@ -17,15 +18,16 @@ class RetailerSite:
         self.home = home
         self.pages = {}
         self.requests = []
-        self.serve("robots.txt", robots)
+        self.serve("robots.txt", robots, content_type="text/plain")
 
-    def serve(self, path, body="", status=200, headers=None):
-        self.pages[self.home + path] = (status, body, headers or {})
+    def serve(self, path, body="", status=200, headers=None, content_type="text/html"):
+        headers = {"Content-Type": f"{content_type}; charset=utf-8"} | (headers or {})
+        self.pages[self.home + path] = (status, body, headers)
 
-    def serve_saved(self, path, file, **replacements):
+    def serve_saved(self, path, file, replace=None):
         """Serves a saved page, with some of its text replaced."""
         body = (PAGES / file).read_text()
-        for old, new in replacements.pop("replace", {}).items():
+        for old, new in (replace or {}).items():
             assert old in body, f"{old!r} is not in {file}"
             body = body.replace(old, new)
         self.serve(path, body)
@@ -62,5 +64,7 @@ class RetailerSite:
         if page is None:
             raise ConnectionError("The connection was lost")
         status, body, headers = page
-        kind = TextResponse if request.url.endswith("robots.txt") else HtmlResponse
-        return kind(request.url, status=status, headers=headers, body=body, encoding="utf-8")
+        headers, body = Headers(headers), body.encode()
+        # Chosen by content, as it is for a real response.
+        kind = responsetypes.from_args(headers=headers, url=request.url, body=body)
+        return kind(request.url, status=status, headers=headers, body=body)

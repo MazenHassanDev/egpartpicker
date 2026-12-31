@@ -1,4 +1,5 @@
 from asgiref.sync import sync_to_async
+from django.db import DataError
 from protego import Protego
 from scrapy import Request, Spider
 from scrapy.exceptions import CloseSpider, IgnoreRequest
@@ -50,6 +51,10 @@ class RetailerSpider(Spider):
 
     async def parse_robots(self, response):
         if response.status == 200:
+            if response.body.lstrip().startswith(b"<"):
+                # Read as robots.txt, a web page would seem to allow everything.
+                await self._record_failure(response.url, "A web page was served instead.")
+                raise CloseSpider("robots_unreadable")
             self._follow_crawl_delay(response)
         for category, url in self.categories.items():
             yield self._category_request(url, category)
@@ -61,8 +66,8 @@ class RetailerSpider(Spider):
     async def parse_category(self, response, category):
         try:
             page = self.read_category(response, category)
-        except Unreadable as problem:
-            await self._record_failure(response.url, str(problem))
+        except Exception as problem:
+            await self._not_understood(response, problem)
             return
         for problem in page.problems:
             await self._record_failure(response.url, problem)
@@ -73,7 +78,11 @@ class RetailerSpider(Spider):
             if found.url in self.checked:
                 continue
             self.checked.add(found.url)
-            listing = await sync_to_async(storage.store_check)(self.retailer, category, found)
+            try:
+                listing = await sync_to_async(storage.store_check)(self.retailer, category, found)
+            except DataError as problem:
+                await self._record_failure(response.url, f"{found.title}: {problem}")
+                continue
             self.report.checked += 1
             if listing.details_read_at is None:
                 yield Request(
@@ -88,10 +97,9 @@ class RetailerSpider(Spider):
     async def parse_listing(self, response, listing):
         try:
             part_number = self.read_part_number(response, listing.category)
-        except Unreadable as problem:
-            await self._record_failure(response.url, str(problem))
-            return
-        await sync_to_async(storage.store_part_number)(listing, part_number)
+            await sync_to_async(storage.store_part_number)(listing, part_number)
+        except Exception as problem:
+            await self._not_understood(response, problem)
 
     async def page_failed(self, failure):
         if failure.check(RetailerBusy):
@@ -109,10 +117,19 @@ class RetailerSpider(Spider):
         )
 
     def _follow_crawl_delay(self, response):
-        rules = Protego.parse(response.text)
+        rules = Protego.parse(response.body.decode(errors="replace"))
+        # Scrapy obeys the rules in robots.txt, but not its crawl delay.
         delay = rules.crawl_delay(self.settings["ROBOTSTXT_USER_AGENT"]) or 0
         slot = self.crawler.engine.downloader.slots[response.meta["download_slot"]]
         slot.delay = max(slot.delay, delay)
+
+    async def _not_understood(self, response, problem):
+        if isinstance(problem, Unreadable):
+            reason = str(problem)
+        else:
+            self.logger.error("Could not read %s", response.url, exc_info=problem)
+            reason = f"The page could not be understood: {type(problem).__name__}: {problem}"
+        await self._record_failure(response.url, reason)
 
     async def _record_failure(self, url, reason):
         self.report.failures += 1
