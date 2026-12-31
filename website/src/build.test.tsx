@@ -447,7 +447,7 @@ describe('the total price', () => {
     visit('/build')
 
     const total = await part('Total price')
-    expect(total.getByText('None of your parts has a price.')).toBeVisible()
+    expect(total.getByText('None of the parts has a price.')).toBeVisible()
     expect(total.queryByText(/EGP/)).not.toBeInTheDocument()
   })
 
@@ -771,7 +771,7 @@ describe('what a Build still misses', () => {
     visit('/build')
 
     expect(
-      (await part('Still missing')).getByText(/You have chosen every part this Build needs/),
+      (await part('Still missing')).getByText(/This Build has every part it needs/),
     ).toBeVisible()
   })
 })

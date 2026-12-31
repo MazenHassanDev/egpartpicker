@@ -10,6 +10,9 @@ dependencies = [
 ]
 
 [dependency-groups]
+browser = [
+    "playwright>=1.66.1",
+]
 dev = ["pytest>=9", "pytest-django>=4.14", "ruff>=0.17"]
 
 [tool.uv]

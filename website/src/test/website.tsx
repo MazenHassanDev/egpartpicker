@@ -4,11 +4,17 @@ import { vi } from 'vitest'
 import { App } from '../App'
 import '../i18n'
 
-/** Stands in for the public API. Anything not listed is answered with a 404. */
+/**
+ * Stands in for the public API. Anything not listed is answered with a 404. What the website sends
+ * is listed with its method and body, such as `POST /api/shared-builds {"cpu":1}`.
+ */
 export function publicApiReturns(responses: Record<string, unknown>) {
-  vi.stubGlobal('fetch', async (url: string) =>
-    url in responses ? Response.json(responses[url]) : new Response('Not Found', { status: 404 }),
-  )
+  vi.stubGlobal('fetch', async (url: string, { method, body }: RequestInit = {}) => {
+    const request = method ? `${method} ${url} ${body}` : url
+    return request in responses
+      ? Response.json(responses[request])
+      : new Response('Not Found', { status: 404 })
+  })
 }
 
 export function publicApiIsDown() {

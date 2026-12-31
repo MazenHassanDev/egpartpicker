@@ -58,6 +58,12 @@ def find_parts(chosen: dict[str, int | None | list[int]]) -> Parts:
     return parts
 
 
+def each(by_category):
+    """What there is for each part, or None, in one row. Takes Parts or anything arranged so."""
+    for chosen in by_category.values():
+        yield from chosen if isinstance(chosen, list) else [chosen]
+
+
 def evaluate(parts: Parts) -> compatibility.Evaluation | None:
     return compatibility.evaluate(_build(parts), settings.COMPATIBILITY_LIMITS)
 

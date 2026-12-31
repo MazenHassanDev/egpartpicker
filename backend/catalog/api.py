@@ -3,12 +3,14 @@ from decimal import Decimal
 from typing import Annotated, Literal
 
 from django.shortcuts import get_object_or_404
-from ninja import Field, Query, Router, Schema
+from ninja import Field, Query, Router, Schema, Status
 from ninja.errors import HttpError
 
 from compatibility import CoolerType, Outcome, Reminder
 
 from .builds import (
+    Parts,
+    each,
     evaluate,
     evaluate_each,
     find_parts,
@@ -16,8 +18,9 @@ from .builds import (
     products_with_offers,
     reminders,
 )
-from .models import Category, Product
+from .models import Category, Product, SharedBuild
 from .pricing import price
+from .sharing import share, shared_parts
 
 router = Router()
 
@@ -219,6 +222,11 @@ class ChosenParts(Schema):
     cooler: int | None = None
 
 
+class PartsToShare(ChosenParts):
+    # Anyone can share, so what one link stores has to end somewhere.
+    storage: Annotated[list[int], Field(max_length=50)] = []
+
+
 class PartsOut(Schema):
     cpu: CpuOut | None
     motherboard: MotherboardOut | None
@@ -264,6 +272,10 @@ class BuildOut(Schema):
     price: PriceOut
 
 
+class SharedBuildOut(Schema):
+    id: str
+
+
 @router.get("/products", response=list[ProductOut])
 def list_products(
     request, category: Category, chosen: Query[ChosenParts], chipset: str | None = None
@@ -304,7 +316,33 @@ def get_build(request, chosen: Query[ChosenParts]):
     chosen or the chosen Product no longer exists. Storage drives, and their Offers, are in the
     order they were asked for.
     """
-    parts = find_parts(chosen.dict())
+    return describe(find_parts(chosen.dict()))
+
+
+@router.post("/shared-builds", response={201: SharedBuildOut})
+def share_build(request, chosen: PartsToShare):
+    """Keeps a Build as it is now, under an id that is hard to guess.
+
+    Refused when the Build is empty or one of its Products no longer exists.
+    """
+    ids = chosen.dict()
+    parts = find_parts(ids)
+    products = [product for product in each(parts) if product]
+    if not products:
+        raise HttpError(422, "There is nothing to share.")
+    if len(products) < sum(1 for product_id in each(ids) if product_id is not None):
+        raise HttpError(422, "One of the Products no longer exists.")
+    return Status(201, share(parts))
+
+
+@router.get("/shared-builds/{shared_id}", response=BuildOut)
+def get_shared_build(request, shared_id: str):
+    """The Products of a shared Build, which never change, at current prices."""
+    return describe(shared_parts(get_object_or_404(SharedBuild, pk=shared_id)))
+
+
+def describe(parts: Parts):
+    """What `BuildOut` says about a Build."""
     return {
         "parts": parts,
         "compatibility": evaluate(parts),
