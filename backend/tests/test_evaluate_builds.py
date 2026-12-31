@@ -58,7 +58,7 @@ def test_an_incomplete_build_has_no_outcome(client, ryzen_7600):
     empty = client.get("/api/build").json()
     only_cpu = client.get(f"/api/build?cpu={ryzen_7600}").json()
 
-    assert empty["parts"] == {"cpu": None, "motherboard": None}
+    assert empty["parts"] == {"cpu": None, "motherboard": None, "memory": None, "storage": []}
     assert empty["compatibility"] is None
     assert only_cpu["parts"]["cpu"]["id"] == ryzen_7600
     assert only_cpu["compatibility"] is None
@@ -108,6 +108,137 @@ def test_a_build_can_start_from_the_motherboard(client, catalog, ryzen_7600):
 
     assert cpu["compatibility"]["outcome"] == "incompatible"
     assert cpu["compatibility"]["verdicts"][0]["reason"] == "socket_mismatch"
+
+
+def test_memory_and_every_storage_drive_are_judged_with_the_motherboard(client, catalog):
+    board = catalog(
+        "motherboard",
+        "PRO B650M-A WIFI",
+        memory_type="DDR5",
+        memory_slots="4",
+        max_memory_gb="128",
+        m2_slots="1",
+        sata_ports="4",
+    )
+    memory = catalog("memory", "DDR4 kit", memory_type="DDR4", modules="2", capacity_gb="256")
+    first = catalog("storage", "990 PRO", connection="M.2")
+    second = catalog("storage", "990 EVO", connection="M.2")
+
+    build = client.get(
+        f"/api/build?motherboard={board}&memory={memory}&storage={first}&storage={second}"
+    ).json()
+
+    assert build["parts"]["memory"]["name"] == "DDR4 kit"
+    assert [drive["name"] for drive in build["parts"]["storage"]] == ["990 PRO", "990 EVO"]
+    assert build["compatibility"] == {
+        "outcome": "incompatible",
+        "verdicts": [
+            {
+                "rule": "memory_type",
+                "outcome": "incompatible",
+                "reason": "memory_type_mismatch",
+                "values": {"memory_type": "DDR4", "motherboard_memory_type": "DDR5"},
+            },
+            {
+                "rule": "memory_fit",
+                "outcome": "incompatible",
+                "reason": "too_much_memory",
+                "values": {
+                    "modules": "2",
+                    "memory_slots": "4",
+                    "capacity_gb": "256",
+                    "max_memory_gb": "128",
+                },
+            },
+            {
+                "rule": "storage_slots",
+                "outcome": "incompatible",
+                "reason": "not_enough_m2_slots",
+                "values": {
+                    "m2_drives": "2",
+                    "m2_slots": "1",
+                    "sata_drives": "0",
+                    "sata_ports": "4",
+                },
+            },
+        ],
+    }
+
+
+def test_the_same_drive_can_be_added_twice(client, catalog):
+    board = catalog("motherboard", "PRO B650M-A WIFI", m2_slots="1")
+    drive = catalog("storage", "990 PRO", connection="M.2")
+
+    once = client.get(f"/api/build?motherboard={board}&storage={drive}").json()
+    twice = client.get(f"/api/build?motherboard={board}&storage={drive}&storage={drive}").json()
+
+    assert once["compatibility"]["outcome"] == "compatible"
+    assert [part["id"] for part in twice["parts"]["storage"]] == [drive, drive]
+    assert twice["compatibility"]["outcome"] == "incompatible"
+
+
+def test_more_storage_drives_take_no_more_queries(client, catalog, django_assert_num_queries):
+    drives = [catalog("storage", name) for name in ("One", "Two", "Three")]
+    url = "/api/build?" + "&".join(f"storage={drive}" for drive in drives)
+
+    # The drives, then their Offers.
+    with django_assert_num_queries(2):
+        assert len(client.get(url).json()["parts"]["storage"]) == 3
+
+
+@pytest.mark.parametrize("missing", [0, 999, 10**30])
+def test_a_drive_that_no_longer_exists_keeps_its_place(client, catalog, missing):
+    drive = catalog("storage", "990 PRO")
+
+    build = client.get(f"/api/build?storage={missing}&storage={drive}").json()
+
+    gone, kept = build["parts"]["storage"]
+    assert gone is None
+    assert kept["id"] == drive
+
+
+def test_a_listed_drive_is_judged_in_addition_to_those_in_the_build(client, catalog):
+    board = catalog("motherboard", "PRO B650M-A WIFI", m2_slots="1", sata_ports="4")
+    chosen = catalog("storage", "990 PRO", connection="M.2")
+    catalog("storage", "870 EVO", connection="SATA")
+
+    products = client.get(
+        f"/api/products?category=storage&motherboard={board}&storage={chosen}"
+    ).json()
+
+    assert {product["name"]: product["compatibility"]["outcome"] for product in products} == {
+        "990 PRO": "incompatible",
+        "870 EVO": "compatible",
+    }
+
+
+def test_a_listed_motherboard_is_judged_with_every_drive(client, catalog):
+    drives = [catalog("storage", name, connection="M.2") for name in ("990 PRO", "990 EVO")]
+    catalog("motherboard", "One slot", m2_slots="1")
+    catalog("motherboard", "Two slots", m2_slots="2")
+
+    products = client.get(
+        f"/api/products?category=motherboard&storage={drives[0]}&storage={drives[1]}"
+    ).json()
+
+    assert {product["name"]: product["compatibility"]["outcome"] for product in products} == {
+        "One slot": "incompatible",
+        "Two slots": "compatible",
+    }
+
+
+def test_a_listed_product_is_not_blamed_for_a_problem_between_other_parts(
+    client, catalog, ryzen_7600
+):
+    board = catalog("motherboard", "B450 TOMAHAWK", socket="AM4", memory_type="DDR4")
+    catalog("memory", "DDR5 kit", memory_type="DDR5")
+
+    [memory] = client.get(
+        f"/api/products?category=memory&cpu={ryzen_7600}&motherboard={board}"
+    ).json()
+
+    rules = [verdict["rule"] for verdict in memory["compatibility"]["verdicts"]]
+    assert rules == ["memory_type", "memory_fit"]
 
 
 def test_products_are_not_judged_without_a_build(client, ryzen_7600):

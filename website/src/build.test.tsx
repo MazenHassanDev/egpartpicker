@@ -1,8 +1,8 @@
 import { act, cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
-import type { BuildPrice } from './api'
-import { b650, publicApiIsDown, publicApiReturns, ryzen, visit } from './test/website'
+import type { BuildPrice, Offer } from './api'
+import { b650, fury, publicApiIsDown, publicApiReturns, ryzen, ssd, visit } from './test/website'
 
 const b450 = { ...b650, id: 3, name: 'B450 TOMAHAWK', part_number: '7C02-020R' }
 const ryzen9700 = { ...ryzen, id: 4, name: 'Ryzen 7 9700X', part_number: '100-100001404WOF' }
@@ -44,7 +44,7 @@ const isolated = (value: string) => `\u2068${value}\u2069`
 
 const nothingPriced: BuildPrice = {
   total_egp: null,
-  offers: { cpu: null, motherboard: null },
+  offers: { cpu: null, motherboard: null, memory: null, storage: [] },
   some_parts_unpriced: false,
 }
 
@@ -53,7 +53,7 @@ const build = (
   motherboard: unknown,
   compatibility: unknown = null,
   price: BuildPrice = nothingPriced,
-) => ({ parts: { cpu, motherboard }, compatibility, price })
+) => ({ parts: { cpu, motherboard, memory: null, storage: [] }, compatibility, price })
 
 const responses = {
   '/api/build': build(null, null),
@@ -198,7 +198,7 @@ describe('an incomplete Build', () => {
     await click('button', 'Add to Build: AMD Ryzen 5 7600')
 
     const compatibility = await part('Compatibility')
-    expect(compatibility.getByText(/Add a CPU and a motherboard/)).toBeVisible()
+    expect(compatibility.getByText(/Add a motherboard and at least one other part/)).toBeVisible()
     expect(compatibility.queryByText('Compatible')).not.toBeInTheDocument()
   })
 
@@ -313,7 +313,11 @@ describe('the total price', () => {
     cpu: BuildPrice['offers']['cpu'],
     motherboard: BuildPrice['offers']['motherboard'],
     some_parts_unpriced = false,
-  ): BuildPrice => ({ total_egp, offers: { cpu, motherboard }, some_parts_unpriced })
+  ): BuildPrice => ({
+    total_egp,
+    offers: { cpu, motherboard, memory: null, storage: [] },
+    some_parts_unpriced,
+  })
 
   const priced = {
     ...responses,
@@ -424,5 +428,161 @@ describe('the total price', () => {
 
     const total = await part('Total price')
     expect(total.getByText('Add a part to see what your Build costs.')).toBeVisible()
+  })
+})
+
+describe('memory and storage', () => {
+  const hdd = { ...ssd, id: 7, manufacturer: 'Seagate', name: 'BarraCuda 4TB', part_number: 'ST4000DM004' }
+  const offer = (price_egp: string): Offer => ({
+    retailer: 'El Badr',
+    price_egp,
+    available: true,
+    in_stock: true,
+    checked_at: '2026-12-30T10:00:00Z',
+    url: 'https://example.com/',
+  })
+  const withStorage = (
+    storage: unknown[],
+    offers: (Offer | null)[] = storage.map(() => null),
+    total_egp: string | null = null,
+    compatibility: unknown = null,
+  ) => ({
+    parts: { cpu: null, motherboard: null, memory: null, storage },
+    compatibility,
+    price: {
+      total_egp,
+      offers: { cpu: null, motherboard: null, memory: null, storage: offers },
+      some_parts_unpriced: storage.length > 0 && offers.includes(null),
+    },
+  })
+  const drives = {
+    '/api/build': withStorage([]),
+    '/api/build?storage=6': withStorage([ssd], [offer('4000.00')], '4000.00'),
+    '/api/build?storage=7': withStorage([hdd], [offer('2500.00')], '2500.00'),
+    '/api/build?storage=6&storage=7': withStorage(
+      [ssd, hdd],
+      [offer('4000.00'), offer('2500.00')],
+      '6500.00',
+    ),
+    '/api/build?storage=6&storage=6': withStorage(
+      [ssd, ssd],
+      [offer('4000.00'), offer('4000.00')],
+      '8000.00',
+    ),
+    '/api/products?category=storage': [ssd, hdd],
+    '/api/products?category=storage&storage=6': [ssd, hdd],
+    '/api/products?category=storage&storage=6&storage=6': [ssd, hdd],
+    '/api/products/6': ssd,
+  }
+
+  test('several drives can be added, and all count toward the total', async () => {
+    publicApiReturns(drives)
+    visit('/build')
+
+    await click('link', 'Choose a storage drive')
+    await click('button', 'Add to Build: Samsung 990 PRO 2TB')
+    await click('link', 'Add another storage drive')
+    await click('button', 'Add to Build: Seagate BarraCuda 4TB')
+
+    const storage = await part('Storage')
+    expect(storage.getByRole('link', { name: 'Samsung 990 PRO 2TB' })).toBeVisible()
+    expect(storage.getByRole('link', { name: 'Seagate BarraCuda 4TB' })).toBeVisible()
+    expect(storage.getByText(/^EGP\s4,000$/)).toBeVisible()
+    expect(storage.getByText(/^EGP\s2,500$/)).toBeVisible()
+    expect((await part('Total price')).getByText(/^EGP\s6,500$/)).toBeVisible()
+  })
+
+  test('one drive can be removed without the others', async () => {
+    localStorage.setItem('build', JSON.stringify({ storage: [6, 7] }))
+    publicApiReturns(drives)
+    visit('/build')
+
+    await click('button', 'Remove from Build: Samsung 990 PRO 2TB')
+
+    expect((await part('Total price')).getByText(/^EGP\s2,500$/)).toBeVisible()
+    const storage = await part('Storage')
+    expect(storage.getByRole('link', { name: 'Seagate BarraCuda 4TB' })).toBeVisible()
+    expect(storage.queryByRole('link', { name: 'Samsung 990 PRO 2TB' })).not.toBeInTheDocument()
+  })
+
+  test('two of the same drive can be added, and removed one at a time', async () => {
+    publicApiReturns(drives)
+    visit('/products/6')
+
+    await click('button', 'Add to Build: Samsung 990 PRO 2TB')
+    await click('link', 'Add another storage drive')
+    await click('button', 'Add another to Build: Samsung 990 PRO 2TB')
+    const buttons = await screen.findAllByRole('button', {
+      name: 'Remove from Build: Samsung 990 PRO 2TB',
+    })
+    expect(buttons).toHaveLength(2)
+    expect((await part('Total price')).getByText(/^EGP\s8,000$/)).toBeVisible()
+
+    await userEvent.click(buttons[0])
+
+    expect((await part('Total price')).getByText(/^EGP\s4,000$/)).toBeVisible()
+  })
+
+  test('a drive that no longer exists can be removed without the others', async () => {
+    localStorage.setItem('build', JSON.stringify({ storage: [99, 6] }))
+    publicApiReturns({ ...drives, '/api/build?storage=99&storage=6': withStorage([null, ssd]) })
+    visit('/build')
+
+    expect(await screen.findByText('The Product you chose is no longer listed.')).toBeVisible()
+    await click('button', 'Remove from Build: Storage')
+
+    expect((await part('Total price')).getByText(/^EGP\s4,000$/)).toBeVisible()
+    expect(screen.queryByText('The Product you chose is no longer listed.')).not.toBeInTheDocument()
+  })
+
+  test('a memory kit is added next to the motherboard, and problems are explained', async () => {
+    const compatibility = {
+      outcome: 'incompatible',
+      verdicts: [
+        verdict('memory_type', 'compatible', 'memory_type_match', {
+          memory_type: 'DDR5',
+          motherboard_memory_type: 'DDR5',
+        }),
+        verdict('memory_fit', 'incompatible', 'too_many_modules', {
+          modules: '4',
+          memory_slots: '2',
+          capacity_gb: '64',
+          max_memory_gb: null,
+        }),
+        verdict('storage_slots', 'incompatible', 'not_enough_m2_slots', {
+          m2_drives: '3',
+          m2_slots: '2',
+          sata_drives: '0',
+          sata_ports: '4',
+        }),
+      ],
+    }
+    publicApiReturns({
+      ...responses,
+      '/api/products?category=memory&motherboard=2': [fury],
+      '/api/build?motherboard=2&memory=5': {
+        ...build(null, b650, compatibility),
+        parts: { cpu: null, motherboard: b650, memory: fury, storage: [] },
+      },
+    })
+    visit('/categories/motherboard')
+    await click('button', 'Add to Build: MSI PRO B650M-A WIFI')
+    await click('link', 'Choose a memory kit')
+    await click('button', 'Add to Build: Kingston FURY Beast 32GB')
+
+    expect(
+      (await part('Memory')).getByRole('link', { name: 'Kingston FURY Beast 32GB' }),
+    ).toBeVisible()
+    const shown = await part('Compatibility')
+    expect(
+      shown.getByText(
+        `The kit has more modules (${isolated('4')}) than the motherboard has memory slots (${isolated('2')}).`,
+      ),
+    ).toBeVisible()
+    expect(
+      shown.getByText(
+        `M.2 slots needed: ${isolated('3')}. On the motherboard: ${isolated('2')}.`,
+      ),
+    ).toBeVisible()
   })
 })

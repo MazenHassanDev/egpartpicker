@@ -33,17 +33,21 @@ Code changes appear without a restart. After changing dependencies, run `docker 
 
 ## Add Products
 
-In the admin, add a CPU or a Motherboard. Leave a spec blank if you cannot confirm it: it is stored as missing, and the website shows "Not known". AM4 and AM5 are already there; add other sockets under Sockets.
+In the admin, add a CPU, motherboard, memory kit or storage drive. Leave a spec blank if you cannot confirm it: it is stored as missing, and the website shows "Not known". AM4 and AM5 are already there; add other sockets under Sockets.
 
 To check BIOS support, give each CPU a generation (create them under CPU generations), then list the generations a motherboard supports, and those it never will, at the bottom of its page. A generation that is not listed is Unknown.
+
+A memory kit's capacity is that of the whole kit. For a storage drive, Connection is what it takes up on the motherboard. Leave it blank for an M.2 drive that uses SATA: many M.2 slots do not support one, so it is Unknown.
 
 ## Compatibility
 
 `backend/compatibility.py` holds every Rule, without Django. It returns reason codes and values; `website/src/locales/` turns each code into text, so a new reason needs an entry there and in `website/src/api.ts`.
 
+A Product in a list is judged only by the Rules that involve it, so a problem between two other parts does not hide it. It takes the place of the Build's Product of the same category, except that a storage drive is added to the others.
+
 ## The Build's price
 
-`backend/catalog/pricing.py` adds up the cheapest in-stock Offer for each part. A part without one stays in the Build and is left out of the total, and the website says so. Delivery is not included.
+`backend/catalog/pricing.py` adds up the cheapest in-stock Offer for each part, counting every storage drive. A part without one stays in the Build and is left out of the total, and the website says so. Delivery is not included.
 
 ## Crawl Retailers
 

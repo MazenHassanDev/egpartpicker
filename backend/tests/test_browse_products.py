@@ -28,7 +28,38 @@ def test_a_category_lists_only_its_own_products(maintainer, client):
     assert product["specs"]["memory_type"] == "DDR5"
 
 
-@pytest.mark.parametrize("category", ["cpu", "motherboard"])
+def test_a_memory_kit_entered_in_the_admin_can_be_browsed(maintainer, client):
+    maintainer.add_product(
+        "memory",
+        memory_type="DDR5",
+        modules="2",
+        capacity_gb="32",
+        speed_mts="6000",
+        cas_latency="30",
+    )
+
+    [product] = client.get("/api/products?category=memory").json()
+
+    assert product["category"] == "memory"
+    assert product["specs"] == {
+        "memory_type": "DDR5",
+        "modules": 2,
+        "capacity_gb": 32,
+        "speed_mts": 6000,
+        "cas_latency": 30,
+    }
+
+
+def test_a_storage_drive_entered_in_the_admin_can_be_browsed(maintainer, client):
+    maintainer.add_product("storage", storage_type="SSD", connection="M.2", capacity_gb="2000")
+
+    [product] = client.get("/api/products?category=storage").json()
+
+    assert product["category"] == "storage"
+    assert product["specs"] == {"storage_type": "SSD", "connection": "M.2", "capacity_gb": 2000}
+
+
+@pytest.mark.parametrize("category", ["cpu", "motherboard", "memory", "storage"])
 def test_specs_left_blank_in_the_admin_are_missing(maintainer, client, category):
     maintainer.add_product(category)
 

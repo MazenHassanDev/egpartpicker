@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { Chosen } from './chosen'
+import { CATEGORIES } from './catalog'
+import { type Chosen, idsIn } from './chosen'
 
 /** A null spec is not known. */
 type Specs<Name extends string> = Record<Name, string | number | boolean | null>
@@ -25,7 +26,11 @@ export type MotherboardSpec =
   | 'm2_slots'
   | 'sata_ports'
 
-export type SpecName = CpuSpec | MotherboardSpec
+export type MemorySpec = 'memory_type' | 'modules' | 'capacity_gb' | 'speed_mts' | 'cas_latency'
+
+export type StorageSpec = 'storage_type' | 'connection' | 'capacity_gb'
+
+export type SpecName = CpuSpec | MotherboardSpec | MemorySpec | StorageSpec
 
 export type Outcome = 'compatible' | 'warning' | 'unknown' | 'incompatible'
 
@@ -42,6 +47,28 @@ export type Verdict = {
         | 'bios_update_may_be_needed'
         | 'bios_never_supports_cpu'
         | 'bios_support_unknown'
+    }
+  | {
+      rule: 'memory_type'
+      reason: 'memory_type_match' | 'memory_type_mismatch' | 'memory_type_unknown'
+    }
+  | {
+      rule: 'memory_fit'
+      reason:
+        | 'memory_fits'
+        | 'too_many_modules'
+        | 'too_much_memory'
+        | 'too_many_modules_and_too_much_memory'
+        | 'memory_fit_unknown'
+    }
+  | {
+      rule: 'storage_slots'
+      reason:
+        | 'storage_fits'
+        | 'not_enough_m2_slots'
+        | 'not_enough_sata_ports'
+        | 'not_enough_m2_slots_or_sata_ports'
+        | 'storage_slots_unknown'
     }
 )
 
@@ -71,21 +98,29 @@ export type Product = {
 } & (
   | { category: 'cpu'; specs: Specs<CpuSpec> }
   | { category: 'motherboard'; specs: Specs<MotherboardSpec> }
+  | { category: 'memory'; specs: Specs<MemorySpec> }
+  | { category: 'storage'; specs: Specs<StorageSpec> }
 )
 
 export type Category = Product['category']
+
+/** Something for each part of a Build. Storage drives are in the order they were added. */
+export type PerPart<Value> = Record<Exclude<Category, 'storage'>, Value | null> & {
+  storage: (Value | null)[]
+}
 
 /** What a Build costs, without delivery. */
 export type BuildPrice = {
   /** In EGP, such as "11999.00". Null when no part has a price. */
   total_egp: string | null
   /** The one counted for each part: its cheapest in stock. Null when there is none. */
-  offers: Record<Category, Offer | null>
+  offers: PerPart<Offer>
   some_parts_unpriced: boolean
 }
 
 export type Build = {
-  parts: Record<Category, Product | null>
+  /** Null when none is chosen or it no longer exists. */
+  parts: PerPart<Product>
   compatibility: Compatibility | null
   price: BuildPrice
 }
@@ -121,20 +156,26 @@ function usePublicApi<Data>(path: string): Result<Data> {
   return latest?.path === path ? latest.result : { status: 'loading' }
 }
 
-function withQuery(path: string, parameters: Record<string, string | number>) {
-  const query = new URLSearchParams(
-    Object.entries(parameters).map(([name, value]) => [name, String(value)]),
-  )
+/** Names each chosen Product, repeating a category that has several. */
+const asQuery = (chosen: Chosen) =>
+  CATEGORIES.flatMap((category) => idsIn(chosen, category).map((id) => [category, String(id)]))
+
+function withQuery(path: string, parameters: string[][]) {
+  const query = new URLSearchParams(parameters)
   return query.size ? `${path}?${query}` : path
 }
 
 export function useProducts(category: Category, chosen: Chosen) {
-  // The Build's own Product of this category would be replaced, so it plays no part.
-  const { [category]: _, ...others } = chosen
-  return usePublicApi<Product[]>(withQuery('/api/products', { category, ...others }))
+  // The Build's own Product of this category would be replaced, so it plays no part. Storage
+  // drives are added to those already there.
+  const others = category === 'storage' ? chosen : { ...chosen, [category]: undefined }
+  return usePublicApi<Product[]>(
+    withQuery('/api/products', [['category', category], ...asQuery(others)]),
+  )
 }
 
-export const useBuild = (chosen: Chosen) => usePublicApi<Build>(withQuery('/api/build', chosen))
+export const useBuild = (chosen: Chosen) =>
+  usePublicApi<Build>(withQuery('/api/build', asQuery(chosen)))
 
 export const useProduct = (id: string) =>
   usePublicApi<Product>(`/api/products/${encodeURIComponent(id)}`)

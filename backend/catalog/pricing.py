@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
+from .builds import Parts
 from .models import Listing, Product
 
 
@@ -10,21 +11,34 @@ from .models import Listing, Product
 class BuildPrice:
     # None when no part has a price, which is not the same as costing nothing.
     total_egp: Decimal | None
-    # The Offer counted for each category. None if there is no part or it has no price.
-    offers: dict[str, Listing | None]
+    # The Offer counted for each part, arranged as the parts are. None if there is no part or it
+    # has no price.
+    offers: dict[str, Listing | None | list[Listing | None]]
     some_parts_unpriced: bool
 
 
-def price(parts: dict[str, Product | None]) -> BuildPrice:
-    offers = {category: product and default_offer(product) for category, product in parts.items()}
-    counted = [offer.price_egp for offer in offers.values() if offer]
+def price(parts: Parts) -> BuildPrice:
+    offers = {
+        category: [_offer(product) for product in chosen]
+        if isinstance(chosen, list)
+        else _offer(chosen)
+        for category, chosen in parts.items()
+    }
+    counted = [offer.price_egp for offer in _each(offers) if offer]
     return BuildPrice(
         total_egp=sum(counted) if counted else None,
         offers=offers,
-        some_parts_unpriced=any(
-            product and not offers[category] for category, product in parts.items()
-        ),
+        some_parts_unpriced=len(counted) < sum(1 for product in _each(parts) if product),
     )
+
+
+def _each(by_category):
+    for chosen in by_category.values():
+        yield from chosen if isinstance(chosen, list) else [chosen]
+
+
+def _offer(product):
+    return product and default_offer(product)
 
 
 def default_offer(product: Product) -> Listing | None:

@@ -7,6 +7,8 @@
   "category": {
     "cpu": "CPUs",
     "motherboard": "Motherboards",
+    "memory": "Memory",
+    "storage": "Storage",
     "empty": "No Products here yet.",
     "product": "Product",
     "show_incompatible": "Show Incompatible Products ({{amount}})",
@@ -46,7 +48,13 @@
     "memory_slots": "Memory slots",
     "max_memory_gb": "Maximum memory",
     "m2_slots": "M.2 slots",
-    "sata_ports": "SATA ports"
+    "sata_ports": "SATA ports",
+    "modules": "Modules",
+    "capacity_gb": "Capacity",
+    "speed_mts": "Speed",
+    "cas_latency": "CAS latency",
+    "storage_type": "Type",
+    "connection": "Connection"
   },
   "spec_value": {
     "not_known": "Not known",
@@ -54,26 +62,33 @@
     "no": "No",
     "gigahertz": "{{amount}} GHz",
     "gigabytes": "{{amount}} GB",
+    "megatransfers": "{{amount}} MT/s",
     "watts": "{{amount}} W"
   },
   "part": {
     "cpu": "CPU",
-    "motherboard": "Motherboard"
+    "motherboard": "Motherboard",
+    "memory": "Memory",
+    "storage": "Storage"
   },
   "build": {
     "title": "Your Build",
     "start": "Start a Build",
     "compatibility": "Compatibility",
-    "nothing_to_check": "Add a CPU and a motherboard to see whether they work together.",
+    "nothing_to_check": "Add a motherboard and at least one other part to see whether they work together.",
     "no_longer_listed": "The Product you chose is no longer listed.",
     "choose": {
       "cpu": "Choose a CPU",
-      "motherboard": "Choose a motherboard"
+      "motherboard": "Choose a motherboard",
+      "memory": "Choose a memory kit",
+      "storage": "Choose a storage drive"
     },
     "replace": {
       "cpu": "Replace the CPU",
-      "motherboard": "Replace the motherboard"
+      "motherboard": "Replace the motherboard",
+      "memory": "Replace the memory kit"
     },
+    "add_storage": "Add another storage drive",
     "price": {
       "title": "Total price",
       "nothing_to_price": "Add a part to see what your Build costs.",
@@ -84,6 +99,7 @@
       "without_delivery": "Delivery is not included."
     },
     "add": "Add to Build",
+    "add_another": "Add another to Build",
     "replace_with": "Replace in Build",
     "remove": "Remove from Build",
     "action_on": "{{action}}: {{name}}"
@@ -96,7 +112,10 @@
   },
   "rule": {
     "cpu_socket": "CPU socket",
-    "bios_support": "BIOS support"
+    "bios_support": "BIOS support",
+    "memory_type": "Memory type",
+    "memory_fit": "Memory slots and capacity",
+    "storage_slots": "Storage connections"
   },
   "reason": {
     "socket_match": "The CPU and motherboard both use socket {{cpu_socket}}.",
@@ -106,7 +125,20 @@
     "bios_version_needed": "This CPU needs BIOS version {{minimum_version}} or newer. If the motherboard comes with an older one, the PC will not start until it is updated.",
     "bios_update_may_be_needed": "The motherboard may come with a BIOS too old for this CPU. If it does, the PC will not start until it is updated.",
     "bios_never_supports_cpu": "No BIOS version of this motherboard supports this CPU.",
-    "bios_support_unknown": "Whether the motherboard’s BIOS supports this CPU is not known."
+    "bios_support_unknown": "Whether the motherboard’s BIOS supports this CPU is not known.",
+    "memory_type_match": "The memory and motherboard are both {{memory_type}}.",
+    "memory_type_mismatch": "The memory is {{memory_type}}, but the motherboard needs {{motherboard_memory_type}}.",
+    "memory_type_unknown": "The memory type of the kit, the motherboard or both is not known.",
+    "memory_fits": "The motherboard has enough memory slots for the kit and supports its capacity.",
+    "too_many_modules": "The kit has more modules ({{modules}}) than the motherboard has memory slots ({{memory_slots}}).",
+    "too_much_memory": "The kit has {{capacity_gb}} GB, but the motherboard supports at most {{max_memory_gb}} GB.",
+    "too_many_modules_and_too_much_memory": "The kit has more modules ({{modules}}) than the motherboard has memory slots ({{memory_slots}}), and its {{capacity_gb}} GB is over the motherboard’s maximum of {{max_memory_gb}} GB.",
+    "memory_fit_unknown": "Whether the motherboard has enough slots for the kit and supports its capacity is not known.",
+    "storage_fits": "The motherboard has a slot or port for every storage drive.",
+    "not_enough_m2_slots": "M.2 slots needed: {{m2_drives}}. On the motherboard: {{m2_slots}}.",
+    "not_enough_sata_ports": "SATA ports needed: {{sata_drives}}. On the motherboard: {{sata_ports}}.",
+    "not_enough_m2_slots_or_sata_ports": "M.2 slots needed: {{m2_drives}}. On the motherboard: {{m2_slots}}. SATA ports needed: {{sata_drives}}. On the motherboard: {{sata_ports}}.",
+    "storage_slots_unknown": "Whether the motherboard has a slot or port for every storage drive is not known."
   },
   "status": {
     "loading": "Loading…",

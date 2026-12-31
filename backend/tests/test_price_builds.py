@@ -1,6 +1,12 @@
 """A Build costs the sum of the cheapest in-stock Offer for each of its Products."""
 
+from decimal import Decimal
+
 import pytest
+
+from catalog.models import Category, Retailer
+from crawl.reading import FoundListing
+from crawl.storage import store_check
 
 from .el_badr_site import (
     ASUS_B850M,
@@ -83,9 +89,53 @@ def test_an_unavailable_offer_is_not_counted(client, sold_as, el_badr, settings)
     assert price["offers"]["motherboard"]["url"] == HOME + ASUS_B850M
 
 
+@pytest.fixture
+def drive_sold_at(maintainer, client):
+    """Adds a storage drive with one Offer, or none, and returns its id."""
+
+    def add(part_number, price_egp=None):
+        maintainer.add_product("storage", part_number=part_number)
+        if price_egp:
+            # No crawler reads storage drives yet, so this stores what one would find.
+            found = FoundListing(HOME + part_number, part_number, Decimal(price_egp), in_stock=True)
+            listing = store_check(Retailer.objects.get(slug="el-badr"), Category.STORAGE, found)
+            maintainer.review(listing, product=part_number)
+        products = client.get("/api/products?category=storage").json()
+        return next(drive["id"] for drive in products if drive["part_number"] == part_number)
+
+    return add
+
+
+def test_every_storage_drive_counts_toward_the_total(client, drive_sold_at):
+    first, second = drive_sold_at("FIRST", "4000"), drive_sold_at("SECOND", "2500.50")
+
+    price = client.get(f"/api/build?storage={first}&storage={second}&storage={first}").json()[
+        "price"
+    ]
+
+    assert price["total_egp"] == "10500.50"
+    assert [offer["price_egp"] for offer in price["offers"]["storage"]] == [
+        "4000.00",
+        "2500.50",
+        "4000.00",
+    ]
+    assert price["some_parts_unpriced"] is False
+
+
+def test_one_drive_without_a_price_is_left_out_of_the_total(client, drive_sold_at):
+    unpriced, priced = drive_sold_at("UNPRICED"), drive_sold_at("PRICED", "4000")
+
+    price = client.get(f"/api/build?storage={unpriced}&storage={priced}").json()["price"]
+
+    assert price["total_egp"] == "4000.00"
+    assert price["offers"]["storage"][0] is None
+    assert price["offers"]["storage"][1]["price_egp"] == "4000.00"
+    assert price["some_parts_unpriced"] is True
+
+
 def test_an_empty_build_has_no_total_and_nothing_unpriced(client):
     assert client.get("/api/build").json()["price"] == {
         "total_egp": None,
-        "offers": {"cpu": None, "motherboard": None},
+        "offers": {"cpu": None, "motherboard": None, "memory": None, "storage": []},
         "some_parts_unpriced": False,
     }

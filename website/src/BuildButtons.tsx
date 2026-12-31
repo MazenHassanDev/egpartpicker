@@ -2,41 +2,55 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import type { Category, Product } from './api'
 import { fullName } from './catalog'
-import { choose, useChosen } from './chosen'
+import { add, idsIn, remove, useChosen } from './chosen'
 
-/** Adds the Product to the Build, in place of any other of its category, or removes it. */
+/**
+ * Adds the Product to the Build, in place of any other of its category, or removes it. A storage
+ * drive is added to the others, and can be added again.
+ */
 export function BuildButton({ product }: { product: Product }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const chosen = useChosen()[product.category]
+  const { category, id } = product
+  const name = fullName(product)
+  const ids = idsIn(useChosen(), category)
+  const isChosen = ids.includes(id)
 
-  if (chosen === product.id) {
-    return <RemoveButton category={product.category} name={fullName(product)} />
-  }
+  const removeButton = isChosen && <RemoveButton category={category} id={id} name={name} />
+  if (isChosen && category !== 'storage') return removeButton
 
-  const action = t(chosen === undefined ? 'build.add' : 'build.replace_with')
+  const action = t(
+    isChosen
+      ? 'build.add_another'
+      : ids.length === 0 || category === 'storage'
+        ? 'build.add'
+        : 'build.replace_with',
+  )
   return (
-    <button
-      type="button"
-      aria-label={t('build.action_on', { action, name: fullName(product) })}
-      onClick={() => {
-        choose(product.category, product.id)
-        navigate('/build')
-      }}
-    >
-      {action}
-    </button>
+    <>
+      <button
+        type="button"
+        aria-label={t('build.action_on', { action, name })}
+        onClick={() => {
+          add(category, id)
+          navigate('/build')
+        }}
+      >
+        {action}
+      </button>{' '}
+      {removeButton}
+    </>
   )
 }
 
-export function RemoveButton({ category, name }: { category: Category; name: string }) {
+export function RemoveButton({ category, id, name }: { category: Category; id: number; name: string }) {
   const { t } = useTranslation()
   const action = t('build.remove')
   return (
     <button
       type="button"
       aria-label={t('build.action_on', { action, name })}
-      onClick={() => choose(category, undefined)}
+      onClick={() => remove(category, id)}
     >
       {action}
     </button>
