@@ -268,3 +268,52 @@ def test_the_admin_shows_the_last_successful_crawl(el_badr, maintainer):
 
     retailer.refresh_from_db()
     assert timezone.localtime(retailer.last_successful_crawl_at) == successful_at
+
+
+def test_a_page_that_repeats_another_is_a_failure(daily_crawl, el_badr, maintainer, mailoutbox):
+    """Such as from a stale cache. The Listings of the real page are not missing."""
+    el_badr.serve_saved("cpu?page=2", "el_badr/cpu-1.html")
+
+    with pytest.raises(CommandError, match="el-badr"):
+        daily_crawl()
+
+    [failure] = maintainer.crawl_failures()
+    assert failure.url == HOME + "cpu?page=2"
+    assert failure.reason in mailoutbox[0].body
+
+
+def test_a_page_that_leads_back_to_another_is_a_failure(
+    daily_crawl, el_badr, maintainer, mailoutbox
+):
+    el_badr.serve("cpu?page=2", status=302, headers={"Location": HOME + "cpu"})
+
+    with pytest.raises(CommandError, match="el-badr"):
+        daily_crawl()
+
+    [failure] = maintainer.crawl_failures()
+    assert failure.url == HOME + "cpu?page=2"
+    assert failure.url in mailoutbox[0].body
+
+
+def test_a_retailer_that_asks_for_a_very_slow_crawl_does_not_hold_up_the_next(
+    daily_crawl, el_badr, maintainer, mailoutbox
+):
+    el_badr.serve("robots.txt", "User-agent: *\nCrawl-delay: 86400\n")
+
+    with pytest.raises(CommandError, match="el-badr"):
+        daily_crawl()
+
+    assert el_badr.requested == ["robots.txt"]
+    assert "86400" in mailoutbox[0].body
+    assert maintainer.last_successful_crawl("Other") != "Never"
+
+
+def test_a_crawl_that_takes_too_long_is_stopped(daily_crawl, el_badr, monkeypatch, mailoutbox):
+    monkeypatch.setitem(SETTINGS, "CLOSESPIDER_TIMEOUT", 0.5)
+    el_badr.serve("robots.txt", "User-agent: *\nCrawl-delay: 0.4\n")
+
+    with pytest.raises(CommandError, match="el-badr"):
+        daily_crawl("el-badr")
+
+    assert len(el_badr.requested) < 5
+    assert HOME + "?path=107_33" in mailoutbox[0].body or "cpu?page=2" in mailoutbox[0].body

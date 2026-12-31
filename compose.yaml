@@ -24,7 +24,13 @@ services:
       DJANGO_DEBUG: "1"
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
       # Without SMTP_HOST, emails appear in the terminal.
-      MAINTAINER_EMAIL: maintainer@localhost
+      MAINTAINER_EMAIL: ${MAINTAINER_EMAIL:-maintainer@localhost}
+      SERVER_EMAIL: ${SERVER_EMAIL:-crawler@localhost}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MISSED_CRAWLS_BEFORE_UNAVAILABLE: ${MISSED_CRAWLS_BEFORE_UNAVAILABLE:-3}
       POSTGRES_HOST: db
       POSTGRES_PASSWORD: egpartpicker
     volumes:

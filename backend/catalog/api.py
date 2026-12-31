@@ -62,7 +62,7 @@ class OfferOut(Schema):
     """One Retailer's price and stock, as they were at `checked_at`.
 
     `price_egp` is null when an out-of-stock Listing shows no real price. When `available` is
-    false, the Retailer no longer lists it: `in_stock` is false too, and `url` may be dead.
+    false, recent crawls did not find its Listing: `in_stock` is false too, and `url` may be dead.
     """
 
     retailer: str = Field(alias="retailer.name")

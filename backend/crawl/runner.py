@@ -18,6 +18,8 @@ SETTINGS = {
     # One request at a time, this many seconds apart or more if robots.txt asks for it.
     "DOWNLOAD_DELAY": 5,
     "DOWNLOAD_DELAY_JITTER": 0,
+    # In seconds. A Retailer that answers very slowly must not hold up the others all day.
+    "CLOSESPIDER_TIMEOUT": 6 * 60 * 60,
     "CONCURRENT_REQUESTS": 1,
     "CONCURRENT_REQUESTS_PER_DOMAIN": 1,
     # A Retailer that is busy is left alone instead.
@@ -34,7 +36,7 @@ SETTINGS = {
 @dataclass
 class CrawlReport:
     checked: int = 0
-    # The address and reason of each.
+    # What went wrong each time, with the address if there is one.
     failures: list[str] = field(default_factory=list)
     # Whether every category page was read in full, so that what was not found is missing.
     successful: bool = False
@@ -52,6 +54,12 @@ def crawl(slug, **settings):
     if errors := crawler.stats.get_value("spider_exceptions/count"):
         raise RuntimeError(f"The {retailer} crawler itself failed {errors} times; see the log.")
     report.successful = crawler.spider.read_everything
+    if not report.successful and not report.failures:
+        # Nothing went wrong with a page itself: it led to another, or time ran out.
+        for url in sorted(crawler.spider.unread_pages):
+            reason = "The page was never read."
+            report.failures.append(f"{url}\n{reason}")
+            storage.store_failure(retailer, url, reason)
     if report.successful:
         storage.store_successful_crawl(retailer, crawler.spider.checked)
     return report

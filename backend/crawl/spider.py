@@ -9,6 +9,9 @@ from . import storage
 from .middleware import BUSY, RetailerBusy
 from .reading import Unreadable
 
+# In seconds. Following a longer one would hold up the Retailers crawled next.
+LONGEST_CRAWL_DELAY = 60
+
 
 class RetailerSpider(Spider):
     """Crawls one Retailer's categories. Subclasses say where they are and how to read them.
@@ -63,7 +66,7 @@ class RetailerSpider(Spider):
                 # Read as robots.txt, a web page would seem to allow everything.
                 await self._record_failure(response.url, "A web page was served instead.")
                 raise CloseSpider("robots_unreadable")
-            self._follow_crawl_delay(response)
+            await self._follow_crawl_delay(response)
         for category, url in self.categories.items():
             yield self._category_request(url, category)
 
@@ -132,10 +135,15 @@ class RetailerSpider(Spider):
             cb_kwargs={"category": category, "page_url": url},
         )
 
-    def _follow_crawl_delay(self, response):
+    async def _follow_crawl_delay(self, response):
         rules = Protego.parse(response.body.decode(errors="replace"))
         # Scrapy obeys the rules in robots.txt, but not its crawl delay.
         delay = rules.crawl_delay(self.settings["ROBOTSTXT_USER_AGENT"]) or 0
+        if delay > LONGEST_CRAWL_DELAY:
+            await self._record_failure(
+                response.url, f"It asks for {delay} seconds between pages, which is too slow."
+            )
+            raise CloseSpider("crawl_delay_too_long")
         slot = self.crawler.engine.downloader.slots[response.meta["download_slot"]]
         slot.delay = max(slot.delay, delay)
 

@@ -222,7 +222,7 @@ class ListingQuerySet(models.QuerySet):
             self.filter(product__isnull=False)
             .with_latest_check()
             .annotate(available=models.ExpressionWrapper(available, models.BooleanField()))
-            # Whatever the last check said, what is no longer listed cannot be bought.
+            # Whatever its last price check said, an unavailable Offer cannot be bought.
             .annotate(
                 in_stock=models.ExpressionWrapper(
                     models.Q(available=True, in_stock=True), models.BooleanField()
