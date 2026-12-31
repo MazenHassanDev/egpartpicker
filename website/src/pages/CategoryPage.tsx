@@ -6,7 +6,7 @@ import { BuildButton } from '../BuildButtons'
 import { CATALOG, fullName, isCategory } from '../catalog'
 import { useChosen } from '../chosen'
 import { SpecValue } from '../SpecValue'
-import { OutcomeLabel, Reason } from '../Verdicts'
+import { isolated, OutcomeLabel, Reason } from '../Verdicts'
 import { NoData, NotFound } from './status'
 
 export function CategoryPage() {
@@ -23,7 +23,7 @@ function ProductList({ category }: { category: Category }) {
   return (
     <>
       <h1>
-        {chipset === null ? t(`category.${category}`) : t('category.with_chipset', { chipset })}
+        {chipset === null ? t(`category.${category}`) : t('category.with_chipset', { chipset: isolated(chipset) })}
       </h1>
       {chipset !== null && (
         <p>

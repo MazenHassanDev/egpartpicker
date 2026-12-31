@@ -786,5 +786,6 @@ test('the Build page lists what is not checked', async () => {
     'Whether the power supply has the exact connectors your parts need',
     'Whether the motherboard’s manufacturer has tested your memory kit with it',
     'Whether using a storage slot turns off other slots or ports on the motherboard',
+    'Whether a radiator at the front of the case leaves enough room for the graphics card',
   ])
 })

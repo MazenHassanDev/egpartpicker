@@ -49,7 +49,7 @@ Link each graphics card to its Chipset (create them under Chipsets), so that vis
 
 `backend/compatibility.py` holds every Rule, without Django. It returns reason codes and values; `website/src/locales/` turns each code into text, so a new reason or reminder needs an entry there and in `website/src/api.ts`.
 
-A Product in a list is judged only by the Rules that involve it, so a problem between two other parts does not hide it. It takes the place of the Build's Product of the same category, except that a storage drive is added to the others.
+A Product in a list is judged only by the Rules that involve it, so a problem between other parts does not hide it. That includes a power supply that is already too weak for the others, unless it is too weak for this Product alone as well. It takes the place of the Build's Product of the same category, except that a storage drive is added to the others.
 
 Two Rules depend on judgement, so where their Warnings start can be set with environment variables:
 

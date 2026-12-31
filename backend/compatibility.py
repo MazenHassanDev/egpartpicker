@@ -402,11 +402,19 @@ class Rule:
         )
 
     def concerns(self, build: Build, part: str) -> bool:
-        """Whether its verdict has to do with the part, rather than only with the others."""
+        """Whether its verdict has to do with the part, rather than only with the others.
+
+        If the others are Incompatible without it, it is only to blame when it would be without
+        them too.
+        """
         if part not in self.compared | self.any_of:
             return False
-        others = replace(build, **{part: None})
-        return not (self.applies_to(others) and self.judge(others).outcome == Outcome.INCOMPATIBLE)
+        without_it = replace(build, **{part: None})
+        without_others = replace(build, **{other: None for other in self.any_of - {part}})
+        return not self._rules_out(without_it) or self._rules_out(without_others)
+
+    def _rules_out(self, build: Build) -> bool:
+        return self.applies_to(build) and self.judge(build).outcome == Outcome.INCOMPATIBLE
 
 
 def rules(limits: Limits) -> list[Rule]:

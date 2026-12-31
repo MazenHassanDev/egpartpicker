@@ -224,6 +224,7 @@ const NOT_CHECKED = [
   'power_connectors',
   'tested_memory',
   'shared_storage_slots',
+  'front_radiator',
 ] as const
 
 function NotCheckedSection() {

@@ -69,7 +69,7 @@ class Migration(migrations.Migration):
             name="max_graphics_card_mm",
             field=models.PositiveIntegerField(
                 blank=True,
-                help_text="Round a fraction down. If a radiator or fans at the front leave less room, give the length without them.",
+                help_text="With the fans the case comes with, but no radiator at the front. Round a fraction down.",
                 null=True,
                 validators=[django.core.validators.MinValueValidator(1)],
                 verbose_name="maximum graphics card length (mm)",

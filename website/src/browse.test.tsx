@@ -166,9 +166,9 @@ describe('graphics cards and power supplies', () => {
     const visitor = userEvent.setup()
     visit('/products/10')
 
-    await visitor.click(await screen.findByRole('link', { name: 'See every RTX 5070 graphics card' }))
+    await visitor.click(await screen.findByRole('link', { name: /^See every .*RTX 5070.* graphics card$/ }))
 
-    expect(await screen.findByRole('heading', { name: 'RTX 5070 graphics cards' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: /RTX 5070.* graphics cards$/ })).toBeVisible()
     expect(await screen.findByRole('link', { name: 'MSI RTX 5070 VENTUS' })).toBeVisible()
     expect(screen.queryByRole('link', { name: 'Gigabyte RX 9070 GAMING' })).not.toBeInTheDocument()
 

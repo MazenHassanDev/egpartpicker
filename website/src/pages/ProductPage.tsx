@@ -5,6 +5,7 @@ import { BuildButton } from '../BuildButtons'
 import { CATALOG, chipsetAddress, fullName } from '../catalog'
 import { Offers } from '../Offers'
 import { SpecValue } from '../SpecValue'
+import { isolated } from '../Verdicts'
 import { NoData } from './status'
 
 export function ProductPage() {
@@ -25,7 +26,7 @@ export function ProductPage() {
       {product.category === 'graphics_card' && product.specs.chipset && (
         <p>
           <Link to={chipsetAddress(product.specs.chipset)}>
-            {t('product.same_chipset', { chipset: product.specs.chipset })}
+            {t('product.same_chipset', { chipset: isolated(product.specs.chipset) })}
           </Link>
         </p>
       )}

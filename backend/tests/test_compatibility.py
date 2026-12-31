@@ -589,6 +589,17 @@ def test_a_part_is_not_blamed_when_the_others_already_need_too_much_power():
     assert evaluate(build, LIMITS, about="power_supply").outcome == Outcome.INCOMPATIBLE
 
 
+def test_a_part_that_needs_too_much_power_by_itself_is_blamed_even_if_another_does_too():
+    build = Build(
+        cpu=Cpu(tdp_watts=170),
+        graphics_card=GraphicsCard(power_watts=300),
+        power_supply=PowerSupply(capacity_watts=200),
+    )
+
+    assert evaluate(build, LIMITS, about="cpu").outcome == Outcome.INCOMPATIBLE
+    assert evaluate(build, LIMITS, about="graphics_card").outcome == Outcome.INCOMPATIBLE
+
+
 ANY_VERSION = BiosSupport(BiosSupportLevel.ANY_VERSION)
 NEWER_VERSION = BiosSupport(BiosSupportLevel.NEWER_VERSION)
 NEVER = BiosSupport(BiosSupportLevel.NEVER)

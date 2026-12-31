@@ -315,8 +315,8 @@ class Case(Product):
     )
     max_graphics_card_mm = positive_number(
         "maximum graphics card length (mm)",
-        help_text="Round a fraction down. If a radiator or fans at the front leave less room, "
-        "give the length without them.",
+        help_text="With the fans the case comes with, but no radiator at the front. "
+        "Round a fraction down.",
     )
     # Two specs, because a place for a 360 mm radiator is too narrow for a 280 mm one.
     max_radiator_120_mm = known_or_missing(
