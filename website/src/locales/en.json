@@ -14,11 +14,22 @@
     "case": "Cases",
     "cooler": "Coolers",
     "with_chipset": "{{chipset}} graphics cards",
-    "every_chipset": "See graphics cards with any Chipset",
     "empty": "No Products here yet.",
     "product": "Product",
     "show_incompatible": "Show Incompatible Products ({{amount}})",
     "nothing_works": "Nothing here works with your Build."
+  },
+  "finding": {
+    "search": "Search by name",
+    "any": "Any",
+    "at_least": "{{value}} or more",
+    "at_most": "{{value}} or less",
+    "sort": "Sort by",
+    "by_name": "Name",
+    "by_price": "Price, lowest first",
+    "clear": "Clear search and filters",
+    "nothing_matches": "No Products match your search and filters.",
+    "nothing_matching_works": "Every Product that matches your search and filters is Incompatible with your Build."
   },
   "product": {
     "specs": "Specs",
@@ -36,6 +47,8 @@
     "out_of_stock": "Out of stock",
     "unavailable": "No longer listed",
     "last_checked": "Last checked",
+    "last_checked_at": "Last checked: <time/>",
+    "not_in_stock": "Not in stock at any Retailer we track.",
     "link": "Retailer’s page",
     "view": "View at {{retailer}}"
   },
@@ -139,8 +152,6 @@
       "nothing_to_price": "Add a part to see what your Build costs.",
       "no_part_priced": "None of your parts has a price.",
       "some_parts_unpriced": "Some parts have no price and are not counted.",
-      "not_in_stock": "Not in stock at any Retailer we track.",
-      "last_checked": "Last checked: <time/>",
       "without_delivery": "Delivery is not included."
     },
     "add": "Add to Build",
