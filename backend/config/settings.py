@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
@@ -71,3 +73,31 @@ TIME_ZONE = "Africa/Cairo"
 USE_TZ = True
 
 STATIC_URL = "static/"
+
+# Who is told when a crawl fails.
+ADMINS = [address for address in [os.environ.get("MAINTAINER_EMAIL")] if address]
+SERVER_EMAIL = os.environ.get("SERVER_EMAIL", "crawler@localhost")
+EMAIL_SUBJECT_PREFIX = "[Egypt PC Part Picker] "
+smtp_host = os.environ.get("SMTP_HOST")
+if smtp_host or not DEBUG:
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": smtp_host or "localhost",
+                "port": int(os.environ.get("SMTP_PORT", "587")),
+                "username": os.environ.get("SMTP_USER", ""),
+                "password": os.environ.get("SMTP_PASSWORD", ""),
+                "use_tls": True,
+                "timeout": 30,
+            },
+        }
+    }
+else:
+    # Local development shows emails in the terminal instead of sending them.
+    MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+
+# How many successful crawls in a row must miss a Listing before its Offer is unavailable.
+MISSED_CRAWLS_BEFORE_UNAVAILABLE = int(os.environ.get("MISSED_CRAWLS_BEFORE_UNAVAILABLE", "3"))
+if MISSED_CRAWLS_BEFORE_UNAVAILABLE < 1:
+    raise ImproperlyConfigured("MISSED_CRAWLS_BEFORE_UNAVAILABLE must be at least 1.")

@@ -300,6 +300,7 @@ describe('the total price', () => {
   const offer = (retailer: string, price_egp: string, checked_at: string) => ({
     retailer,
     price_egp,
+    available: true,
     in_stock: true,
     checked_at,
     url: 'https://example.com/',

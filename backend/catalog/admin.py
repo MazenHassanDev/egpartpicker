@@ -110,8 +110,10 @@ class MotherboardAdmin(ProductAdmin):
 
 @admin.register(Retailer)
 class RetailerAdmin(admin.ModelAdmin):
+    list_display = ["name", "last_successful_crawl_at"]
     # Each Retailer needs its own crawler, which finds it by its slug.
-    readonly_fields = ["slug"]
+    readonly_fields = ["slug", "last_successful_crawl_at"]
+    empty_value_display = "Never"
 
     def has_add_permission(self, request):
         return False
@@ -146,6 +148,7 @@ class ListingScreen(admin.ModelAdmin):
         "in_stock",
         "part_number",
         "last_checked",
+        "missed_crawls",
     ]
     list_filter = ["retailer", "category"]
     list_select_related = ["retailer"]

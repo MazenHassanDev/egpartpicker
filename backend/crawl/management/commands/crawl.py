@@ -1,19 +1,33 @@
 from django.core.management.base import BaseCommand, CommandError
 from scrapy.utils.log import configure_logging
 
-from crawl.runner import SPIDERS, crawl
+from crawl.daily import crawl_unattended
+from crawl.runner import SPIDERS
 
 
 class Command(BaseCommand):
-    help = "Collects a Retailer's Listings, with their prices and stock."
+    help = "Collects Retailers' Listings, with their prices and stock. Run it once a day."
 
     def add_arguments(self, parser):
-        parser.add_argument("retailer", choices=sorted(SPIDERS))
+        parser.add_argument(
+            "retailers",
+            nargs="*",
+            metavar="retailer",
+            choices=sorted(SPIDERS),
+            help=f"Any of: {', '.join(sorted(SPIDERS))}. Without one, all are crawled.",
+        )
 
-    def handle(self, *args, retailer, **options):
+    def handle(self, *args, retailers, **options):
         configure_logging({"LOG_LEVEL": "INFO"})
-        report = crawl(retailer)
-        summary = f"Checked {report.checked} Listings, with {report.failures} failures."
-        if not report.checked:
-            raise CommandError(summary)
-        self.stdout.write(summary)
+        problems = []
+        for slug in retailers or sorted(SPIDERS):
+            report = crawl_unattended(slug)
+            self.stdout.write(
+                f"{slug}: checked {report.checked} Listings, with {len(report.failures)} failures."
+            )
+            if not report.successful:
+                problems.append(f"The crawl of {slug} failed.")
+            if report.alerted is False:
+                problems.append(f"The maintainer was not told about {slug}.")
+        if problems:
+            raise CommandError(" ".join(problems))

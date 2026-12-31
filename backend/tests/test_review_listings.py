@@ -8,6 +8,7 @@ from django.utils import timezone
 from catalog.models import Listing
 
 from .el_badr_site import ASUS_B850M, GIGABYTE_B760M, HOME, MSI_H610M, RYZEN_3600, by_address
+from .public_api import offers
 
 pytestmark = pytest.mark.django_db
 
@@ -26,12 +27,6 @@ def crawled(el_badr, maintainer):
     """Listings by address, after one crawl."""
     el_badr.crawl()
     return by_address(maintainer.listings())
-
-
-def offers(client, category="motherboard"):
-    """The Offers of each Product, by part number."""
-    products = client.get(f"/api/products?category={category}").json()
-    return {product["part_number"]: product["offers"] for product in products}
 
 
 def test_a_listing_without_a_match_never_produces_an_offer(el_badr, maintainer, client):
@@ -59,6 +54,7 @@ def test_a_matched_listing_is_an_offer_for_its_product(crawled, maintainer, clie
     assert offer == {
         "retailer": "El Badr",
         "price_egp": "3999.00",
+        "available": True,
         "in_stock": True,
         "url": HOME + MSI_H610M,
     }

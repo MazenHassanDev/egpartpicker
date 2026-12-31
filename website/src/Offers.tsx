@@ -26,12 +26,14 @@ export function Offers({ offers }: { offers: Offer[] }) {
               <td>
                 <Price amount={offer.price_egp} />
               </td>
-              <td>{t(offer.in_stock ? 'offer.in_stock' : 'offer.out_of_stock')}</td>
+              <td>{t(stockOf(offer))}</td>
               <td>
                 <Time at={offer.checked_at} />
               </td>
               <td>
-                <a href={offer.url}>{t('offer.view', { retailer: offer.retailer })}</a>
+                {offer.available && (
+                  <a href={offer.url}>{t('offer.view', { retailer: offer.retailer })}</a>
+                )}
               </td>
             </tr>
           ))}
@@ -39,6 +41,11 @@ export function Offers({ offers }: { offers: Offer[] }) {
       </table>
     </div>
   )
+}
+
+function stockOf(offer: Offer) {
+  if (!offer.available) return 'offer.unavailable'
+  return offer.in_stock ? 'offer.in_stock' : 'offer.out_of_stock'
 }
 
 export function Price({ amount }: { amount: Offer['price_egp'] }) {

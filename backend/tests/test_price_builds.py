@@ -10,6 +10,7 @@ from .el_badr_site import (
     RYZEN_3600,
     RYZEN_9850X3D,
     by_address,
+    remove_msi_h610m,
 )
 
 pytestmark = pytest.mark.django_db
@@ -67,6 +68,19 @@ def test_a_build_without_any_price_has_no_total(client, sold_as, listings):
 
     assert price["total_egp"] is None
     assert price["some_parts_unpriced"] is True
+
+
+def test_an_unavailable_offer_is_not_counted(client, sold_as, el_badr, settings):
+    settings.MISSED_CRAWLS_BEFORE_UNAVAILABLE = 1
+    motherboard = sold_as("motherboard", MSI_H610M, ASUS_B850M)
+    remove_msi_h610m(el_badr)
+
+    el_badr.crawl()
+
+    price = client.get(f"/api/build?motherboard={motherboard}").json()["price"]
+    # The MSI Listing was cheaper, at 3,999.
+    assert price["total_egp"] == "11999.00"
+    assert price["offers"]["motherboard"]["url"] == HOME + ASUS_B850M
 
 
 def test_an_empty_build_has_no_total_and_nothing_unpriced(client):

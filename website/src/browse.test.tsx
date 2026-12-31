@@ -72,6 +72,7 @@ describe('Offers', () => {
   const offer = {
     retailer: 'El Badr',
     price_egp: '12999.00',
+    available: true,
     in_stock: true,
     checked_at: '2026-12-30T10:00:00Z',
     url: 'https://elbadrgroupeg.store/amd-ryzen-5-7600',
@@ -104,6 +105,18 @@ describe('Offers', () => {
     expect(priced.getByRole('cell', { name: 'Out of stock' })).toBeVisible()
     const unpriced = await offerFrom('Another')
     expect(unpriced.getByRole('cell', { name: 'No price shown' })).toBeVisible()
+  })
+
+  test('that are unavailable keep their last price, without leading to a dead page', async () => {
+    const offers = [{ ...offer, available: false, in_stock: false }]
+    publicApiReturns({ '/api/products/1': { ...ryzen, offers } })
+    visit('/products/1')
+
+    const row = await offerFrom('El Badr')
+    expect(row.getByRole('cell', { name: 'No longer listed' })).toBeVisible()
+    expect(row.getByRole('cell', { name: /^EGP\s12,999$/ })).toBeVisible()
+    expect(row.getByText(/Dec 30, 2026/)).toBeVisible()
+    expect(row.queryByRole('link')).not.toBeInTheDocument()
   })
 
   test('that do not exist yet are not presented as out of stock', async () => {

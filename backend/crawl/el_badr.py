@@ -9,7 +9,8 @@ from .spider import RetailerSpider
 
 # Shown instead of a price on some Listings that are out of stock.
 PLACEHOLDER_PRICE = 1
-SHOWING = re.compile(r"Showing (\d+) to (\d+) of \d+ \((\d+) Pages\)")
+SHOWING = re.compile(r"Showing (\d+) to (\d+) of (\d+) \((\d+) Pages\)")
+PAGE_NUMBER = re.compile(r"[?&]page=(\d+)")
 PRICE = re.compile(r"(\d{1,3}(?:,\d{3})*|\d+)(\.\d+)?\s*EGP")
 # How AMD and Intel part numbers start, unlike model names such as "i5-14400".
 CPU_PART_NUMBER = re.compile(r"(100-\d|YD|BX|CM\d)\S+")
@@ -28,7 +29,16 @@ class ElBadrSpider(RetailerSpider):
         showing = SHOWING.search(" ".join(response.css(".pagination-results ::text").getall()))
         if not showing:
             raise Unreadable("The page does not say which Listings it shows.")
-        first, last, page_count = map(int, showing.groups())
+        first, last, total, page_count = map(int, showing.groups())
+        # A page can answer for another, such as from a stale cache. The last one may be shorter.
+        requested = response.meta.get("redirect_urls", [response.url])[0]
+        number = int(match[1]) if (match := PAGE_NUMBER.search(requested)) else 1
+        if number == page_count:
+            is_requested_page = last == total and (first == 1) == (number == 1)
+        else:
+            is_requested_page = first == (number - 1) * (last - first + 1) + 1
+        if not is_requested_page:
+            raise Unreadable(f"Page {number} was requested, but it shows {showing[0]}.")
 
         page = CategoryPage()
         # Other parts of the page advertise Listings from any category.

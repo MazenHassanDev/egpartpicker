@@ -7,7 +7,7 @@ from ninja import Field, Query, Router, Schema
 
 from compatibility import Outcome
 
-from .builds import PRODUCTS, evaluate, evaluate_each, find_parts
+from .builds import evaluate, evaluate_each, find_parts, products_with_offers
 from .models import Category, Product
 from .pricing import price
 
@@ -62,11 +62,13 @@ class CompatibilityOut(Schema):
 class OfferOut(Schema):
     """One Retailer's price and stock, as they were at `checked_at`.
 
-    `price_egp` is null when an out-of-stock Listing shows no real price.
+    `price_egp` is null when an out-of-stock Listing shows no real price. When `available` is
+    false, recent crawls did not find its Listing: `in_stock` is false too, and `url` may be dead.
     """
 
     retailer: str = Field(alias="retailer.name")
     price_egp: Decimal | None
+    available: bool
     in_stock: bool
     checked_at: datetime = Field(alias="last_checked_at")
     url: str
@@ -77,7 +79,7 @@ class ProductBase(Schema):
     manufacturer: str
     name: str
     part_number: str
-    # Those in stock first, then the cheapest.
+    # Those in stock first, then the cheapest. Unavailable ones are last.
     offers: list[OfferOut]
     # Only filled in when listing Products for a Build.
     compatibility: CompatibilityOut | None = None
@@ -143,7 +145,7 @@ def list_products(request, category: Category, chosen: Query[ChosenParts]):
     Given the parts of a Build, each Product says how it would do in that Build. `compatibility`
     is null when there is nothing to compare it with.
     """
-    products = list(PRODUCTS[category].all())
+    products = list(products_with_offers(category))
     evaluations = evaluate_each(category, products, find_parts(chosen.dict()))
     for product, evaluation in zip(products, evaluations, strict=True):
         product.compatibility = evaluation
@@ -154,7 +156,7 @@ def list_products(request, category: Category, chosen: Query[ChosenParts]):
 def get_product(request, product_id: int):
     """One Product of any category. A spec that is null is not known."""
     category = get_object_or_404(Product, pk=product_id).category
-    return PRODUCTS[category].get(pk=product_id)
+    return products_with_offers(category).get(pk=product_id)
 
 
 @router.get("/build", response=BuildOut)

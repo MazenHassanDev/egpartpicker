@@ -32,6 +32,14 @@ _Avoid_: Offer, product page
 What a Listing's price and stock were at one time. Every successful look at a Listing adds one, even when nothing changed. A Match turns a Listing's latest one into an Offer.
 _Avoid_: Check (on its own), price history entry
 
+**Successful crawl**:
+A crawl of one Retailer that read every page of its categories in full. Only then is a Listing that was not found known to be missing. Any other crawl is a failed one.
+_Avoid_: Complete crawl, partial crawl
+
+**Unavailable**:
+What an Offer is once several successful crawls in a row have missed its Listing. It keeps its last price but cannot be bought. Not the same as out of stock, which the Retailer says itself.
+_Avoid_: Removed, expired, deleted
+
 **Match**:
 A human-approved link stating that a Listing is selling a particular Product. A Listing without one never produces an Offer.
 _Avoid_: Mapping, guess

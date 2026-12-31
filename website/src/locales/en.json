@@ -25,6 +25,7 @@
     "stock": "Stock",
     "in_stock": "In stock",
     "out_of_stock": "Out of stock",
+    "unavailable": "No longer listed",
     "last_checked": "Last checked",
     "link": "Retailer’s page",
     "view": "View at {{retailer}}"

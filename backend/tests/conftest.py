@@ -126,6 +126,13 @@ class Maintainer:
     def _review_url(self, listing):
         return f"/admin/catalog/listingreview/{listing.pk}/change/"
 
+    def last_successful_crawl(self, retailer):
+        """As the Retailers screen shows it."""
+        page = self.browser.get("/admin/catalog/retailer/").content.decode()
+        [row] = [row for row in page.split("<tr>") if f">{retailer}</a>" in row]
+        [shown] = re.findall(r"field-last_successful_crawl_at[^>]*>([^<]*)<", row)
+        return shown
+
     def crawl_failures(self):
         return self._rows("crawlfailure")
 
