@@ -104,6 +104,12 @@ MISSED_CRAWLS_BEFORE_UNAVAILABLE = int(os.environ.get("MISSED_CRAWLS_BEFORE_UNAV
 if MISSED_CRAWLS_BEFORE_UNAVAILABLE < 1:
     raise ImproperlyConfigured("MISSED_CRAWLS_BEFORE_UNAVAILABLE must be at least 1.")
 
+# How many new Listings may be opened for a part number each day, at each Retailer. Opening
+# thousands in one go could get us blocked.
+LISTINGS_OPENED_PER_DAY = int(os.environ.get("LISTINGS_OPENED_PER_DAY", "300"))
+if LISTINGS_OPENED_PER_DAY < 0:
+    raise ImproperlyConfigured("LISTINGS_OPENED_PER_DAY cannot be negative.")
+
 # Where Rules that leave it to judgement start to give a Warning.
 COMPATIBILITY_LIMITS = Limits(
     tight_fit_mm=int(os.environ.get("TIGHT_FIT_MM", Limits.tight_fit_mm)),

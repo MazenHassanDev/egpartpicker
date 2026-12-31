@@ -3,6 +3,8 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 
 from asgiref.sync import async_to_sync
+from django.utils import timezone
+from django.utils.formats import date_format
 from scrapy.crawler import AsyncCrawlerRunner
 
 from catalog.models import Retailer
@@ -52,10 +54,22 @@ def crawl(slug, **settings):
     """Crawls one Retailer and stores what it finds."""
     retailer = Retailer.objects.get(slug=slug)
     report = CrawlReport()
+    if retailer.busy_until and retailer.busy_until > timezone.now():
+        until = date_format(timezone.localtime(retailer.busy_until), "DATETIME_FORMAT")
+        reason = f"Not crawled: the Retailer was busy, and asked us to come back after {until}."
+        report.failures.append(f"{retailer.website}\n{reason}")
+        storage.store_failure(retailer, retailer.website, reason)
+        return report
     runner = AsyncCrawlerRunner(SETTINGS | settings)
     crawler = runner.create_crawler(SPIDERS[slug])
     started = time.monotonic()
-    async_to_sync(_run)(runner, crawler, retailer=retailer, report=report)
+    async_to_sync(_run)(
+        runner,
+        crawler,
+        retailer=retailer,
+        report=report,
+        listings_to_open=storage.listings_left_to_open(retailer),
+    )
     report.took = timedelta(seconds=round(time.monotonic() - started))
     if errors := crawler.stats.get_value("spider_exceptions/count"):
         raise RuntimeError(f"The {retailer} crawler itself failed {errors} times; see the log.")

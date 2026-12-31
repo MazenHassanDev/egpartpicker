@@ -395,6 +395,12 @@ class Retailer(models.Model):
         editable=False,
         help_text="From the first request to the last, including new Listings' own pages.",
     )
+    busy_until = models.DateTimeField(
+        null=True,
+        blank=True,
+        editable=False,
+        help_text="When the Retailer last asked us to come back. It is not crawled before then.",
+    )
 
     class Meta:
         ordering = ["name"]

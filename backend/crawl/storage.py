@@ -1,5 +1,6 @@
 """Stores what a crawl finds. Shared by every Retailer's crawler."""
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
@@ -38,6 +39,19 @@ def store_successful_crawl(retailer, found_urls, took):
     retailer.save(update_fields=["last_successful_crawl_at", "last_successful_crawl_took"])
     missing = Listing.objects.filter(retailer=retailer).exclude(url__in=found_urls)
     missing.update(missed_crawls=F("missed_crawls") + 1)
+
+
+def listings_left_to_open(retailer):
+    """How many more Listings may be opened for a part number today."""
+    opened = Listing.objects.filter(
+        retailer=retailer, details_read_at__date=timezone.localdate()
+    ).count()
+    return max(0, settings.LISTINGS_OPENED_PER_DAY - opened)
+
+
+def store_busy_until(retailer, busy_until):
+    retailer.busy_until = busy_until
+    retailer.save(update_fields=["busy_until"])
 
 
 def store_failure(retailer, url, reason):

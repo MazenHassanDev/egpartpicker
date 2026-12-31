@@ -6,7 +6,7 @@ from scrapy.exceptions import CloseSpider, IgnoreRequest
 from scrapy.spidermiddlewares.httperror import HttpError
 
 from . import storage
-from .middleware import BUSY, RetailerBusy
+from .middleware import BUSY, RetailerBusy, come_back_at
 from .reading import Unreadable
 
 # In seconds. Following a longer one would hold up the Retailers crawled next.
@@ -17,7 +17,8 @@ class RetailerSpider(Spider):
     """Crawls one Retailer's categories. Subclasses say where they are and how to read them.
 
     Category pages give the price and stock. A Listing's own page is opened only until its
-    part number has been looked for once, which keeps the daily crawl short.
+    part number has been looked for once, which keeps the daily crawl short. Only so many are
+    opened a day, so new ones may have to wait.
     """
 
     home: str
@@ -31,10 +32,11 @@ class RetailerSpider(Spider):
         """Returns "" if the page gives none, or raises Unreadable if it is not a Listing."""
         raise NotImplementedError
 
-    def __init__(self, retailer, report, **kwargs):
+    def __init__(self, retailer, report, listings_to_open, **kwargs):
         super().__init__(**kwargs)
         self.retailer = retailer
         self.report = report
+        self.listings_to_open = listings_to_open
         self.checked = set()
         # Category pages still to be read in full. While there are any, a Listing that was not
         # found may be on one of them.
@@ -72,6 +74,7 @@ class RetailerSpider(Spider):
 
     async def robots_failed(self, failure):
         await self._record_failure(failure.request.url, describe(failure))
+        await self._remember_if_busy(failure)
         raise CloseSpider("robots_unreadable")
 
     async def parse_category(self, response, category, page_url):
@@ -101,7 +104,8 @@ class RetailerSpider(Spider):
                 understood = False
                 continue
             self.report.checked += 1
-            if listing.details_read_at is None:
+            if listing.details_read_at is None and self.listings_to_open > 0:
+                self.listings_to_open -= 1
                 yield Request(
                     listing.url,
                     self.parse_listing,
@@ -124,8 +128,16 @@ class RetailerSpider(Spider):
         if failure.check(RetailerBusy):
             return
         await self._record_failure(failure.request.url, describe(failure))
-        if failure.check(HttpError) and failure.value.response.status in BUSY:
+        if await self._remember_if_busy(failure):
             raise CloseSpider("retailer_busy")
+
+    async def _remember_if_busy(self, failure):
+        """Returns whether the Retailer is busy, and stores when it asks us to come back."""
+        if not failure.check(HttpError) or failure.value.response.status not in BUSY:
+            return False
+        if busy_until := come_back_at(failure.value.response):
+            await sync_to_async(storage.store_busy_until)(self.retailer, busy_until)
+        return True
 
     def _category_request(self, url, category):
         return Request(

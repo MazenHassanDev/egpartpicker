@@ -1,13 +1,15 @@
 """The daily crawl runs without help: Listings disappear and return, and crawls fail."""
 
 import re
+from datetime import UTC, datetime, timedelta
+from email.utils import format_datetime
 
 import pytest
 from django.core.management import CommandError, call_command
 from django.utils import timezone
 from django.utils.formats import date_format
 
-from catalog.models import Category, Retailer
+from catalog.models import Category, Listing, Retailer
 from crawl.el_badr import ElBadrSpider
 from crawl.runner import SETTINGS, SPIDERS
 
@@ -25,6 +27,8 @@ from .public_api import offers
 from .retailer_site import served_by
 
 pytestmark = pytest.mark.django_db
+
+CATEGORY = re.compile(r"cpu(\?|$)|\?path=")
 
 
 @pytest.fixture(autouse=True)
@@ -348,3 +352,79 @@ def test_a_crawl_that_takes_too_long_is_stopped(daily_crawl, el_badr, monkeypatc
 
     assert len(el_badr.requested) < 5
     assert HOME + "?path=107_33" in mailoutbox[0].body or "cpu?page=2" in mailoutbox[0].body
+
+
+def opened(site):
+    """The Listings whose own page was requested."""
+    return [path for path in site.requested if path != "robots.txt" and not CATEGORY.match(path)]
+
+
+def test_only_so_many_new_listings_are_opened_a_day(el_badr, maintainer, settings):
+    settings.LISTINGS_OPENED_PER_DAY = 3
+    el_badr.crawl()
+
+    # Every price is read straight away. Only part numbers have to wait.
+    assert len(maintainer.listings()) == 8
+    first_day = opened(el_badr)
+    assert len(first_day) == 3
+    assert maintainer.crawl_failures() == []
+    assert maintainer.last_successful_crawl("El Badr") != "Never"
+
+    el_badr.crawl()
+    assert opened(el_badr) == []
+
+    Listing.objects.filter(details_read_at__isnull=False).update(
+        details_read_at=timezone.now() - timedelta(days=1)
+    )
+    el_badr.crawl()
+    second_day = opened(el_badr)
+    assert len(second_day) == 3
+    assert set(first_day).isdisjoint(second_day)
+
+
+def in_an_hour():
+    return format_datetime(datetime.now(UTC) + timedelta(hours=1), usegmt=True)
+
+
+@pytest.mark.parametrize("page", ["robots.txt", "cpu", MSI_H610M])
+@pytest.mark.parametrize("wait", [lambda: "3600", in_an_hour], ids=["seconds", "date"])
+def test_a_busy_retailer_is_not_contacted_before_it_said_to_come_back(
+    daily_crawl, el_badr, maintainer, mailoutbox, page, wait
+):
+    el_badr.serve(page, "Server busy", status=503, headers={"Retry-After": wait()})
+    el_badr.crawl()
+    el_badr.requests = []
+
+    with pytest.raises(CommandError, match="el-badr"):
+        daily_crawl()
+
+    assert el_badr.requested == []
+    assert "come back" in mailoutbox[0].body
+    assert "come back" in maintainer.crawl_failures()[0].reason
+    assert maintainer.last_successful_crawl("Other") != "Never"
+
+
+def test_a_busy_retailer_is_crawled_again_once_the_time_has_passed(el_badr):
+    el_badr.serve("cpu", "Server busy", status=503, headers={"Retry-After": "3600"})
+    el_badr.crawl()
+    el_badr.serve_saved("cpu", "el_badr/cpu-1.html")
+    Retailer.objects.filter(slug="el-badr").update(busy_until=timezone.now())
+
+    assert el_badr.crawl().successful
+
+
+@pytest.mark.parametrize("wait", ["soon", "-5", "0", ""])
+def test_a_wait_that_makes_no_sense_does_not_stop_the_next_crawl(el_badr, wait):
+    el_badr.serve("cpu", "Server busy", status=503, headers={"Retry-After": wait})
+    el_badr.crawl()
+    el_badr.serve_saved("cpu", "el_badr/cpu-1.html")
+
+    assert el_badr.crawl().successful
+
+
+def test_an_endless_wait_is_cut_to_a_month(el_badr):
+    el_badr.serve("cpu", "Server busy", status=503, headers={"Retry-After": "9" * 30})
+    el_badr.crawl()
+
+    busy_until = Retailer.objects.get(slug="el-badr").busy_until
+    assert timedelta(days=29) < busy_until - timezone.now() <= timedelta(days=30)
