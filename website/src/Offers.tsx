@@ -48,7 +48,7 @@ function stockOf(offer: Offer) {
   return offer.in_stock ? 'offer.in_stock' : 'offer.out_of_stock'
 }
 
-function Price({ amount }: { amount: Offer['price_egp'] }) {
+export function Price({ amount }: { amount: Offer['price_egp'] }) {
   const { t, i18n } = useTranslation()
   if (amount === null) return <span className="not-known">{t('offer.no_price')}</span>
 
@@ -60,7 +60,7 @@ function Price({ amount }: { amount: Offer['price_egp'] }) {
   return <bdi>{price.format(Number(amount))}</bdi>
 }
 
-function Time({ at }: { at: string }) {
+export function Time({ at }: { at: string }) {
   const { i18n } = useTranslation()
   const time = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
   return <time dateTime={at}>{time.format(new Date(at))}</time>

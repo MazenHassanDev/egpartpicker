@@ -41,6 +41,10 @@ To check BIOS support, give each CPU a generation (create them under CPU generat
 
 `backend/compatibility.py` holds every Rule, without Django. It returns reason codes and values; `website/src/locales/` turns each code into text, so a new reason needs an entry there and in `website/src/api.ts`.
 
+## The Build's price
+
+`backend/catalog/pricing.py` adds up the cheapest in-stock Offer for each part. A part without one stays in the Build and is left out of the total, and the website says so. Delivery is not included.
+
 ## Crawl Retailers
 
 ```sh

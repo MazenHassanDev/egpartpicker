@@ -9,6 +9,7 @@ from compatibility import Outcome
 
 from .builds import evaluate, evaluate_each, find_parts, products_with_offers
 from .models import Category, Product
+from .pricing import price
 
 router = Router()
 
@@ -114,9 +115,27 @@ class PartsOut(Schema):
     motherboard: MotherboardOut | None
 
 
+class CountedOffers(Schema):
+    cpu: OfferOut | None
+    motherboard: OfferOut | None
+
+
+class PriceOut(Schema):
+    """What a Build costs, without delivery.
+
+    `offers` holds the one counted for each part: its cheapest in stock. A part without one is
+    null there and left out of `total_egp`, which is null when no part has a price.
+    """
+
+    total_egp: Decimal | None
+    offers: CountedOffers
+    some_parts_unpriced: bool
+
+
 class BuildOut(Schema):
     parts: PartsOut
     compatibility: CompatibilityOut | None
+    price: PriceOut
 
 
 @router.get("/products", response=list[ProductOut])
@@ -142,10 +161,10 @@ def get_product(request, product_id: int):
 
 @router.get("/build", response=BuildOut)
 def get_build(request, chosen: Query[ChosenParts]):
-    """A Build's Products and whether they work together.
+    """A Build's Products, whether they work together, and what they cost.
 
     `compatibility` is null until there are Products to compare. A part is null when none is
     chosen or the chosen Product no longer exists.
     """
     parts = find_parts(chosen.dict())
-    return {"parts": parts, "compatibility": evaluate(parts)}
+    return {"parts": parts, "compatibility": evaluate(parts), "price": price(parts)}

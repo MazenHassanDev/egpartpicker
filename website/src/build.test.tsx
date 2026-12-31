@@ -1,6 +1,7 @@
 import { act, cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
+import type { BuildPrice } from './api'
 import { b650, publicApiIsDown, publicApiReturns, ryzen, visit } from './test/website'
 
 const b450 = { ...b650, id: 3, name: 'B450 TOMAHAWK', part_number: '7C02-020R' }
@@ -41,10 +42,18 @@ const needsUpdate = {
 /** Marked so that right-to-left text does not reorder it. */
 const isolated = (value: string) => `\u2068${value}\u2069`
 
-const build = (cpu: unknown, motherboard: unknown, compatibility: unknown = null) => ({
-  parts: { cpu, motherboard },
-  compatibility,
-})
+const nothingPriced: BuildPrice = {
+  total_egp: null,
+  offers: { cpu: null, motherboard: null },
+  some_parts_unpriced: false,
+}
+
+const build = (
+  cpu: unknown,
+  motherboard: unknown,
+  compatibility: unknown = null,
+  price: BuildPrice = nothingPriced,
+) => ({ parts: { cpu, motherboard }, compatibility, price })
 
 const responses = {
   '/api/build': build(null, null),
@@ -285,4 +294,135 @@ test('an Unknown does not hide a Warning in the list', async () => {
   expect(row.getByText('Unknown')).toBeVisible()
   expect(row.getByText(/The socket of the CPU/)).toBeVisible()
   expect(row.getByText(/needs BIOS version/)).toBeVisible()
+})
+
+describe('the total price', () => {
+  const offer = (retailer: string, price_egp: string, checked_at: string) => ({
+    retailer,
+    price_egp,
+    available: true,
+    in_stock: true,
+    checked_at,
+    url: 'https://example.com/',
+  })
+  const cpuOffer = offer('El Badr', '8000.00', '2026-12-30T10:00:00Z')
+  const cheaperCpuOffer = offer('El Badr', '7500.50', '2026-12-30T10:00:00Z')
+  const boardOffer = offer('Another', '3999.00', '2026-12-28T10:00:00Z')
+  const price = (
+    total_egp: string | null,
+    cpu: BuildPrice['offers']['cpu'],
+    motherboard: BuildPrice['offers']['motherboard'],
+    some_parts_unpriced = false,
+  ): BuildPrice => ({ total_egp, offers: { cpu, motherboard }, some_parts_unpriced })
+
+  const priced = {
+    ...responses,
+    '/api/build?cpu=1': build(ryzen, null, null, price('8000.00', cpuOffer, null)),
+    '/api/build?cpu=1&motherboard=2': build(
+      ryzen,
+      b650,
+      works,
+      price('11999.00', cpuOffer, boardOffer),
+    ),
+    '/api/build?cpu=4&motherboard=2': build(
+      ryzen9700,
+      b650,
+      works,
+      price('11499.50', cheaperCpuOffer, boardOffer),
+    ),
+    '/api/build?motherboard=2': build(null, b650, null, price('3999.00', null, boardOffer)),
+  }
+
+  test('follows each part that is added, replaced or removed', async () => {
+    publicApiReturns(priced)
+    visit('/categories/cpu')
+
+    await click('button', 'Add to Build: AMD Ryzen 5 7600')
+    expect((await part('Total price')).getByText(/^EGP\s8,000$/)).toBeVisible()
+
+    await click('link', 'Choose a motherboard')
+    await click('button', 'Add to Build: MSI PRO B650M-A WIFI')
+    expect((await part('Total price')).getByText(/^EGP\s11,999$/)).toBeVisible()
+
+    await click('link', 'Replace the CPU')
+    await click('button', 'Replace in Build: AMD Ryzen 7 9700X')
+    expect((await part('Total price')).getByText(/^EGP\s11,499\.50$/)).toBeVisible()
+
+    await click('button', 'Remove from Build: AMD Ryzen 7 9700X')
+    expect(await screen.findByRole('link', { name: 'Choose a CPU' })).toBeVisible()
+    expect((await part('Total price')).getByText(/^EGP\s3,999$/)).toBeVisible()
+  })
+
+  test('comes with the Retailer and time of each price, and leaves out delivery', async () => {
+    localStorage.setItem('build', JSON.stringify({ cpu: 1, motherboard: 2 }))
+    publicApiReturns(priced)
+    visit('/build')
+
+    const cpu = await part('CPU')
+    expect(cpu.getByText(/^EGP\s8,000$/)).toBeVisible()
+    expect(cpu.getByText('El Badr')).toBeVisible()
+    expect(cpu.getByText(/Dec 30, 2026/)).toHaveAttribute('datetime', '2026-12-30T10:00:00Z')
+    expect(cpu.getByText(/^Last checked:/)).toHaveTextContent(/Dec 30, 2026/)
+    const motherboard = await part('Motherboard')
+    expect(motherboard.getByText('Another')).toBeVisible()
+    expect(motherboard.getByText(/Dec 28, 2026/)).toBeVisible()
+    const total = await part('Total price')
+    expect(total.getByText('Delivery is not included.')).toBeVisible()
+    expect(total.queryByText(/Some parts have no price/)).not.toBeInTheDocument()
+  })
+
+  test('says when some parts have no price, and keeps them in the Build', async () => {
+    localStorage.setItem('build', JSON.stringify({ cpu: 1, motherboard: 2 }))
+    publicApiReturns({
+      ...priced,
+      '/api/build?cpu=1&motherboard=2': build(
+        { ...ryzen, offers: [{ ...cpuOffer, in_stock: false }] },
+        b650,
+        works,
+        price('3999.00', null, boardOffer, true),
+      ),
+    })
+    visit('/build')
+
+    const cpu = await part('CPU')
+    expect(cpu.getByRole('link', { name: 'AMD Ryzen 5 7600' })).toBeVisible()
+    expect(cpu.getByText('Not in stock at any Retailer we track.')).toBeVisible()
+    const total = await part('Total price')
+    expect(total.getByText(/^EGP\s3,999$/)).toBeVisible()
+    expect(total.getByText('Some parts have no price and are not counted.')).toBeVisible()
+  })
+
+  test('does not call a part out of stock when nobody has checked', async () => {
+    localStorage.setItem('build', JSON.stringify({ cpu: 1 }))
+    publicApiReturns({
+      ...priced,
+      '/api/build?cpu=1': build(ryzen, null, null, price(null, null, null, true)),
+    })
+    visit('/build')
+
+    const cpu = await part('CPU')
+    expect(cpu.getByText('We have no prices for this Product yet.')).toBeVisible()
+    expect(cpu.queryByText(/Not in stock/)).not.toBeInTheDocument()
+  })
+
+  test('is not shown as zero when no part has a price', async () => {
+    localStorage.setItem('build', JSON.stringify({ cpu: 1 }))
+    publicApiReturns({
+      ...priced,
+      '/api/build?cpu=1': build(ryzen, null, null, price(null, null, null, true)),
+    })
+    visit('/build')
+
+    const total = await part('Total price')
+    expect(total.getByText('None of your parts has a price.')).toBeVisible()
+    expect(total.queryByText(/EGP/)).not.toBeInTheDocument()
+  })
+
+  test('waits for a first part', async () => {
+    publicApiReturns(priced)
+    visit('/build')
+
+    const total = await part('Total price')
+    expect(total.getByText('Add a part to see what your Build costs.')).toBeVisible()
+  })
 })

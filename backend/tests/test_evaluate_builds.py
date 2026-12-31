@@ -58,7 +58,8 @@ def test_an_incomplete_build_has_no_outcome(client, ryzen_7600):
     empty = client.get("/api/build").json()
     only_cpu = client.get(f"/api/build?cpu={ryzen_7600}").json()
 
-    assert empty == {"parts": {"cpu": None, "motherboard": None}, "compatibility": None}
+    assert empty["parts"] == {"cpu": None, "motherboard": None}
+    assert empty["compatibility"] is None
     assert only_cpu["parts"]["cpu"]["id"] == ryzen_7600
     assert only_cpu["compatibility"] is None
 
