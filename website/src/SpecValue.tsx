@@ -1,42 +1,41 @@
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import type { Product, SpecData, SpecName } from './api'
-import { chipsetAddress } from './catalog'
+import type { Product, SpecName } from './api'
+import { chipsetAddress, doesNotApply, specOf } from './catalog'
 
 export function SpecValue({ product, name }: { product: Product; name: SpecName }) {
   const { t, i18n } = useTranslation()
-  const specs: Partial<Record<SpecName, SpecData>> = product.specs
-  const value = specs[name] ?? null
+  const specText = useSpecText()
+  const value = specOf(product, name)
 
-  if (product.category === 'cooler') {
-    const type = product.specs.cooler_type
-    if (name === 'cooler_type' && type) return t(`spec_value.cooler_type.${type}`)
-    // This type of cooler has no such size, which is not the same as nobody knowing it.
-    if (
-      (name === 'height_mm' && type === 'liquid') ||
-      (name === 'radiator_mm' && type === 'air')
-    ) {
-      return <span className="not-known">{t('spec_value.does_not_apply')}</span>
-    }
+  if (doesNotApply(product, name)) {
+    return <span className="not-known">{t('spec_value.does_not_apply')}</span>
   }
   if (value === null) return <span className="not-known">{t('spec_value.not_known')}</span>
-  if (typeof value === 'boolean') return t(value ? 'spec_value.yes' : 'spec_value.no')
   if (Array.isArray(value)) {
     return <bdi>{new Intl.ListFormat(i18n.language, { type: 'unit' }).format(value)}</bdi>
   }
-  if (name.startsWith('max_radiator_') && value === 0) return t('spec_value.none_fits')
-  if (name === 'chipset' && typeof value === 'string') {
-    return (
-      <Link to={chipsetAddress(value)}>
-        <bdi>{value}</bdi>
-      </Link>
-    )
-  }
-  if (typeof value === 'string') return <bdi>{value}</bdi>
 
   // Isolated so that "5.1 GHz" is not reordered to "GHz 5.1" on a right-to-left page.
-  return <bdi>{withUnit(name, value, t, i18n.language)}</bdi>
+  const text = <bdi>{specText(name, value)}</bdi>
+  return name === 'chipset' ? <Link to={chipsetAddress(String(value))}>{text}</Link> : text
+}
+
+/** Puts one value of a spec in words, for where only text fits. */
+export function useSpecText() {
+  const { t, i18n } = useTranslation()
+  return (name: SpecName, value: string | number | boolean) => {
+    if (typeof value === 'boolean') return t(value ? 'spec_value.yes' : 'spec_value.no')
+    if (typeof value === 'number') {
+      if (name.startsWith('max_radiator_') && value === 0) return t('spec_value.none_fits')
+      return withUnit(name, value, t, i18n.language)
+    }
+    if (name === 'cooler_type' && (value === 'air' || value === 'liquid')) {
+      return t(`spec_value.cooler_type.${value}`)
+    }
+    return value
+  }
 }
 
 function withUnit(name: SpecName, value: number, t: TFunction, language: string) {

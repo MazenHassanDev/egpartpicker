@@ -157,10 +157,9 @@ describe('graphics cards and power supplies', () => {
   })
 
   test('a visitor goes from a graphics card to every one with its Chipset, and back to all', async () => {
-    const radeon = { ...windforce, id: 13, name: 'RX 9070 GAMING' }
+    const radeon = { ...windforce, id: 13, name: 'RX 9070 GAMING', specs: { ...windforce.specs, chipset: 'RX 9070' } }
     publicApiReturns({
       '/api/products/10': windforce,
-      '/api/products?category=graphics_card&chipset=RTX+5070': [windforce, ventus],
       '/api/products?category=graphics_card': [windforce, ventus, radeon],
     })
     const visitor = userEvent.setup()
@@ -172,7 +171,7 @@ describe('graphics cards and power supplies', () => {
     expect(await screen.findByRole('link', { name: 'MSI RTX 5070 VENTUS' })).toBeVisible()
     expect(screen.queryByRole('link', { name: 'Gigabyte RX 9070 GAMING' })).not.toBeInTheDocument()
 
-    await visitor.click(screen.getByRole('link', { name: 'See graphics cards with any Chipset' }))
+    await visitor.selectOptions(screen.getByRole('combobox', { name: 'Chipset' }), 'Any')
     expect(await screen.findByRole('link', { name: 'Gigabyte RX 9070 GAMING' })).toBeVisible()
   })
 

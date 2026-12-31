@@ -1,5 +1,5 @@
-import { useTranslation } from 'react-i18next'
-import type { Offer } from './api'
+import { Trans, useTranslation } from 'react-i18next'
+import type { Offer, Product } from './api'
 
 export function Offers({ offers }: { offers: Offer[] }) {
   const { t } = useTranslation()
@@ -46,6 +46,28 @@ export function Offers({ offers }: { offers: Offer[] }) {
 function stockOf(offer: Offer) {
   if (!offer.available) return 'offer.unavailable'
   return offer.in_stock ? 'offer.in_stock' : 'offer.out_of_stock'
+}
+
+/** The price that counts for a Product: that of its cheapest Offer in stock, or why there is none. */
+export function CountedPrice({ product, offer }: { product: Product; offer: Offer | null }) {
+  const { t } = useTranslation()
+  if (!offer) {
+    const reason = product.offers.length === 0 ? 'offer.none' : 'offer.not_in_stock'
+    return <p className="not-known">{t(reason)}</p>
+  }
+
+  return (
+    <p className="counted-price">
+      <Price amount={offer.price_egp} />
+      <bdi>{offer.retailer}</bdi>
+      <span>
+        <Trans
+          i18nKey="offer.last_checked_at"
+          components={{ time: <Time at={offer.checked_at} /> }}
+        />
+      </span>
+    </p>
+  )
 }
 
 export function Price({ amount }: { amount: Offer['price_egp'] }) {

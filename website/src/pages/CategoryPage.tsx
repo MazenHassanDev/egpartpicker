@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { type Category, type Product, useProducts } from '../api'
 import { BuildButton } from '../BuildButtons'
 import { CATALOG, fullName, isCategory } from '../catalog'
 import { useChosen } from '../chosen'
+import { cheapestOffer, NOT_KNOWN, useFinding } from '../finding'
+import { FindControls } from '../FindControls'
+import { CountedPrice } from '../Offers'
 import { SpecValue } from '../SpecValue'
 import { isolated, OutcomeLabel, Reason } from '../Verdicts'
 import { NoData, NotFound } from './status'
@@ -16,20 +19,16 @@ export function CategoryPage() {
 
 function ProductList({ category }: { category: Category }) {
   const { t } = useTranslation()
-  const [query] = useSearchParams()
-  const chipset = category === 'graphics_card' ? query.get('chipset') : null
-  const products = useProducts(category, useChosen(), chipset)
+  const products = useProducts(category, useChosen())
+  const chipset = useFinding(category).wantedOf('chipset')
 
   return (
     <>
       <h1>
-        {chipset === null ? t(`category.${category}`) : t('category.with_chipset', { chipset: isolated(chipset) })}
+        {chipset === '' || chipset === NOT_KNOWN
+          ? t(`category.${category}`)
+          : t('category.with_chipset', { chipset: isolated(chipset) })}
       </h1>
-      {chipset !== null && (
-        <p>
-          <Link to="/categories/graphics_card">{t('category.every_chipset')}</Link>
-        </p>
-      )}
       {products.status !== 'loaded' ? (
         <NoData status={products.status} />
       ) : products.data.length === 0 ? (
@@ -44,12 +43,15 @@ function ProductList({ category }: { category: Category }) {
 function ProductChoice({ category, products }: { category: Category; products: Product[] }) {
   const { t } = useTranslation()
   const [showsIncompatible, setShowsIncompatible] = useState(false)
-  const notIncompatible = products.filter((product) => product.compatibility?.outcome !== 'incompatible')
-  const incompatibleCount = products.length - notIncompatible.length
-  const shown = showsIncompatible ? products : notIncompatible
+  const finding = useFinding(category)
+  const found = finding.find(products)
+  const notIncompatible = found.filter((product) => product.compatibility?.outcome !== 'incompatible')
+  const incompatibleCount = found.length - notIncompatible.length
+  const shown = showsIncompatible ? found : notIncompatible
 
   return (
     <>
+      <FindControls category={category} products={products} finding={finding} />
       {incompatibleCount > 0 && (
         <label className="reveal">
           <input
@@ -60,8 +62,10 @@ function ProductChoice({ category, products }: { category: Category; products: P
           {t('category.show_incompatible', { amount: incompatibleCount })}
         </label>
       )}
-      {shown.length === 0 ? (
-        <p>{t('category.nothing_works')}</p>
+      {found.length === 0 ? (
+        <p>{t('finding.nothing_matches')}</p>
+      ) : shown.length === 0 ? (
+        <p>{t(finding.isNarrowed ? 'finding.nothing_matching_works' : 'category.nothing_works')}</p>
       ) : (
         <ProductTable category={category} products={shown} />
       )}
@@ -86,6 +90,7 @@ function ProductTable({ category, products }: { category: Category; products: Pr
                 {t(`spec.${name}`)}
               </th>
             ))}
+            <th scope="col">{t('offer.price')}</th>
             {isJudged && <th scope="col">{t('build.compatibility')}</th>}
             <th scope="col">{t('build.title')}</th>
           </tr>
@@ -106,6 +111,9 @@ function ProductTable({ category, products }: { category: Category; products: Pr
                   <SpecValue product={product} name={name} />
                 </td>
               ))}
+              <td>
+                <CountedPrice product={product} offer={cheapestOffer(product)} />
+              </td>
               {isJudged && (
                 <td>
                   <ProductCompatibility product={product} />
