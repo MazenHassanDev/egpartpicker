@@ -176,6 +176,17 @@ def test_a_product_created_from_a_listing_was_not_suggested(crawled, maintainer)
     [decision] = maintainer.decisions(crawled[MSI_H610M])
     assert decision.product.part_number == "911-7E44-013"
     assert suggested(decision) == ["OLD"]
+    # Not a wrong Suggestion: the right Product did not exist yet.
+    assert decision.product_is_new
+
+
+def test_a_match_with_a_product_that_existed_is_told_apart(crawled, maintainer):
+    maintainer.add_product("motherboard", part_number="OLD")
+
+    maintainer.review(crawled[MSI_H610M], product="OLD")
+
+    [decision] = maintainer.decisions(crawled[MSI_H610M])
+    assert not decision.product_is_new
 
 
 def test_the_record_outlives_a_deleted_product(crawled, maintainer):
@@ -200,3 +211,57 @@ def test_the_queue_loads_products_once(crawled, maintainer, django_assert_num_qu
 
     with django_assert_num_queries(len(for_one)):
         assert len(maintainer.review_queue(q="A")) == len(crawled)
+
+
+@pytest.mark.parametrize(
+    ("category", "manufacturer", "title", "names"),
+    [
+        # A short title leaves out much of a full name.
+        (
+            "memory",
+            "Kingston",
+            "Kingston Fury Beast 32GB DDR5 Memory",
+            ["FURY Beast 32GB (2x16GB) DDR5-6000 CL30 Black"],
+        ),
+        ("case", "NZXT", "NZXT H5 Flow", ["H5 Flow (2024)", "H7 Flow"]),
+        # Spaces differ.
+        ("cooler", "DeepCool", "DeepCool AK 400 CPU Air Cooler", ["AK400"]),
+        ("cooler", "DeepCool", "DeepCool AK400 CPU Air Cooler", ["AK 400"]),
+        ("power_supply", "Corsair", "Corsair RM 850x 80 Plus Gold", ["RM850x"]),
+        ("cpu", "AMD", "AMD Ryzen 7 5800X 3D Processor", ["Ryzen 7 5800X3D", "Ryzen 7 5800X"]),
+        (
+            "memory",
+            "Corsair",
+            "Corsair Vengeance 32GB (2x16GB) DDR5 6000MHz CL30",
+            [
+                "Vengeance 32GB (2 x 16GB) DDR5 6000 CL30",
+                "Vengeance RGB 32GB (2 x 16GB) DDR5 6000 CL30",
+                "Vengeance 32GB (2 x 16GB) DDR5 6000 CL36",
+            ],
+        ),
+    ],
+)
+def test_retailers_word_names_differently(
+    listing_titled, maintainer, category, manufacturer, title, names
+):
+    for number, name in reversed(list(enumerate(names))):
+        maintainer.add_product(
+            category, manufacturer=manufacturer, name=name, part_number=str(number)
+        )
+
+    shown = maintainer.suggestions(listing_titled(title, category))
+
+    # The first is the right one. The order of the others does not matter.
+    assert shown[0] == "0"
+    assert sorted(shown) == [str(number) for number in range(len(names))]
+
+
+def test_a_version_of_a_suggested_product_is_never_cut_off(listing_titled, maintainer):
+    for model in ["AERO", "AORUS", "EAGLE", "GAMING", "WINDFORCE"]:
+        maintainer.add_product("graphics_card", name=f"RTX 5070 {model} OC", part_number=model)
+    maintainer.add_product("graphics_card", name="RTX 5070 EAGLE", part_number="PLAIN")
+    maintainer.add_product("graphics_card", name="RTX 5070 MASTER ICE", part_number="OTHER")
+
+    shown = maintainer.suggestions(listing_titled("Gigabyte RTX 5070 OC 12GB", "graphics_card"))
+
+    assert shown == ["AERO", "AORUS", "EAGLE", "GAMING", "WINDFORCE", "PLAIN"]

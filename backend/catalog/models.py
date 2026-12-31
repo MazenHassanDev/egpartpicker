@@ -486,7 +486,7 @@ class Listing(models.Model):
         return self.title
 
     @transaction.atomic
-    def decide(self, *, product=None, ignored=False, suggestions):
+    def decide(self, *, product=None, ignored=False, suggestions, product_is_new=False):
         """Matches the Listing or ignores it. With neither, it awaits review again.
 
         `suggestions` are the Products that were suggested for it, best first.
@@ -504,6 +504,7 @@ class Listing(models.Model):
         self.decisions.create(
             decision=decision,
             product=product,
+            product_is_new=product_is_new,
             suggestions=[
                 {
                     "product": suggestion.pk,
@@ -541,6 +542,11 @@ class ReviewDecision(models.Model):
         on_delete=models.SET_NULL,
         related_name="+",
         help_text="The Product it was matched to, unless that was deleted since.",
+    )
+    product_is_new = models.BooleanField(
+        default=False,
+        editable=False,
+        help_text="The Product was created from the Listing, so it could not have been suggested.",
     )
     # A copy, so that it stays true after a Product is renamed or deleted.
     suggestions = models.JSONField(

@@ -79,7 +79,7 @@ class ProductAdmin(admin.ModelAdmin):
             add_suggestions([listing])
         super().save_model(request, obj, form, change)
         if listing:
-            listing.decide(product=obj, suggestions=listing.suggestions)
+            listing.decide(product=obj, suggestions=listing.suggestions, product_is_new=True)
 
     def add_view(self, request, form_url="", extra_context=None):
         if FROM_LISTING in request.GET:
@@ -273,10 +273,10 @@ class ReviewDecisionInline(ReadOnly, admin.TabularInline):
     def suggested(self, decision):
         if decision.suggestions is None:
             return "Not recorded"
-        return numbered(suggestion["label"] for suggestion in decision.suggestions)
+        return numbered_list(suggestion["label"] for suggestion in decision.suggestions)
 
 
-def numbered(labels, css_class=""):
+def numbered_list(labels, css_class=""):
     """The labels as a numbered list, or "None"."""
     items = format_html_join("", "<li>{}</li>", ((label,) for label in labels))
     return format_html('<ol class="{}">{}</ol>', css_class, items) if items else "None"
@@ -363,8 +363,8 @@ class ListingReviewAdmin(ListingScreen):
 
     @admin.display(description="likely Products")
     def likely_products(self, listing):
-        """Only suggestions. Choosing one below, and saving, is what makes a Match."""
-        return numbered(listing.suggestions, css_class="likely-products")
+        """Only Suggestions. Choosing one below, and saving, is what makes a Match."""
+        return numbered_list(listing.suggestions, css_class="likely-products")
 
     @admin.display(description="new Product")
     def new_product(self, listing):

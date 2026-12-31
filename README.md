@@ -104,7 +104,7 @@ New Listings wait in the admin's Review queue, and stay off the website until yo
 - **Create a Product** with the link on the same screen. The form starts with what the Listing says, and saving it also makes the Match.
 - **Ignore** one by ticking Ignored, or several at once with the action above the list, which leaves matched Listings alone. Later crawls do not bring them back.
 
-The queue suggests likely Products for each Listing, best first, and they are at the top of the Product menu. One with the Listing's part number comes first, then those whose names are most like its title. A suggestion is never a Match until you choose it and save, so compare models that differ by a word, such as "OC". `backend/catalog/suggestions.py` decides what is suggested.
+The queue suggests likely Products for each Listing, best first, and they are at the top of the Product menu. One with the Listing's part number comes first, then those whose names are most like its title. A Suggestion is never a Match until you choose it and save, so compare models that differ by a word, such as "OC". `backend/catalog/suggestions.py` decides what is suggested.
 
 To correct a decision, use the queue's Review filter to find the Listing and change it. Clearing both choices returns it to the queue. A matched Product cannot be deleted until its Matches are changed. Every decision is kept, with its time and what was suggested, at the bottom of the Listing's review screen.
 
