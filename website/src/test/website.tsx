@@ -81,3 +81,28 @@ export const ssd = {
   offers: [],
   specs: { storage_type: 'SSD', connection: 'M.2', capacity_gb: 2000 },
 }
+
+export const lancool = {
+  id: 8,
+  category: 'case',
+  manufacturer: 'Lian Li',
+  name: 'LANCOOL 216',
+  part_number: 'G99.LAN216X.00',
+  offers: [],
+  specs: {
+    largest_motherboard: 'E-ATX',
+    max_cooler_height_mm: 180,
+    max_radiator_120_mm: 360,
+    max_radiator_140_mm: 0,
+  },
+}
+
+export const ak400 = {
+  id: 9,
+  category: 'cooler',
+  manufacturer: 'DeepCool',
+  name: 'AK400',
+  part_number: 'R-AK400-BKNNMN-G-1',
+  offers: [],
+  specs: { cooler_type: 'air', sockets: ['AM4', 'AM5'], height_mm: 155, radiator_mm: null },
+}

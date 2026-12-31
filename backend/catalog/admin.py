@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib import admin, messages
+from django.db import models
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
@@ -10,6 +11,8 @@ from django.utils.timezone import localtime
 from .builds import PRODUCTS
 from .models import (
     BiosSupport,
+    Case,
+    Cooler,
     Cpu,
     CpuGeneration,
     CrawlFailure,
@@ -33,6 +36,8 @@ FROM_LISTING = "from_listing"
 
 
 class ProductAdmin(admin.ModelAdmin):
+    """What the screens of every category have in common."""
+
     list_display = ["name", "manufacturer", "part_number"]
     list_filter = ["manufacturer"]
     search_fields = ["name", "manufacturer", "part_number"]
@@ -108,6 +113,20 @@ class MemoryAdmin(ProductAdmin):
 class StorageAdmin(ProductAdmin):
     list_display = [*ProductAdmin.list_display, "connection", "capacity_gb"]
     list_filter = [*ProductAdmin.list_filter, "connection"]
+
+
+@admin.register(Case)
+class CaseAdmin(ProductAdmin):
+    list_display = [*ProductAdmin.list_display, "largest_motherboard"]
+    list_filter = [*ProductAdmin.list_filter, "largest_motherboard"]
+
+
+@admin.register(Cooler)
+class CoolerAdmin(ProductAdmin):
+    list_display = [*ProductAdmin.list_display, "cooler_type"]
+    list_filter = [*ProductAdmin.list_filter, "cooler_type", "sockets"]
+    # Unlike in Django's usual list, clearing every socket takes no modifier key.
+    formfield_overrides = {models.ManyToManyField: {"widget": forms.CheckboxSelectMultiple}}
 
 
 class SocketedAdmin(ProductAdmin):

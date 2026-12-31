@@ -6,7 +6,17 @@ from django.db.models import Prefetch
 
 import compatibility
 
-from .models import Category, Cpu, Listing, Memory, Motherboard, Product, Storage
+from .models import (
+    Case,
+    Category,
+    Cooler,
+    Cpu,
+    Listing,
+    Memory,
+    Motherboard,
+    Product,
+    Storage,
+)
 
 # A Build's Products by category: one, or None, except that storage drives are a list. None means
 # that nothing is chosen or that the chosen Product no longer exists.
@@ -20,6 +30,8 @@ PRODUCTS = {
     ),
     Category.MEMORY: Memory.objects.all(),
     Category.STORAGE: Storage.objects.all(),
+    Category.CASE: Case.objects.all(),
+    Category.COOLER: Cooler.objects.prefetch_related("sockets"),
 }
 
 
@@ -43,6 +55,10 @@ def find_parts(chosen: dict[str, int | None | list[int]]) -> Parts:
 
 def evaluate(parts: Parts) -> compatibility.Evaluation | None:
     return compatibility.evaluate(_build(parts))
+
+
+def reminders(parts: Parts) -> list[compatibility.Reminder]:
+    return compatibility.reminders(_build(parts))
 
 
 def evaluate_each(
@@ -84,12 +100,14 @@ def _cpu(product):
     return compatibility.Cpu(
         socket=product.socket and product.socket.name,
         generation=product.generation and product.generation.name,
+        cooler_included=product.cooler_included,
     )
 
 
 def _motherboard(product):
     return compatibility.Motherboard(
         socket=product.socket and product.socket.name,
+        form_factor=product.form_factor and compatibility.FormFactor(product.form_factor),
         bios_support={
             support.generation.name: compatibility.BiosSupport(
                 compatibility.BiosSupportLevel(support.level), support.minimum_version
@@ -117,9 +135,31 @@ def _storage(product):
     return compatibility.Storage(connection=connection)
 
 
+def _case(product):
+    return compatibility.Case(
+        largest_motherboard=product.largest_motherboard
+        and compatibility.FormFactor(product.largest_motherboard),
+        max_cooler_height_mm=product.max_cooler_height_mm,
+        max_radiator_120_mm=product.max_radiator_120_mm,
+        max_radiator_140_mm=product.max_radiator_140_mm,
+    )
+
+
+def _cooler(product):
+    return compatibility.Cooler(
+        # None recorded means not known, rather than that it supports none.
+        sockets={socket.name for socket in product.sockets.all()} or None,
+        cooler_type=product.cooler_type and compatibility.CoolerType(product.cooler_type),
+        height_mm=product.height_mm,
+        radiator_mm=product.radiator_mm,
+    )
+
+
 PARTS = {
     Category.CPU: _cpu,
     Category.MOTHERBOARD: _motherboard,
     Category.MEMORY: _memory,
     Category.STORAGE: _storage,
+    Category.CASE: _case,
+    Category.COOLER: _cooler,
 }

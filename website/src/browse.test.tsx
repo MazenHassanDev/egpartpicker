@@ -2,7 +2,17 @@ import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
 import { afterEach, describe, expect, test } from 'vitest'
-import { b650, fury, publicApiIsDown, publicApiReturns, ryzen, ssd, visit } from './test/website'
+import {
+  ak400,
+  b650,
+  fury,
+  lancool,
+  publicApiIsDown,
+  publicApiReturns,
+  ryzen,
+  ssd,
+  visit,
+} from './test/website'
 
 /** The value shown next to a spec's label. */
 async function spec(label: string) {
@@ -92,6 +102,39 @@ describe('specs', () => {
 
     expect(await spec('Maximum memory')).toHaveTextContent('Not known')
     expect(await spec('SATA ports')).toHaveTextContent(/^0$/)
+  })
+})
+
+describe('the specs of cases and coolers', () => {
+  test('show sizes, and tell a case that holds no such radiator from one not known', async () => {
+    publicApiReturns({ '/api/products/8': lancool })
+    visit('/products/8')
+
+    expect(await spec('Largest motherboard')).toHaveTextContent('E-ATX')
+    expect(await spec('Maximum cooler height')).toHaveTextContent('180 mm')
+    expect(await spec('Largest radiator (120 mm fans)')).toHaveTextContent('360 mm')
+    expect(await spec('Largest radiator (140 mm fans)')).toHaveTextContent('None fits')
+  })
+
+  test('list every supported socket, and leave out the size of the other cooler type', async () => {
+    publicApiReturns({ '/api/products/9': ak400 })
+    visit('/products/9')
+
+    expect(await spec('Type')).toHaveTextContent('Air')
+    expect(await spec('Supported sockets')).toHaveTextContent('AM4, AM5')
+    expect(await spec('Height')).toHaveTextContent('155 mm')
+    expect(await spec('Radiator')).toHaveTextContent('Does not apply')
+  })
+
+  test('that are missing are not known', async () => {
+    const specs = { cooler_type: 'liquid', sockets: null, height_mm: null, radiator_mm: null }
+    publicApiReturns({ '/api/products/9': { ...ak400, specs } })
+    visit('/products/9')
+
+    expect(await spec('Type')).toHaveTextContent('All-in-one liquid')
+    expect(await spec('Supported sockets')).toHaveTextContent('Not known')
+    expect(await spec('Radiator')).toHaveTextContent('Not known')
+    expect(await spec('Height')).toHaveTextContent('Does not apply')
   })
 })
 

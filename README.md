@@ -33,15 +33,19 @@ Code changes appear without a restart. After changing dependencies, run `docker 
 
 ## Add Products
 
-In the admin, add a CPU, motherboard, memory kit or storage drive. Leave a spec blank if you cannot confirm it: it is stored as missing, and the website shows "Not known". AM4 and AM5 are already there; add other sockets under Sockets.
+In the admin, add a CPU, motherboard, memory kit, storage drive, case or cooler. Leave a spec blank if you cannot confirm it: it is stored as missing, and the website shows "Not known". AM4 and AM5 are already there; add other sockets under Sockets.
 
 To check BIOS support, give each CPU a generation (create them under CPU generations), then list the generations a motherboard supports, and those it never will, at the bottom of its page. A generation that is not listed is Unknown.
 
 A memory kit's capacity is that of the whole kit. An M.2 drive that uses SATA is always at best Unknown, because many M.2 slots do not support one and we do not record which do.
 
+Cooler sockets work the other way round: tick every socket the cooler supports, and the rest count as not supported. With none ticked, its support is Unknown. After adding a socket, go through the coolers that support it.
+
+A case has two radiator sizes, one for 120 mm fans (120, 240, 360, 480) and one for 140 mm fans (140, 280, 420), because a place for one width may not hold the other. Choose "None fits" only when the case is known to hold none.
+
 ## Compatibility
 
-`backend/compatibility.py` holds every Rule, without Django. It returns reason codes and values; `website/src/locales/` turns each code into text, so a new reason needs an entry there and in `website/src/api.ts`.
+`backend/compatibility.py` holds every Rule, without Django. It returns reason codes and values; `website/src/locales/` turns each code into text, so a new reason or reminder needs an entry there and in `website/src/api.ts`.
 
 A Product in a list is judged only by the Rules that involve it, so a problem between two other parts does not hide it. It takes the place of the Build's Product of the same category, except that a storage drive is added to the others.
 

@@ -19,6 +19,8 @@ REQUIRED = {
         "part_number": "KF560C30BBK2-32",
     },
     "storage": {"manufacturer": "Samsung", "name": "990 PRO 2TB", "part_number": "MZ-V9P2T0BW"},
+    "case": {"manufacturer": "Lian Li", "name": "LANCOOL 216", "part_number": "G99.LAN216X.00"},
+    "cooler": {"manufacturer": "DeepCool", "name": "AK400", "part_number": "R-AK400-BKNNMN-G-1"},
 }
 
 
@@ -55,6 +57,10 @@ class Maintainer:
         return {
             name: "" if (value := form[name].value()) is None else value for name in form.fields
         }
+
+    def products(self, category, **filters):
+        """The rows of a category's screen."""
+        return self._rows(category, filters)
 
     def listings(self):
         """The rows of the Listings screen."""
@@ -161,6 +167,10 @@ class Maintainer:
         for name in ("socket", "generation"):
             if label := fields.get(name):
                 fields[name] = self._option_value(form, name, label)
+        if "sockets" in fields:
+            fields["sockets"] = [
+                self._option_value(form, "sockets", label) for label in fields["sockets"]
+            ]
         for inline in page["inline_admin_formsets"]:
             prefix = inline.formset.prefix
             fields |= {f"{prefix}-TOTAL_FORMS": len(rows), f"{prefix}-INITIAL_FORMS": 0}

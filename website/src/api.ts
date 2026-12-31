@@ -3,7 +3,9 @@ import { allowsSeveral, CATEGORIES } from './catalog'
 import { type Chosen, idsIn } from './chosen'
 
 /** A null spec is not known. */
-type Specs<Name extends string> = Record<Name, string | number | boolean | null>
+type Specs<Name extends string> = Record<Name, SpecData>
+
+export type SpecData = string | number | boolean | string[] | null
 
 export type CpuSpec =
   | 'socket'
@@ -30,7 +32,22 @@ export type MemorySpec = 'memory_type' | 'modules' | 'capacity_gb' | 'speed_mts'
 
 export type StorageSpec = 'storage_type' | 'connection' | 'capacity_gb'
 
-export type SpecName = CpuSpec | MotherboardSpec | MemorySpec | StorageSpec
+export type CaseSpec =
+  | 'largest_motherboard'
+  | 'max_cooler_height_mm'
+  /** Zero when the case is known to hold no radiator of that width. */
+  | 'max_radiator_120_mm'
+  | 'max_radiator_140_mm'
+
+export type CoolerSpec = 'cooler_type' | 'sockets' | 'height_mm' | 'radiator_mm'
+
+export type SpecName =
+  | CpuSpec
+  | MotherboardSpec
+  | MemorySpec
+  | StorageSpec
+  | CaseSpec
+  | CoolerSpec
 
 export type Outcome = 'compatible' | 'warning' | 'unknown' | 'incompatible'
 
@@ -71,7 +88,30 @@ export type Verdict = {
         | 'm2_sata_support_unknown'
         | 'storage_slots_unknown'
     }
+  | {
+      rule: 'motherboard_size'
+      reason: 'motherboard_fits' | 'motherboard_too_large' | 'motherboard_size_unknown'
+    }
+  | {
+      rule: 'cooler_socket'
+      reason: 'cooler_supports_socket' | 'cooler_does_not_support_socket' | 'cooler_socket_unknown'
+    }
+  | {
+      rule: 'cooler_size'
+      reason:
+        | 'cooler_height_fits'
+        | 'cooler_too_tall'
+        | 'cooler_height_unknown'
+        | 'radiator_fits'
+        | 'radiator_too_long'
+        | 'no_place_for_radiator'
+        | 'radiator_size_unknown'
+        | 'cooler_type_unknown'
+    }
 )
+
+/** Something the Build seems to lack. It does not change the Outcome. */
+export type Reminder = 'no_cooler' | 'cooler_may_be_needed'
 
 export type Compatibility = { outcome: Outcome; verdicts: Verdict[] }
 
@@ -101,6 +141,12 @@ export type Product = {
   | { category: 'motherboard'; specs: Specs<MotherboardSpec> }
   | { category: 'memory'; specs: Specs<MemorySpec> }
   | { category: 'storage'; specs: Specs<StorageSpec> }
+  | { category: 'case'; specs: Specs<CaseSpec> }
+  | {
+      category: 'cooler'
+      /** An air cooler has a height, and a liquid cooler a radiator. */
+      specs: Specs<Exclude<CoolerSpec, 'cooler_type'>> & { cooler_type: 'air' | 'liquid' | null }
+    }
 )
 
 export type Category = Product['category']
@@ -123,6 +169,7 @@ export type Build = {
   /** Null when none is chosen or it no longer exists. */
   parts: PerPart<Product>
   compatibility: Compatibility | null
+  reminders: Reminder[]
   price: BuildPrice
 }
 

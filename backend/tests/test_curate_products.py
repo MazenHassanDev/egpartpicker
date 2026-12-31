@@ -64,7 +64,40 @@ def test_a_spec_can_be_cleared_again(maintainer, client):
     assert specs["memory_slots"] is None
 
 
-@pytest.mark.parametrize("category", ["cpu", "motherboard", "memory", "storage"])
+def test_supported_sockets_can_be_changed_and_cleared(maintainer, client):
+    maintainer.add_product("cooler", sockets=["AM4"])
+    product_id = only_product(client, "cooler")["id"]
+
+    maintainer.edit_product("cooler", product_id, sockets=["AM4", "AM5"])
+    assert only_product(client, "cooler")["specs"]["sockets"] == ["AM4", "AM5"]
+
+    maintainer.edit_product("cooler", product_id, sockets=[])
+    assert only_product(client, "cooler")["specs"]["sockets"] is None
+
+
+@pytest.mark.parametrize(
+    "specs",
+    [
+        {"cooler_type": "air", "radiator_mm": "240"},
+        {"cooler_type": "liquid", "height_mm": "155"},
+    ],
+)
+def test_a_cooler_has_only_the_size_of_its_type(maintainer, specs):
+    response = maintainer.submit_new_product("cooler", **specs)
+
+    assert response.status_code == 200
+    assert "cooler" in str(response.context["errors"])
+
+
+@pytest.mark.parametrize("category", ["cpu", "motherboard", "memory", "storage", "case", "cooler"])
+def test_the_list_of_each_category_can_be_searched(maintainer, category):
+    maintainer.add_product(category, part_number="FINDME")
+
+    assert len(maintainer.products(category, q="findme")) == 1
+    assert maintainer.products(category, q="other") == []
+
+
+@pytest.mark.parametrize("category", ["cpu", "motherboard", "memory", "storage", "case", "cooler"])
 def test_where_specs_came_from_is_kept(maintainer, client, category):
     maintainer.add_product(category, spec_sources="https://example.com/datasheet")
     product_id = only_product(client, category)["id"]

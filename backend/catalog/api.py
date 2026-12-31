@@ -5,9 +5,9 @@ from typing import Annotated, Literal
 from django.shortcuts import get_object_or_404
 from ninja import Field, Query, Router, Schema
 
-from compatibility import Outcome
+from compatibility import CoolerType, Outcome, Reminder
 
-from .builds import evaluate, evaluate_each, find_parts, products_with_offers
+from .builds import evaluate, evaluate_each, find_parts, products_with_offers, reminders
 from .models import Category, Product
 from .pricing import price
 
@@ -59,6 +59,28 @@ class StorageSpecs(Schema):
     storage_type: str | None
     connection: str | None
     capacity_gb: int | None
+
+
+class CaseSpecs(Schema):
+    """A largest radiator of zero means that the case is known to hold none of that width."""
+
+    largest_motherboard: str | None
+    max_cooler_height_mm: int | None
+    max_radiator_120_mm: int | None
+    max_radiator_140_mm: int | None
+
+
+class CoolerSpecs(Schema):
+    """An air cooler has a height, and a liquid cooler a radiator size."""
+
+    cooler_type: CoolerType | None
+    sockets: list[str] | None
+    height_mm: int | None
+    radiator_mm: int | None
+
+    @staticmethod
+    def resolve_sockets(product):
+        return [socket.name for socket in product.sockets.all()] or None
 
 
 class VerdictOut(Schema):
@@ -124,8 +146,19 @@ class StorageOut(ProductBase):
     specs: StorageSpecs
 
 
+class CaseOut(ProductBase):
+    category: Literal["case"]
+    specs: CaseSpecs
+
+
+class CoolerOut(ProductBase):
+    category: Literal["cooler"]
+    specs: CoolerSpecs
+
+
 ProductOut = Annotated[
-    CpuOut | MotherboardOut | MemoryOut | StorageOut, Field(discriminator="category")
+    CpuOut | MotherboardOut | MemoryOut | StorageOut | CaseOut | CoolerOut,
+    Field(discriminator="category"),
 ]
 
 
@@ -139,6 +172,8 @@ class ChosenParts(Schema):
     motherboard: int | None = None
     memory: int | None = None
     storage: list[int] = []
+    case: int | None = None
+    cooler: int | None = None
 
 
 class PartsOut(Schema):
@@ -146,6 +181,8 @@ class PartsOut(Schema):
     motherboard: MotherboardOut | None
     memory: MemoryOut | None
     storage: list[StorageOut | None]
+    case: CaseOut | None
+    cooler: CoolerOut | None
 
 
 class CountedOffers(Schema):
@@ -153,6 +190,8 @@ class CountedOffers(Schema):
     motherboard: OfferOut | None
     memory: OfferOut | None
     storage: list[OfferOut | None]
+    case: OfferOut | None
+    cooler: OfferOut | None
 
 
 class PriceOut(Schema):
@@ -170,6 +209,8 @@ class PriceOut(Schema):
 class BuildOut(Schema):
     parts: PartsOut
     compatibility: CompatibilityOut | None
+    # What the Build seems to lack. It does not affect the Outcome.
+    reminders: list[Reminder]
     price: PriceOut
 
 
@@ -205,4 +246,9 @@ def get_build(request, chosen: Query[ChosenParts]):
     order they were asked for.
     """
     parts = find_parts(chosen.dict())
-    return {"parts": parts, "compatibility": evaluate(parts), "price": price(parts)}
+    return {
+        "parts": parts,
+        "compatibility": evaluate(parts),
+        "reminders": reminders(parts),
+        "price": price(parts),
+    }

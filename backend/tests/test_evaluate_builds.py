@@ -58,7 +58,14 @@ def test_an_incomplete_build_has_no_outcome(client, ryzen_7600):
     empty = client.get("/api/build").json()
     only_cpu = client.get(f"/api/build?cpu={ryzen_7600}").json()
 
-    assert empty["parts"] == {"cpu": None, "motherboard": None, "memory": None, "storage": []}
+    assert empty["parts"] == {
+        "cpu": None,
+        "motherboard": None,
+        "memory": None,
+        "storage": [],
+        "case": None,
+        "cooler": None,
+    }
     assert empty["compatibility"] is None
     assert only_cpu["parts"]["cpu"]["id"] == ryzen_7600
     assert only_cpu["compatibility"] is None
@@ -259,6 +266,66 @@ def test_a_listed_product_is_not_blamed_for_a_problem_between_other_parts(
 
     rules = [verdict["rule"] for verdict in memory["compatibility"]["verdicts"]]
     assert rules == ["memory_type", "memory_fit"]
+
+
+def test_a_case_and_cooler_are_judged_with_the_rest_of_the_build(client, catalog):
+    parts = {
+        "cpu": catalog("cpu", "CPU", socket="AM5"),
+        "motherboard": catalog("motherboard", "Board", form_factor="ATX"),
+        "case": catalog(
+            "case", "Case", largest_motherboard="Micro-ATX", max_cooler_height_mm="150"
+        ),
+        "cooler": catalog("cooler", "Cooler", cooler_type="air", sockets=["AM4"], height_mm="155"),
+    }
+
+    build = client.get("/api/build", parts).json()
+
+    assert {category: build["parts"][category]["id"] for category in parts} == parts
+    verdicts = {verdict["rule"]: verdict for verdict in build["compatibility"]["verdicts"]}
+    assert verdicts["motherboard_size"]["reason"] == "motherboard_too_large"
+    assert verdicts["cooler_socket"]["reason"] == "cooler_does_not_support_socket"
+    assert verdicts["cooler_size"]["reason"] == "cooler_too_tall"
+    assert verdicts["cooler_size"]["values"] == {"height_mm": "155", "max_cooler_height_mm": "150"}
+
+
+def test_a_liquid_cooler_is_judged_by_its_radiator(client, catalog):
+    case = catalog("case", "Case", max_radiator_120_mm="360", max_radiator_140_mm="0")
+    catalog("cooler", "Fits", cooler_type="liquid", radiator_mm="240")
+    catalog("cooler", "Too wide", cooler_type="liquid", radiator_mm="280")
+
+    coolers = client.get(f"/api/products?category=cooler&case={case}").json()
+
+    assert {cooler["name"]: cooler["compatibility"]["outcome"] for cooler in coolers} == {
+        "Fits": "compatible",
+        "Too wide": "incompatible",
+    }
+
+
+@pytest.mark.parametrize(
+    ("cooler_included", "expected"),
+    [("false", ["no_cooler"]), ("", ["cooler_may_be_needed"]), ("true", [])],
+)
+def test_a_build_without_a_cooler_has_a_reminder(client, catalog, cooler_included, expected):
+    cpu = catalog("cpu", "CPU", cooler_included=cooler_included)
+    cooler = catalog("cooler", "Cooler")
+
+    without = client.get(f"/api/build?cpu={cpu}").json()
+    with_cooler = client.get(f"/api/build?cpu={cpu}&cooler={cooler}").json()
+
+    assert without["reminders"] == expected
+    assert without["compatibility"] is None
+    assert with_cooler["reminders"] == []
+
+
+def test_judging_more_coolers_takes_no_more_queries(
+    client, catalog, ryzen_7600, django_assert_num_queries
+):
+    for name in ("One", "Two", "Three"):
+        catalog("cooler", name, sockets=["AM4", "AM5"])
+
+    # The Build's CPU and its Offers, then the coolers, their sockets, and their Offers.
+    with django_assert_num_queries(5):
+        assert len(client.get(f"/api/products?category=cooler&cpu={ryzen_7600}").json()) == 3
 
 
 def test_products_are_not_judged_without_a_build(client, ryzen_7600):

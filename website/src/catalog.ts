@@ -1,5 +1,7 @@
 import type {
+  CaseSpec,
   Category,
+  CoolerSpec,
   CpuSpec,
   MemorySpec,
   MotherboardSpec,
@@ -50,6 +52,19 @@ export const CATALOG: Record<Category, { specs: SpecName[]; summary: SpecName[] 
   storage: {
     specs: ['storage_type', 'connection', 'capacity_gb'] satisfies StorageSpec[],
     summary: ['storage_type', 'connection', 'capacity_gb'] satisfies StorageSpec[],
+  },
+  case: {
+    specs: [
+      'largest_motherboard',
+      'max_cooler_height_mm',
+      'max_radiator_120_mm',
+      'max_radiator_140_mm',
+    ] satisfies CaseSpec[],
+    summary: ['largest_motherboard', 'max_cooler_height_mm'] satisfies CaseSpec[],
+  },
+  cooler: {
+    specs: ['cooler_type', 'sockets', 'height_mm', 'radiator_mm'] satisfies CoolerSpec[],
+    summary: ['cooler_type', 'height_mm', 'radiator_mm'] satisfies CoolerSpec[],
   },
 }
 

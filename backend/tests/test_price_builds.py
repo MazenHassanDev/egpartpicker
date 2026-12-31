@@ -136,6 +136,13 @@ def test_one_drive_without_a_price_is_left_out_of_the_total(client, drive_sold_a
 def test_an_empty_build_has_no_total_and_nothing_unpriced(client):
     assert client.get("/api/build").json()["price"] == {
         "total_egp": None,
-        "offers": {"cpu": None, "motherboard": None, "memory": None, "storage": []},
+        "offers": {
+            "cpu": None,
+            "motherboard": None,
+            "memory": None,
+            "storage": [],
+            "case": None,
+            "cooler": None,
+        },
         "some_parts_unpriced": False,
     }

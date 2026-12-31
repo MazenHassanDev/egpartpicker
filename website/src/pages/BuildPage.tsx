@@ -6,6 +6,7 @@ import {
   type Compatibility,
   type Offer,
   type Product,
+  type Reminder,
   useBuild,
 } from '../api'
 import { RemoveButton } from '../BuildButtons'
@@ -36,6 +37,7 @@ export function BuildPage() {
               offers={[build.data.price.offers[category]].flat()}
             />
           ))}
+          {build.data.reminders.length > 0 && <Reminders reminders={build.data.reminders} />}
           <PriceSection price={build.data.price} />
           <CompatibilitySection compatibility={build.data.compatibility} />
         </>
@@ -128,6 +130,18 @@ function PartPrice({ product, offer }: { product: Product; offer: Offer | null }
         />
       </span>
     </p>
+  )
+}
+
+function Reminders({ reminders }: { reminders: Reminder[] }) {
+  const { t } = useTranslation()
+  return (
+    <section aria-labelledby="reminders">
+      <h2 id="reminders">{t('build.reminders')}</h2>
+      {reminders.map((reminder) => (
+        <p key={reminder}>{t(`reminder.${reminder}`)}</p>
+      ))}
+    </section>
   )
 }
 

@@ -9,6 +9,8 @@
     "motherboard": "Motherboards",
     "memory": "Memory",
     "storage": "Storage",
+    "case": "Cases",
+    "cooler": "Coolers",
     "empty": "No Products here yet.",
     "product": "Product",
     "show_incompatible": "Show Incompatible Products ({{amount}})",
@@ -54,7 +56,15 @@
     "speed_mts": "Speed",
     "cas_latency": "CAS latency",
     "storage_type": "Type",
-    "connection": "Connection"
+    "connection": "Connection",
+    "largest_motherboard": "Largest motherboard",
+    "max_cooler_height_mm": "Maximum cooler height",
+    "max_radiator_120_mm": "Largest radiator (120 mm fans)",
+    "max_radiator_140_mm": "Largest radiator (140 mm fans)",
+    "cooler_type": "Type",
+    "sockets": "Supported sockets",
+    "height_mm": "Height",
+    "radiator_mm": "Radiator"
   },
   "spec_value": {
     "not_known": "Not known",
@@ -63,30 +73,44 @@
     "gigahertz": "{{amount}} GHz",
     "gigabytes": "{{amount}} GB",
     "megatransfers": "{{amount}} MT/s",
-    "watts": "{{amount}} W"
+    "watts": "{{amount}} W",
+    "millimetres": "{{amount}} mm",
+    "none_fits": "None fits",
+    "does_not_apply": "Does not apply",
+    "cooler_type": {
+      "air": "Air",
+      "liquid": "All-in-one liquid"
+    }
   },
   "part": {
     "cpu": "CPU",
     "motherboard": "Motherboard",
     "memory": "Memory",
-    "storage": "Storage"
+    "storage": "Storage",
+    "case": "Case",
+    "cooler": "Cooler"
   },
   "build": {
     "title": "Your Build",
     "start": "Start a Build",
     "compatibility": "Compatibility",
-    "nothing_to_check": "Add a motherboard and at least one other part to see whether they work together.",
+    "reminders": "Reminders",
+    "nothing_to_check": "Nothing to compare yet. Add parts that have to fit each other, such as a CPU and a motherboard.",
     "no_longer_listed": "The Product you chose is no longer listed.",
     "choose": {
       "cpu": "Choose a CPU",
       "motherboard": "Choose a motherboard",
       "memory": "Choose a memory kit",
-      "storage": "Choose a storage drive"
+      "storage": "Choose a storage drive",
+      "case": "Choose a case",
+      "cooler": "Choose a cooler"
     },
     "replace": {
       "cpu": "Replace the CPU",
       "motherboard": "Replace the motherboard",
-      "memory": "Replace the memory kit"
+      "memory": "Replace the memory kit",
+      "case": "Replace the case",
+      "cooler": "Replace the cooler"
     },
     "add_storage": "Add another storage drive",
     "price": {
@@ -115,7 +139,14 @@
     "bios_support": "BIOS support",
     "memory_type": "Memory type",
     "memory_fit": "Memory slots and capacity",
-    "storage_slots": "Storage connections"
+    "storage_slots": "Storage connections",
+    "motherboard_size": "Motherboard size",
+    "cooler_socket": "Cooler socket",
+    "cooler_size": "Cooler size"
+  },
+  "reminder": {
+    "no_cooler": "This CPU comes without a cooler. Remember to add one.",
+    "cooler_may_be_needed": "Whether this CPU comes with a cooler is not known. You may need to add one."
   },
   "reason": {
     "socket_match": "The CPU and motherboard both use socket {{cpu_socket}}.",
@@ -139,7 +170,21 @@
     "not_enough_sata_ports": "SATA ports needed: {{sata_drives}}. On the motherboard: {{sata_ports}}.",
     "not_enough_m2_slots_or_sata_ports": "M.2 slots needed: {{m2_drives}}. On the motherboard: {{m2_slots}}. SATA ports needed: {{sata_drives}}. On the motherboard: {{sata_ports}}.",
     "m2_sata_support_unknown": "Whether the motherboard’s M.2 slots support M.2 drives that use SATA is not known.",
-    "storage_slots_unknown": "Whether the motherboard has a slot or port for every storage drive is not known."
+    "storage_slots_unknown": "Whether the motherboard has a slot or port for every storage drive is not known.",
+    "motherboard_fits": "The case holds {{form_factor}} motherboards.",
+    "motherboard_too_large": "The motherboard is {{form_factor}}, but the largest the case holds is {{largest_motherboard}}.",
+    "motherboard_size_unknown": "The size of the motherboard, the largest the case holds, or both are not known.",
+    "cooler_supports_socket": "The cooler supports socket {{cpu_socket}}.",
+    "cooler_does_not_support_socket": "The CPU uses socket {{cpu_socket}}, which the cooler does not support.",
+    "cooler_socket_unknown": "The socket of the CPU, the sockets the cooler supports, or both are not known.",
+    "cooler_height_fits": "The cooler is {{height_mm}} mm tall, and the case has room for {{max_cooler_height_mm}} mm.",
+    "cooler_too_tall": "The cooler is {{height_mm}} mm tall, but the case has room for {{max_cooler_height_mm}} mm.",
+    "cooler_height_unknown": "The height of the cooler, the room in the case, or both are not known.",
+    "radiator_fits": "The case holds the cooler’s {{radiator_mm}} mm radiator.",
+    "radiator_too_long": "The cooler has a {{radiator_mm}} mm radiator, but the case holds at most {{max_radiator_mm}} mm of that width.",
+    "no_place_for_radiator": "The cooler has a {{radiator_mm}} mm radiator, but the case holds none of that width.",
+    "radiator_size_unknown": "The size of the cooler’s radiator, the largest the case holds, or both are not known.",
+    "cooler_type_unknown": "Whether this is an air or a liquid cooler is not known, so its fit in the case is not either."
   },
   "status": {
     "loading": "Loading…",
