@@ -1,4 +1,4 @@
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type {
   Build,
@@ -12,7 +12,7 @@ import type {
 import { RemoveButton } from './BuildButtons'
 import { allowsSeveral, CATEGORIES, fullName } from './catalog'
 import { type Chosen, idsIn } from './chosen'
-import { Price, Time } from './Offers'
+import { CountedPrice, Price } from './Offers'
 import { OutcomeLabel, Reason } from './Verdicts'
 
 type BuildDetailsProps = {
@@ -111,7 +111,7 @@ function Part({ category, id, product, offer, isEditable }: PartProps) {
             <bdi>{fullName(product)}</bdi>
           </Link>{' '}
           <bdi>{product.part_number}</bdi>
-          <PartPrice product={product} offer={offer} />
+          <CountedPrice product={product} offer={offer} />
         </div>
       ) : (
         <p>{t('build.no_longer_listed')}</p>
@@ -124,27 +124,6 @@ function Part({ category, id, product, offer, isEditable }: PartProps) {
         />
       )}
     </div>
-  )
-}
-
-function PartPrice({ product, offer }: { product: Product; offer: Offer | null }) {
-  const { t } = useTranslation()
-  if (!offer) {
-    const reason = product.offers.length === 0 ? 'offer.none' : 'build.price.not_in_stock'
-    return <p className="not-known">{t(reason)}</p>
-  }
-
-  return (
-    <p className="part-price">
-      <Price amount={offer.price_egp} />
-      <bdi>{offer.retailer}</bdi>
-      <span>
-        <Trans
-          i18nKey="build.price.last_checked"
-          components={{ time: <Time at={offer.checked_at} /> }}
-        />
-      </span>
-    </p>
   )
 }
 
