@@ -70,6 +70,12 @@ A Product with a missing spec is left out when that spec is filtered, and can be
 
 `backend/catalog/pricing.py` adds up the cheapest in-stock Offer for each part, counting every storage drive. A part without one stays in the Build and is left out of the total, and the website says so. Delivery is not included.
 
+## Shared Builds
+
+A visitor can create a link to their Build, such as `/builds/aB3dE6gH9jK2`. It keeps the Build's Products, not their prices, so whoever opens it sees current ones. A shared Build is never changed: a visitor copies it to make changes.
+
+Because of that, once any visitor has shared a Build with a Product in it, that Product cannot be deleted from the admin. If one was entered wrongly, correct it instead.
+
 ## Crawl Retailers
 
 ```sh
@@ -122,6 +128,17 @@ docker compose exec backend ruff check .
 docker compose exec website npm test
 docker compose exec website npm run typecheck
 ```
+
+One browser test covers the main journey, from picking parts to opening the shared link. It starts its own copy of the website and backend, and only uses the database server from Docker Compose, in a separate test database. It runs outside Docker, so it needs [uv](https://docs.astral.sh/uv/) and Node.js 24:
+
+```sh
+(cd website && npm ci)
+cd backend
+uv run --group browser playwright install chromium
+DJANGO_SECRET_KEY=test POSTGRES_PORT=5433 POSTGRES_PASSWORD=egpartpicker uv run --group browser pytest browser_tests
+```
+
+To use an installed Chrome instead of downloading Chromium, skip the `playwright install` line and set `BROWSER_CHANNEL=chrome`.
 
 GitHub runs the same checks on every pull request.
 

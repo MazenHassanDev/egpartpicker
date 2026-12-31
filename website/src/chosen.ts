@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { Category } from './api'
+import type { Build, Category } from './api'
 import { allowsSeveral, CATEGORIES } from './catalog'
 
 /** The ids of the Products in the visitor's Build. The same storage drive may be there twice. */
@@ -7,6 +7,28 @@ export type Chosen = Partial<Record<Exclude<Category, 'storage'>, number>> & { s
 
 export const idsIn = (chosen: Chosen, category: Category): number[] =>
   [chosen[category] ?? []].flat()
+
+const withIds = (idsOf: (category: Category) => number[]): Chosen =>
+  Object.fromEntries(
+    CATEGORIES.flatMap((category) => {
+      const ids = idsOf(category)
+      return ids.length ? [[category, allowsSeveral(category) ? ids : ids[0]]] : []
+    }),
+  )
+
+export const isEmpty = (chosen: Chosen) =>
+  CATEGORIES.every((category) => idsIn(chosen, category).length === 0)
+
+/** Whether two Builds have the same Products. The order of storage drives does not matter. */
+export const isSame = (one: Chosen, other: Chosen) =>
+  CATEGORIES.every(
+    (category) =>
+      String(idsIn(one, category).toSorted()) === String(idsIn(other, category).toSorted()),
+  )
+
+/** The ids of a Build's Products, without those that no longer exist. */
+export const chosenIn = ({ parts }: Build): Chosen =>
+  withIds((category) => [parts[category]].flat().flatMap((product) => product?.id ?? []))
 
 const KEY = 'build'
 
@@ -35,12 +57,7 @@ function subscribe(listener: () => void) {
 function parse(saved: string | null): Chosen {
   try {
     const value = JSON.parse(saved ?? '{}')
-    return Object.fromEntries(
-      CATEGORIES.flatMap((category) => {
-        const ids = [value?.[category]].flat().filter(Number.isSafeInteger)
-        return ids.length ? [[category, allowsSeveral(category) ? ids : ids[0]]] : []
-      }),
-    )
+    return withIds((category) => [value?.[category]].flat().filter(Number.isSafeInteger))
   } catch {
     return {}
   }
@@ -63,6 +80,11 @@ export function remove(category: Category, id: number) {
     const kept = ids.filter((_, index) => index !== position)
     return { ...chosen, [category]: allowsSeveral(category) ? kept : kept[0] }
   })
+}
+
+/** Makes this the visitor's Build, instead of the one they had. */
+export function replaceWith(chosen: Chosen) {
+  save(() => chosen)
 }
 
 function save(change: (chosen: Chosen) => Chosen) {

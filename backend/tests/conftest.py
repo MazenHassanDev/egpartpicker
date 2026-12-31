@@ -4,7 +4,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
 
-from .el_badr_site import el_badr_site
+from .el_badr_site import by_address, el_badr_site
 
 REQUIRED = {
     "cpu": {"manufacturer": "AMD", "name": "Ryzen 5 7600", "part_number": "100-100001015BOX"},
@@ -219,3 +219,19 @@ def maintainer(db):
 @pytest.fixture
 def el_badr():
     return el_badr_site()
+
+
+@pytest.fixture
+def sold_as(el_badr, maintainer, client):
+    """Adds a Product, matches crawled Listings to it, and returns its id."""
+    el_badr.crawl()
+    listings = by_address(maintainer.listings())
+
+    def add(category, *addresses, **specs):
+        maintainer.add_product(category, part_number="SOLD", **specs)
+        for address in addresses:
+            maintainer.review(listings[address], product="SOLD")
+        [product] = client.get(f"/api/products?category={category}").json()
+        return product["id"]
+
+    return add

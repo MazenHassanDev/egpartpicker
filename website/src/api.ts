@@ -262,5 +262,25 @@ export function useProducts(category: Category, chosen: Chosen) {
 export const useBuild = (chosen: Chosen) =>
   usePublicApi<Build>(withQuery('/api/build', asQuery(chosen)))
 
+/** A Build that someone shared, at current prices. */
+export const useSharedBuild = (id: string) =>
+  usePublicApi<Build>(`/api/shared-builds/${encodeURIComponent(id)}`)
+
+/** Keeps the Build as it is now, and returns the id to open it with, or null if that failed. */
+export async function shareBuild(chosen: Chosen): Promise<string | null> {
+  try {
+    const response = await fetch('/api/shared-builds', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(chosen),
+    })
+    if (!response.ok) return null
+    const shared: { id: string } = await response.json()
+    return shared.id
+  } catch {
+    return null
+  }
+}
+
 export const useProduct = (id: string) =>
   usePublicApi<Product>(`/api/products/${encodeURIComponent(id)}`)

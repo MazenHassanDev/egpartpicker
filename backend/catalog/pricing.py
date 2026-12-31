@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
-from .builds import Parts
+from .builds import Parts, each
 from .models import Listing, Product
 
 
@@ -24,17 +24,12 @@ def price(parts: Parts) -> BuildPrice:
         else _offer(chosen)
         for category, chosen in parts.items()
     }
-    counted = [offer.price_egp for offer in _each(offers) if offer]
+    counted = [offer.price_egp for offer in each(offers) if offer]
     return BuildPrice(
         total_egp=sum(counted) if counted else None,
         offers=offers,
-        some_parts_unpriced=len(counted) < sum(1 for product in _each(parts) if product),
+        some_parts_unpriced=len(counted) < sum(1 for product in each(parts) if product),
     )
-
-
-def _each(by_category):
-    for chosen in by_category.values():
-        yield from chosen if isinstance(chosen, list) else [chosen]
 
 
 def _offer(product):
