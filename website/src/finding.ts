@@ -1,9 +1,9 @@
 import { useSearchParams } from 'react-router'
 import type { Category, Offer, Product, SpecName } from './api'
-import { CATALOG, doesNotApply, type Filter, fullName, specOf } from './catalog'
+import { CATALOG, FORM_FACTORS, type Filter, fullName, isNotKnown, specOf } from './catalog'
 
 /** Asks for the Products whose spec is not known. */
-export const NOT_KNOWN = 'unknown'
+export const NOT_KNOWN = 'not_known'
 
 /**
  * What the visitor is looking for in a category. Kept in the address, so that it survives a
@@ -37,9 +37,10 @@ export function useFinding(category: Category) {
     clear: () => setQuery(byPrice ? { sort: 'price' } : {}, { replace: true }),
     /** The Products that match everything, in the order asked for. */
     find(products: Product[]) {
-      const words = search.toLowerCase().split(/\s+/)
+      const words = search.toLowerCase().trim().split(/\s+/)
       const found = products.filter((product) => {
-        const name = fullName(product).toLowerCase()
+        // Without spaces, so that "rtx5070" finds "RTX 5070".
+        const name = fullName(product).toLowerCase().replace(/\s+/g, '')
         return (
           words.every((word) => name.includes(word)) &&
           asked.every(({ filter, wanted }) => matches(product, filter, wanted))
@@ -50,33 +51,37 @@ export function useFinding(category: Category) {
   }
 }
 
-const isNumber = (wanted: string) => wanted.trim() !== '' && Number.isFinite(Number(wanted))
+export type Finding = ReturnType<typeof useFinding>
 
 /** Whether the address asks for something this filter can compare with. Anyone can edit it. */
-const makesSense = ({ keeps }: Filter, wanted: string) =>
-  keeps === 'equal' || wanted === NOT_KNOWN || isNumber(wanted)
+function makesSense({ keeps }: Filter, wanted: string) {
+  if (keeps === 'equal' || wanted === NOT_KNOWN) return true
+  if (keeps === 'at_least_size') return FORM_FACTORS.includes(wanted)
+  return /^(0|[1-9]\d*)$/.test(wanted)
+}
 
 function matches(product: Product, { spec, keeps }: Filter, wanted: string) {
+  if (wanted === NOT_KNOWN) return isNotKnown(product, spec)
   const value = specOf(product, spec)
-  if (wanted === NOT_KNOWN) return value === null && !doesNotApply(product, spec)
   if (value === null) return false
   if (keeps === 'at_least') return Number(value) >= Number(wanted)
   if (keeps === 'at_most') return Number(value) <= Number(wanted)
+  if (keeps === 'at_least_size') return sizeOf(value) >= sizeOf(wanted)
   return [value].flat().some((each) => String(each) === wanted)
 }
 
+const sizeOf = (formFactor: unknown) => FORM_FACTORS.indexOf(String(formFactor))
+
 /** What a filter offers: every value that these Products have, in order. */
-export function choicesFor(products: Product[], { spec }: Filter) {
+export function choicesFor(products: Product[], { spec, keeps }: Filter) {
   const values = products.flatMap((product) => specOf(product, spec) ?? [])
   return {
-    values: [...new Set(values)].sort((one, other) =>
-      typeof one === 'number' && typeof other === 'number'
-        ? one - other
-        : String(one).localeCompare(String(other), undefined, { numeric: true }),
-    ),
-    someNotKnown: products.some(
-      (product) => specOf(product, spec) === null && !doesNotApply(product, spec),
-    ),
+    values: [...new Set(values)].sort((one, other) => {
+      if (typeof one === 'number' && typeof other === 'number') return one - other
+      if (keeps === 'at_least_size') return sizeOf(one) - sizeOf(other)
+      return String(one).localeCompare(String(other), undefined, { numeric: true })
+    }),
+    someNotKnown: products.some((product) => isNotKnown(product, spec)),
   }
 }
 

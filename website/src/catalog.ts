@@ -16,7 +16,7 @@ import type {
 /** Narrows a category's list to the Products whose spec equals, reaches or stays within a value. */
 export type Filter<Spec extends SpecName = SpecName> = {
   spec: Spec
-  keeps: 'equal' | 'at_least' | 'at_most'
+  keeps: 'equal' | 'at_least' | 'at_most' | 'at_least_size'
 }
 
 type CategorySpecs = {
@@ -26,6 +26,9 @@ type CategorySpecs = {
   summary: SpecName[]
   filters: Filter[]
 }
+
+/** Motherboard sizes, smallest first. A case that holds one also holds those before it. */
+export const FORM_FACTORS = ['Mini-ITX', 'Micro-ATX', 'ATX', 'E-ATX']
 
 export const CATALOG: Record<Category, CategorySpecs> = {
   cpu: {
@@ -117,7 +120,7 @@ export const CATALOG: Record<Category, CategorySpecs> = {
     ] satisfies CaseSpec[],
     summary: ['largest_motherboard', 'max_graphics_card_mm', 'max_cooler_height_mm'] satisfies CaseSpec[],
     filters: [
-      { spec: 'largest_motherboard', keeps: 'equal' },
+      { spec: 'largest_motherboard', keeps: 'at_least_size' },
       { spec: 'max_graphics_card_mm', keeps: 'at_least' },
       { spec: 'max_cooler_height_mm', keeps: 'at_least' },
     ] satisfies Filter<CaseSpec>[],
@@ -154,6 +157,10 @@ export function doesNotApply(product: Product, name: SpecName) {
   const type = product.specs.cooler_type
   return (name === 'height_mm' && type === 'liquid') || (name === 'radiator_mm' && type === 'air')
 }
+
+/** Whether nobody has confirmed a spec that the Product should have. */
+export const isNotKnown = (product: Product, name: SpecName) =>
+  specOf(product, name) === null && !doesNotApply(product, name)
 
 export const fullName = (product: Product) => `${product.manufacturer} ${product.name}`
 

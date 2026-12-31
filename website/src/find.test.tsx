@@ -52,6 +52,15 @@ describe('searching a category', () => {
     expect(await listed()).toEqual(['AMD Ryzen 7 9700X'])
   })
 
+  test('does not depend on spaces', async () => {
+    publicApiReturns({ '/api/products?category=graphics_card': [windforce] })
+    open('/categories/graphics_card')
+
+    await search('rtx5070')
+
+    expect(await listed()).toEqual(['Gigabyte RTX 5070 WINDFORCE'])
+  })
+
   test('says when nothing matches, unlike an empty category', async () => {
     publicApiReturns({ '/api/products?category=cpu': [ryzen] })
     open('/categories/cpu')
@@ -207,6 +216,46 @@ describe('filtering a category', () => {
 
     await choose('Socket', 'Any')
     expect(await listed()).toHaveLength(4)
+  })
+
+  test('is never applied without being shown', async () => {
+    publicApiReturns(cpus)
+    open('/categories/cpu?cores=12.0')
+
+    expect(await listed()).toHaveLength(4)
+    expect(chosen('Cores')).toBe('Any')
+  })
+
+  test('by motherboard size includes the cases that hold larger ones', async () => {
+    const holding = (id: number, name: string, largest_motherboard: string | null) => ({
+      ...lancool,
+      id,
+      name,
+      specs: { ...lancool.specs, largest_motherboard },
+    })
+    publicApiReturns({
+      '/api/products?category=case': [
+        holding(60, 'Large', 'E-ATX'),
+        holding(61, 'Medium', 'ATX'),
+        holding(62, 'Not confirmed', null),
+        holding(63, 'Small', 'Micro-ATX'),
+        holding(64, 'Tiny', 'Mini-ITX'),
+      ],
+    })
+    open('/categories/case')
+
+    await choose('Largest motherboard', 'Micro-ATX or larger')
+
+    expect(await listed()).toEqual(['Lian Li Large', 'Lian Li Medium', 'Lian Li Small'])
+    const sizes = within(screen.getByRole('combobox', { name: 'Largest motherboard' }))
+    expect(sizes.getAllByRole('option').map((option) => plain(option.textContent))).toEqual([
+      'Any',
+      'Mini-ITX or larger',
+      'Micro-ATX or larger',
+      'ATX or larger',
+      'E-ATX or larger',
+      'Not known',
+    ])
   })
 
   test.each([

@@ -1,11 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import type { Category, Product } from './api'
 import { CATALOG, type Filter } from './catalog'
-import { choicesFor, NOT_KNOWN, type useFinding } from './finding'
+import { choicesFor, type Finding, NOT_KNOWN } from './finding'
 import { useSpecText } from './SpecValue'
 import { isolated } from './Verdicts'
-
-type Finding = ReturnType<typeof useFinding>
 
 type Props = {
   category: Category
@@ -53,15 +51,15 @@ type SpecFilterProps = { filter: Filter; products: Product[]; finding: Finding }
 function SpecFilter({ filter, products, finding }: SpecFilterProps) {
   const { t } = useTranslation()
   const specText = useSpecText()
+  const { spec, keeps } = filter
   // An option holds only text, so characters keep "750 W" in order instead of <bdi>.
   const inOrder = (value: string | number | boolean) => isolated(specText(spec, value))
-  const { spec, keeps } = filter
   const { values, someNotKnown } = choicesFor(products, filter)
   const wanted = finding.wantedOf(spec)
 
   // An old address may ask for what no Product has any more. It still has to show.
   const isGone = wanted !== '' && wanted !== NOT_KNOWN && !values.some((value) => String(value) === wanted)
-  const offered = isGone ? [...values, keeps === 'equal' ? wanted : Number(wanted)] : values
+  const offered = isGone ? [...values, keeps === 'at_least' || keeps === 'at_most' ? Number(wanted) : wanted] : values
 
   return (
     <label>
