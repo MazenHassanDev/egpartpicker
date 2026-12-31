@@ -486,8 +486,11 @@ class Listing(models.Model):
         return self.title
 
     @transaction.atomic
-    def decide(self, *, product=None, ignored=False):
-        """Matches the Listing or ignores it. With neither, it awaits review again."""
+    def decide(self, *, product=None, ignored=False, suggestions):
+        """Matches the Listing or ignores it. With neither, it awaits review again.
+
+        `suggestions` are the Products that were suggested for it, best first.
+        """
         self.product = product
         self.ignored = ignored
         # Only these, so that a crawl running at the same time is not undone.
@@ -498,7 +501,18 @@ class Listing(models.Model):
             decision = ReviewDecision.Decision.IGNORED
         else:
             decision = ReviewDecision.Decision.RETURNED
-        self.decisions.create(decision=decision, product=product)
+        self.decisions.create(
+            decision=decision,
+            product=product,
+            suggestions=[
+                {
+                    "product": suggestion.pk,
+                    "part_number": suggestion.part_number,
+                    "label": str(suggestion),
+                }
+                for suggestion in suggestions
+            ],
+        )
 
 
 class ListingReview(Listing):
@@ -527,6 +541,13 @@ class ReviewDecision(models.Model):
         on_delete=models.SET_NULL,
         related_name="+",
         help_text="The Product it was matched to, unless that was deleted since.",
+    )
+    # A copy, so that it stays true after a Product is renamed or deleted.
+    suggestions = models.JSONField(
+        null=True,
+        editable=False,
+        help_text="The Products suggested at the time, best first. "
+        "Missing for decisions made before there were suggestions.",
     )
     decided_at = models.DateTimeField(auto_now_add=True)
 

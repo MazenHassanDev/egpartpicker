@@ -44,8 +44,12 @@ _Avoid_: Removed, expired, deleted
 A human-approved link stating that a Listing is selling a particular Product. A Listing without one never produces an Offer.
 _Avoid_: Mapping, guess
 
+**Suggestion**:
+A Product that a Listing is probably selling, offered to the maintainer in the review queue. It has no effect until the maintainer approves it as a Match.
+_Avoid_: Automatic match, candidate
+
 **Review decision**:
-The maintainer's choice to match a Listing, ignore it, or return it to the review queue. Every one is kept with its time, and the latest applies.
+The maintainer's choice to match a Listing, ignore it, or return it to the review queue. Every one is kept with its time and the Suggestions shown, and the latest applies.
 _Avoid_: Approval, moderation
 
 **Build**:
