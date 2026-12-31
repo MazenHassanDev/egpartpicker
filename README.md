@@ -41,15 +41,37 @@ To check BIOS support, give each CPU a generation (create them under CPU generat
 
 `backend/compatibility.py` holds every Rule, without Django. It returns reason codes and values; `website/src/locales/` turns each code into text, so a new reason needs an entry there and in `website/src/api.ts`.
 
-## Crawl a Retailer
+## Crawl Retailers
 
 ```sh
 docker compose exec backend python manage.py crawl el-badr
 ```
 
-This collects El Badr's CPU and motherboard Listings. In the admin, Listings shows each one with its latest price and stock, and Crawl failures shows what could not be read. The crawler follows `robots.txt` and waits at least 5 seconds between pages, so the first crawl takes about 45 minutes and later ones about 4. The first is longer because each new Listing is opened once to look for its part number.
+Without a name, it crawls every Retailer in turn. This collects El Badr's CPU and motherboard Listings. In the admin, Listings shows each one with its latest price and stock, and Crawl failures shows what could not be read. The crawler follows `robots.txt` and waits at least 5 seconds between pages, so the first crawl takes about 45 minutes and later ones about 4. The first is longer because each new Listing is opened once to look for its part number.
 
 If the Retailer says it is busy, the crawl stops and records it. Wait before trying again; the next crawl continues with the part numbers that are left.
+
+### Every day
+
+Have a scheduler run `python manage.py crawl` once a day. With cron, for example, at 4 in the morning:
+
+```
+0 4 * * * cd /path/to/egpartpicker && docker compose exec -T backend python manage.py crawl
+```
+
+One Retailer's failure does not stop the others. A crawl is successful when it read every category page in full. Otherwise it failed: prices it did read are still updated, all other Offers stay as they were, and the command ends with an error status.
+
+The maintainer is emailed about anything that could not be read. Without `SMTP_HOST`, emails appear in the terminal instead. Retailers in the admin shows when each was last crawled successfully; look there too, because a schedule that stops running sends no email.
+
+An Offer becomes unavailable once enough successful crawls in a row have missed its Listing, and available again as soon as a crawl finds it.
+
+| Environment variable | Meaning | Default |
+|---|---|---|
+| `MAINTAINER_EMAIL` | Who is emailed. Without it, nobody is | None |
+| `SERVER_EMAIL` | The sender | `crawler@localhost` |
+| `SMTP_HOST`, `SMTP_PORT` | The mail server, which must support STARTTLS | None, `587` |
+| `SMTP_USER`, `SMTP_PASSWORD` | Its login | None |
+| `MISSED_CRAWLS_BEFORE_UNAVAILABLE` | How many successful crawls must miss a Listing, at least 1 | `3` |
 
 ## Review Listings
 

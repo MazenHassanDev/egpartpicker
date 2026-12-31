@@ -1,0 +1,270 @@
+"""The daily crawl runs without help: Listings disappear and return, and crawls fail."""
+
+import pytest
+from django.core.management import CommandError, call_command
+from django.utils import timezone
+from django.utils.formats import date_format
+
+from catalog.models import Category, Retailer
+from crawl.el_badr import ElBadrSpider
+from crawl.runner import SETTINGS, SPIDERS
+
+from .el_badr_site import (
+    ASUS_B850M,
+    GIGABYTE_B760M,
+    HOME,
+    MSI_H610M,
+    by_address,
+    el_badr_site,
+    remove_msi_h610m,
+    return_msi_h610m,
+)
+from .public_api import offers
+from .retailer_site import served_by
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture(autouse=True)
+def two_missed_crawls(settings):
+    settings.MISSED_CRAWLS_BEFORE_UNAVAILABLE = 2
+
+
+@pytest.fixture
+def matched(el_badr, maintainer):
+    """The MSI motherboard is an Offer for the Product "RIGHT"."""
+    maintainer.add_product("motherboard", part_number="RIGHT")
+    el_badr.crawl()
+    maintainer.review(by_address(maintainer.listings())[MSI_H610M], product="RIGHT")
+
+
+def test_an_offer_becomes_unavailable_after_its_listing_is_missing_for_long_enough(
+    matched, el_badr, client
+):
+    [before] = offers(client)["RIGHT"]
+    remove_msi_h610m(el_badr)
+
+    el_badr.crawl()
+    assert offers(client)["RIGHT"] == [before]
+
+    el_badr.crawl()
+    # The last known price and its time stay, but it can no longer be bought.
+    assert offers(client)["RIGHT"] == [before | {"available": False, "in_stock": False}]
+
+
+def test_the_number_of_missed_crawls_is_configurable(matched, el_badr, client, settings):
+    settings.MISSED_CRAWLS_BEFORE_UNAVAILABLE = 1
+    remove_msi_h610m(el_badr)
+
+    el_badr.crawl()
+
+    assert offers(client)["RIGHT"][0]["available"] is False
+
+
+def test_an_offer_becomes_available_again_when_its_listing_returns(matched, el_badr, client):
+    remove_msi_h610m(el_badr)
+    el_badr.crawl()
+    el_badr.crawl()
+    return_msi_h610m(el_badr)
+
+    el_badr.crawl()
+
+    [offer] = offers(client)["RIGHT"]
+    assert offer["available"] is True
+    assert offer["in_stock"] is True
+
+    # It has to be missing for as long as before, all over again.
+    remove_msi_h610m(el_badr)
+    el_badr.crawl()
+    assert offers(client)["RIGHT"][0]["available"] is True
+
+
+def fail_to_load(site):
+    site.serve("cpu?page=2", "Bad gateway", status=502)
+
+
+def say_it_is_busy(site):
+    site.serve("cpu", "Server busy", status=503)
+
+
+def lose_robots_txt(site):
+    site.disconnect("robots.txt")
+
+
+def change_the_design(site):
+    site.serve("?path=107_33", "<html><h1>Our new shop</h1></html>")
+
+
+def overlook_a_listing(site):
+    remove_msi_h610m(site, shown="1 to 3 of 3")
+
+
+def show_an_unreadable_price(site):
+    site.serve_saved("?path=107_33", "el_badr/motherboard-1.html", replace={"3,999EGP": "Call us"})
+
+
+FAILURES = [
+    fail_to_load,
+    say_it_is_busy,
+    lose_robots_txt,
+    change_the_design,
+    overlook_a_listing,
+    show_an_unreadable_price,
+]
+
+
+@pytest.mark.parametrize("fail", FAILURES)
+def test_a_failed_crawl_never_counts_a_listing_as_missing(matched, el_badr, client, settings, fail):
+    settings.MISSED_CRAWLS_BEFORE_UNAVAILABLE = 1
+    remove_msi_h610m(el_badr)
+    fail(el_badr)
+
+    el_badr.crawl()
+
+    [offer] = offers(client)["RIGHT"]
+    assert offer["available"] is True
+    assert offer["in_stock"] is True
+    assert offer["price_egp"] == "3999.00"
+
+
+def test_an_available_offer_comes_before_an_unavailable_one(matched, el_badr, maintainer, client):
+    listings = by_address(maintainer.listings())
+    for address in [ASUS_B850M, GIGABYTE_B760M]:
+        maintainer.review(listings[address], product="RIGHT")
+    remove_msi_h610m(el_badr)
+    el_badr.crawl()
+    el_badr.crawl()
+
+    shown = [offer["url"].removeprefix(HOME) for offer in offers(client)["RIGHT"]]
+
+    # Even one that is out of stock without a price.
+    assert shown == [ASUS_B850M, GIGABYTE_B760M, MSI_H610M]
+
+
+OTHER_HOME = "https://other.example/"
+
+
+class OtherSpider(ElBadrSpider):
+    name = "other"
+    home = OTHER_HOME
+    allowed_domains = ["other.example"]
+    categories = {Category.CPU: f"{home}cpu", Category.MOTHERBOARD: f"{home}?path=107_33"}
+
+
+@pytest.fixture
+def other(monkeypatch, db):
+    """A second Retailer, crawled after El Badr."""
+    Retailer.objects.create(name="Other", slug="other", website=OTHER_HOME)
+    monkeypatch.setitem(SPIDERS, "other", OtherSpider)
+    return el_badr_site("other", OTHER_HOME)
+
+
+@pytest.fixture
+def daily_crawl(monkeypatch, el_badr, other):
+    """Runs the command as the schedule does, against both saved sites."""
+    for name, value in ({"DOWNLOAD_DELAY": 0} | served_by(el_badr, other)).items():
+        monkeypatch.setitem(SETTINGS, name, value)
+    return lambda *retailers: call_command("crawl", *retailers)
+
+
+@pytest.fixture(autouse=True)
+def maintainer_email(settings):
+    settings.ADMINS = ["maintainer@example.com"]
+
+
+def test_the_daily_crawl_covers_every_retailer(daily_crawl, maintainer, mailoutbox):
+    daily_crawl()
+
+    crawled = [listing.retailer.name for listing in maintainer.listings()]
+    assert crawled.count("El Badr") == crawled.count("Other") == 8
+    assert mailoutbox == []
+
+
+def test_one_retailer_can_be_crawled_alone(daily_crawl, el_badr, other):
+    daily_crawl("other")
+
+    assert el_badr.requests == []
+    assert other.requests != []
+
+
+@pytest.mark.parametrize("fail", FAILURES)
+def test_a_failed_crawl_alerts_the_maintainer_and_does_not_stop_the_next(
+    daily_crawl, el_badr, maintainer, mailoutbox, fail
+):
+    fail(el_badr)
+
+    # A failing exit status also tells whatever runs the schedule.
+    with pytest.raises(CommandError, match="el-badr"):
+        daily_crawl()
+
+    [alert] = mailoutbox
+    assert alert.to == ["maintainer@example.com"]
+    assert "failed" in alert.subject
+    assert "el-badr" in alert.subject
+    [failure] = maintainer.crawl_failures()
+    assert failure.url in alert.body
+    assert failure.reason in alert.body
+    assert maintainer.last_successful_crawl("El Badr") == "Never"
+    assert maintainer.last_successful_crawl("Other") != "Never"
+
+
+def test_a_crawler_that_breaks_alerts_the_maintainer_and_does_not_stop_the_next(
+    daily_crawl, monkeypatch, maintainer, mailoutbox
+):
+    # Its Retailer was never added. It comes first, in alphabetical order.
+    monkeypatch.setitem(SPIDERS, "broken", OtherSpider)
+
+    with pytest.raises(CommandError, match="broken"):
+        daily_crawl()
+
+    [alert] = mailoutbox
+    assert "broken" in alert.subject
+    assert "DoesNotExist" in alert.body
+    assert maintainer.last_successful_crawl("El Badr") != "Never"
+    assert maintainer.last_successful_crawl("Other") != "Never"
+
+
+def test_an_alert_that_cannot_be_sent_does_not_stop_the_next(
+    daily_crawl, el_badr, maintainer, monkeypatch
+):
+    change_the_design(el_badr)
+
+    def refuse(*args, **kwargs):
+        raise ConnectionRefusedError("No mail server")
+
+    monkeypatch.setattr("django.core.mail.backends.locmem.EmailBackend.send_messages", refuse)
+
+    with pytest.raises(CommandError, match="el-badr"):
+        daily_crawl()
+
+    assert maintainer.last_successful_crawl("Other") != "Never"
+
+
+def test_a_part_number_page_that_changed_is_reported_without_failing_the_crawl(
+    daily_crawl, el_badr, maintainer, mailoutbox
+):
+    """Every price was still read, so what is missing is known."""
+    el_badr.serve(MSI_H610M, "<html><h1>Our new shop</h1></html>")
+
+    daily_crawl()
+
+    [alert] = mailoutbox
+    assert "failed" not in alert.subject
+    assert HOME + MSI_H610M in alert.body
+    assert maintainer.last_successful_crawl("El Badr") != "Never"
+
+
+def test_the_admin_shows_the_last_successful_crawl(el_badr, maintainer):
+    assert maintainer.last_successful_crawl("El Badr") == "Never"
+    el_badr.crawl()
+    retailer = Retailer.objects.get(slug="el-badr")
+    successful_at = timezone.localtime(retailer.last_successful_crawl_at)
+    assert (timezone.now() - successful_at).total_seconds() < 60
+    shown = maintainer.last_successful_crawl("El Badr")
+    assert shown == date_format(successful_at, "DATETIME_FORMAT")
+
+    change_the_design(el_badr)
+    el_badr.crawl()
+
+    retailer.refresh_from_db()
+    assert timezone.localtime(retailer.last_successful_crawl_at) == successful_at

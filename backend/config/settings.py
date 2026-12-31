@@ -71,3 +71,28 @@ TIME_ZONE = "Africa/Cairo"
 USE_TZ = True
 
 STATIC_URL = "static/"
+
+# Who is told when a crawl fails.
+ADMINS = [address for address in [os.environ.get("MAINTAINER_EMAIL")] if address]
+SERVER_EMAIL = os.environ.get("SERVER_EMAIL", "crawler@localhost")
+EMAIL_SUBJECT_PREFIX = "[Egypt PC Part Picker] "
+if smtp_host := os.environ.get("SMTP_HOST"):
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": smtp_host,
+                "port": int(os.environ.get("SMTP_PORT", "587")),
+                "username": os.environ.get("SMTP_USER", ""),
+                "password": os.environ.get("SMTP_PASSWORD", ""),
+                "use_tls": True,
+                "timeout": 30,
+            },
+        }
+    }
+else:
+    # Shows emails in the terminal instead of sending them.
+    MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+
+# How many successful crawls in a row must miss a Listing before its Offer is unavailable.
+MISSED_CRAWLS_BEFORE_UNAVAILABLE = int(os.environ.get("MISSED_CRAWLS_BEFORE_UNAVAILABLE", "3"))

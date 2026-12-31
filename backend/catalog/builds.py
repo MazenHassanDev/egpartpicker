@@ -8,21 +8,24 @@ import compatibility
 
 from .models import Category, Cpu, Listing, Motherboard, Product
 
-OFFERS = Prefetch("listings", queryset=Listing.objects.offers(), to_attr="offers")
-
-# Everything the API shows and the engine needs, without a query per Product.
+# What the engine needs and the API shows apart from Offers, without a query per Product.
 PRODUCTS = {
-    Category.CPU: Cpu.objects.select_related("socket", "generation").prefetch_related(OFFERS),
+    Category.CPU: Cpu.objects.select_related("socket", "generation"),
     Category.MOTHERBOARD: Motherboard.objects.select_related("socket").prefetch_related(
-        "bios_support__generation", OFFERS
+        "bios_support__generation"
     ),
 }
+
+
+def products_with_offers(category: Category):
+    offers = Prefetch("listings", queryset=Listing.objects.offers(), to_attr="offers")
+    return PRODUCTS[category].prefetch_related(offers)
 
 
 def find_parts(chosen: dict[str, int | None]) -> dict[str, Product | None]:
     """The chosen Product of each category. None if nothing is chosen or it no longer exists."""
     return {
-        category: PRODUCTS[category].filter(pk=product_id).first()
+        category: products_with_offers(category).filter(pk=product_id).first()
         if product_id is not None
         else None
         for category, product_id in chosen.items()

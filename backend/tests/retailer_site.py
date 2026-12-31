@@ -12,6 +12,17 @@ from crawl.runner import crawl
 PAGES = Path(__file__).parent / "pages"
 
 
+def served_by(*sites):
+    """Crawler settings that answer every request from these sites."""
+
+    class SavedPages(BaseDownloadHandler):
+        async def download_request(self, request):
+            [site] = [site for site in sites if request.url.startswith(site.home)]
+            return site.respond(request)
+
+    return {"DOWNLOAD_HANDLERS": {"https": SavedPages, "http": SavedPages}}
+
+
 class RetailerSite:
     def __init__(self, slug, home, robots="User-agent: *\nDisallow:\n"):
         self.slug = slug
@@ -37,17 +48,7 @@ class RetailerSite:
 
     def crawl(self, minimum_delay=0):
         self.requests = []
-        site = self
-
-        class SavedPages(BaseDownloadHandler):
-            async def download_request(self, request):
-                return site._respond(request)
-
-        return crawl(
-            self.slug,
-            DOWNLOAD_DELAY=minimum_delay,
-            DOWNLOAD_HANDLERS={"https": SavedPages, "http": SavedPages},
-        )
+        return crawl(self.slug, DOWNLOAD_DELAY=minimum_delay, **served_by(self))
 
     @property
     def requested(self):
@@ -58,7 +59,7 @@ class RetailerSite:
         times = [when for _, when in self.requests]
         return min(later - earlier for earlier, later in zip(times, times[1:], strict=False))
 
-    def _respond(self, request):
+    def respond(self, request):
         self.requests.append((request.url, time.monotonic()))
         page = self.pages.get(request.url, (404, "Not found", {}))
         if page is None:

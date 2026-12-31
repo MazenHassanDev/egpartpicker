@@ -33,6 +33,14 @@ class RetailerSpider(Spider):
         self.retailer = retailer
         self.report = report
         self.checked = set()
+        # Category pages still to be read in full. While there are any, a Listing that was not
+        # found may be on one of them.
+        self.known_pages = set(self.categories.values())
+        self.unread_pages = set(self.known_pages)
+
+    @property
+    def read_everything(self):
+        return not self.unread_pages
 
     async def start(self):
         # Scrapy treats a robots.txt it could not read as permission, so it is read here first.
@@ -63,15 +71,20 @@ class RetailerSpider(Spider):
         await self._record_failure(failure.request.url, describe(failure))
         raise CloseSpider("robots_unreadable")
 
-    async def parse_category(self, response, category):
+    async def parse_category(self, response, category, page_url):
         try:
             page = self.read_category(response, category)
         except Exception as problem:
             await self._not_understood(response, problem)
             return
+        understood = not page.problems
         for problem in page.problems:
             await self._record_failure(response.url, problem)
         for url in page.other_pages:
+            if url in self.known_pages:
+                continue
+            self.known_pages.add(url)
+            self.unread_pages.add(url)
             yield self._category_request(url, category)
         for found in page.listings:
             # Listings can move to a later page while we crawl, and so be seen twice.
@@ -82,6 +95,7 @@ class RetailerSpider(Spider):
                 listing = await sync_to_async(storage.store_check)(self.retailer, category, found)
             except DataError as problem:
                 await self._record_failure(response.url, f"{found.title}: {problem}")
+                understood = False
                 continue
             self.report.checked += 1
             if listing.details_read_at is None:
@@ -93,6 +107,8 @@ class RetailerSpider(Spider):
                     # Prices first: they matter more if the crawl is cut short.
                     priority=-1,
                 )
+        if understood:
+            self.unread_pages.discard(page_url)
 
     async def parse_listing(self, response, listing):
         try:
@@ -113,7 +129,7 @@ class RetailerSpider(Spider):
             url,
             self.parse_category,
             errback=self.page_failed,
-            cb_kwargs={"category": category},
+            cb_kwargs={"category": category, "page_url": url},
         )
 
     def _follow_crawl_delay(self, response):
@@ -132,7 +148,7 @@ class RetailerSpider(Spider):
         await self._record_failure(response.url, reason)
 
     async def _record_failure(self, url, reason):
-        self.report.failures += 1
+        self.report.failures.append(f"{url}\n{reason}")
         await sync_to_async(storage.store_failure)(self.retailer, url, reason)
 
 

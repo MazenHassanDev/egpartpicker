@@ -23,6 +23,8 @@ services:
       DJANGO_SECRET_KEY: local-development-only
       DJANGO_DEBUG: "1"
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      # Without SMTP_HOST, emails appear in the terminal.
+      MAINTAINER_EMAIL: maintainer@localhost
       POSTGRES_HOST: db
       POSTGRES_PASSWORD: egpartpicker
     volumes:

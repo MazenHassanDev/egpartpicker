@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
 from django.db.models.functions import Lower
@@ -184,6 +185,13 @@ class Retailer(models.Model):
     name = models.CharField(max_length=100, unique=True)
     slug = models.SlugField(unique=True, help_text="Names the Retailer in the crawl command.")
     website = models.URLField()
+    last_successful_crawl_at = models.DateTimeField(
+        "last successful crawl",
+        null=True,
+        blank=True,
+        editable=False,
+        help_text="When a crawl last read every page of the Retailer's categories.",
+    )
 
     class Meta:
         ordering = ["name"]
@@ -208,12 +216,26 @@ class ListingQuerySet(models.QuerySet):
         return self.filter(product__isnull=True, ignored=False)
 
     def offers(self):
-        """Matched Listings as Offers: in stock first, then the cheapest."""
+        """Matched Listings as Offers: in stock first, then the cheapest, then unavailable ones."""
+        available = models.Q(missed_crawls__lt=settings.MISSED_CRAWLS_BEFORE_UNAVAILABLE)
         return (
             self.filter(product__isnull=False)
             .with_latest_check()
+            .annotate(available=models.ExpressionWrapper(available, models.BooleanField()))
+            # Whatever the last check said, what is no longer listed cannot be bought.
+            .annotate(
+                in_stock=models.ExpressionWrapper(
+                    models.Q(available=True, in_stock=True), models.BooleanField()
+                )
+            )
             .select_related("retailer")
-            .order_by("-in_stock", models.F("price_egp").asc(nulls_last=True), "retailer", "pk")
+            .order_by(
+                "-available",
+                "-in_stock",
+                models.F("price_egp").asc(nulls_last=True),
+                "retailer",
+                "pk",
+            )
         )
 
 
@@ -236,6 +258,11 @@ class Listing(models.Model):
         help_text="When the Listing's own page was last read for its part number.",
     )
     first_seen_at = models.DateTimeField(auto_now_add=True)
+    missed_crawls = models.PositiveIntegerField(
+        default=0,
+        help_text="Successful crawls in a row that did not find the Listing. "
+        "After enough of them, its Offer is unavailable.",
+    )
     # The Match, if there is one. Change it and `ignored` only through decide().
     product = models.ForeignKey(
         Product, null=True, blank=True, on_delete=models.PROTECT, related_name="listings"

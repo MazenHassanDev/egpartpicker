@@ -1,10 +1,11 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from asgiref.sync import async_to_sync
 from scrapy.crawler import AsyncCrawlerRunner
 
 from catalog.models import Retailer
 
+from . import storage
 from .el_badr import ElBadrSpider
 from .middleware import BUSY
 
@@ -33,7 +34,12 @@ SETTINGS = {
 @dataclass
 class CrawlReport:
     checked: int = 0
-    failures: int = 0
+    # The address and reason of each.
+    failures: list[str] = field(default_factory=list)
+    # Whether every category page was read in full, so that what was not found is missing.
+    successful: bool = False
+    # Whether the maintainer was told of a problem. None when there was none to tell.
+    alerted: bool | None = None
 
 
 def crawl(slug, **settings):
@@ -45,6 +51,9 @@ def crawl(slug, **settings):
     async_to_sync(_run)(runner, crawler, retailer=retailer, report=report)
     if errors := crawler.stats.get_value("spider_exceptions/count"):
         raise RuntimeError(f"The {retailer} crawler itself failed {errors} times; see the log.")
+    report.successful = crawler.spider.read_everything
+    if report.successful:
+        storage.store_successful_crawl(retailer, crawler.spider.checked)
     return report
 
 
