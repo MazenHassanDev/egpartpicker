@@ -3,6 +3,8 @@ from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
+from compatibility import Limits
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
@@ -101,3 +103,11 @@ else:
 MISSED_CRAWLS_BEFORE_UNAVAILABLE = int(os.environ.get("MISSED_CRAWLS_BEFORE_UNAVAILABLE", "3"))
 if MISSED_CRAWLS_BEFORE_UNAVAILABLE < 1:
     raise ImproperlyConfigured("MISSED_CRAWLS_BEFORE_UNAVAILABLE must be at least 1.")
+
+# Where Rules that leave it to judgement start to give a Warning.
+COMPATIBILITY_LIMITS = Limits(
+    tight_fit_mm=int(os.environ.get("TIGHT_FIT_MM", Limits.tight_fit_mm)),
+    power_margin_percent=int(os.environ.get("POWER_MARGIN_PERCENT", Limits.power_margin_percent)),
+)
+if COMPATIBILITY_LIMITS.tight_fit_mm < 0 or COMPATIBILITY_LIMITS.power_margin_percent < 0:
+    raise ImproperlyConfigured("TIGHT_FIT_MM and POWER_MARGIN_PERCENT cannot be negative.")

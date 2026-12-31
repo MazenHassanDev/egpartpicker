@@ -91,6 +91,7 @@ export const lancool = {
   offers: [],
   specs: {
     largest_motherboard: 'E-ATX',
+    max_graphics_card_mm: 392,
     max_cooler_height_mm: 180,
     max_radiator_120_mm: 360,
     max_radiator_140_mm: 0,
@@ -105,4 +106,24 @@ export const ak400 = {
   part_number: 'R-AK400-BKNNMN-G-1',
   offers: [],
   specs: { cooler_type: 'air', sockets: ['AM4', 'AM5'], height_mm: 155, radiator_mm: null },
+}
+
+export const windforce = {
+  id: 10,
+  category: 'graphics_card',
+  manufacturer: 'Gigabyte',
+  name: 'RTX 5070 WINDFORCE',
+  part_number: 'GV-N5070WF3OC-12GD',
+  offers: [],
+  specs: { chipset: 'RTX 5070', memory_gb: 12, length_mm: 282, power_watts: 250 },
+}
+
+export const rm750e = {
+  id: 11,
+  category: 'power_supply',
+  manufacturer: 'Corsair',
+  name: 'RM750e',
+  part_number: 'CP-9020295',
+  offers: [],
+  specs: { capacity_watts: 750 },
 }

@@ -2,9 +2,10 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { useProduct } from '../api'
 import { BuildButton } from '../BuildButtons'
-import { CATALOG, fullName } from '../catalog'
+import { CATALOG, chipsetAddress, fullName } from '../catalog'
 import { Offers } from '../Offers'
 import { SpecValue } from '../SpecValue'
+import { isolated } from '../Verdicts'
 import { NoData } from './status'
 
 export function ProductPage() {
@@ -22,6 +23,13 @@ export function ProductPage() {
         <bdi>{fullName(product)}</bdi>
       </h1>
       <BuildButton product={product} />
+      {product.category === 'graphics_card' && product.specs.chipset && (
+        <p>
+          <Link to={chipsetAddress(product.specs.chipset)}>
+            {t('product.same_chipset', { chipset: isolated(product.specs.chipset) })}
+          </Link>
+        </p>
+      )}
       <h2>{t('offer.title')}</h2>
       <Offers offers={product.offers} />
       <h2>{t('product.specs')}</h2>

@@ -4,10 +4,18 @@ from typing import Annotated, Literal
 
 from django.shortcuts import get_object_or_404
 from ninja import Field, Query, Router, Schema
+from ninja.errors import HttpError
 
 from compatibility import CoolerType, Outcome, Reminder
 
-from .builds import evaluate, evaluate_each, find_parts, products_with_offers, reminders
+from .builds import (
+    evaluate,
+    evaluate_each,
+    find_parts,
+    missing_categories,
+    products_with_offers,
+    reminders,
+)
 from .models import Category, Product
 from .pricing import price
 
@@ -55,16 +63,32 @@ class MemorySpecs(Schema):
     cas_latency: int | None
 
 
+class GraphicsCardSpecs(Schema):
+    chipset: str | None
+    memory_gb: int | None
+    length_mm: int | None
+    power_watts: int | None
+
+    @staticmethod
+    def resolve_chipset(product):
+        return product.chipset and product.chipset.name
+
+
 class StorageSpecs(Schema):
     storage_type: str | None
     connection: str | None
     capacity_gb: int | None
 
 
+class PowerSupplySpecs(Schema):
+    capacity_watts: int | None
+
+
 class CaseSpecs(Schema):
     """A largest radiator of zero means that the case is known to hold none of that width."""
 
     largest_motherboard: str | None
+    max_graphics_card_mm: int | None
     max_cooler_height_mm: int | None
     max_radiator_120_mm: int | None
     max_radiator_140_mm: int | None
@@ -141,9 +165,19 @@ class MemoryOut(ProductBase):
     specs: MemorySpecs
 
 
+class GraphicsCardOut(ProductBase):
+    category: Literal["graphics_card"]
+    specs: GraphicsCardSpecs
+
+
 class StorageOut(ProductBase):
     category: Literal["storage"]
     specs: StorageSpecs
+
+
+class PowerSupplyOut(ProductBase):
+    category: Literal["power_supply"]
+    specs: PowerSupplySpecs
 
 
 class CaseOut(ProductBase):
@@ -157,7 +191,14 @@ class CoolerOut(ProductBase):
 
 
 ProductOut = Annotated[
-    CpuOut | MotherboardOut | MemoryOut | StorageOut | CaseOut | CoolerOut,
+    CpuOut
+    | MotherboardOut
+    | MemoryOut
+    | GraphicsCardOut
+    | StorageOut
+    | PowerSupplyOut
+    | CaseOut
+    | CoolerOut,
     Field(discriminator="category"),
 ]
 
@@ -171,7 +212,9 @@ class ChosenParts(Schema):
     cpu: int | None = None
     motherboard: int | None = None
     memory: int | None = None
+    graphics_card: int | None = None
     storage: list[int] = []
+    power_supply: int | None = None
     case: int | None = None
     cooler: int | None = None
 
@@ -180,7 +223,9 @@ class PartsOut(Schema):
     cpu: CpuOut | None
     motherboard: MotherboardOut | None
     memory: MemoryOut | None
+    graphics_card: GraphicsCardOut | None
     storage: list[StorageOut | None]
+    power_supply: PowerSupplyOut | None
     case: CaseOut | None
     cooler: CoolerOut | None
 
@@ -189,7 +234,9 @@ class CountedOffers(Schema):
     cpu: OfferOut | None
     motherboard: OfferOut | None
     memory: OfferOut | None
+    graphics_card: OfferOut | None
     storage: list[OfferOut | None]
+    power_supply: OfferOut | None
     case: OfferOut | None
     cooler: OfferOut | None
 
@@ -211,19 +258,31 @@ class BuildOut(Schema):
     compatibility: CompatibilityOut | None
     # What the Build seems to lack. It does not affect the Outcome.
     reminders: list[Reminder]
+    # Categories still to choose from. A cooler or graphics card is left out when the CPU makes it
+    # optional.
+    missing: list[Category]
     price: PriceOut
 
 
 @router.get("/products", response=list[ProductOut])
-def list_products(request, category: Category, chosen: Query[ChosenParts]):
+def list_products(
+    request, category: Category, chosen: Query[ChosenParts], chipset: str | None = None
+):
     """Every Product in a category. A spec that is null is not known.
 
     Given the parts of a Build, each Product says how it would do in that Build, leaving out
     problems that only concern other parts. It takes the place of the chosen Product of its
     category, but a storage drive is added to those chosen. `compatibility` is null when there is
     nothing to compare it with.
+
+    `chipset` names a Chipset, to list only the graphics cards that share it.
     """
-    products = list(products_with_offers(category))
+    products = products_with_offers(category)
+    if chipset is not None:
+        if category != Category.GRAPHICS_CARD:
+            raise HttpError(422, "Only graphics cards have a Chipset.")
+        products = products.filter(chipset__name=chipset)
+    products = list(products)
     evaluations = evaluate_each(category, products, find_parts(chosen.dict()))
     for product, evaluation in zip(products, evaluations, strict=True):
         product.compatibility = evaluation
@@ -250,5 +309,6 @@ def get_build(request, chosen: Query[ChosenParts]):
         "parts": parts,
         "compatibility": evaluate(parts),
         "reminders": reminders(parts),
+        "missing": missing_categories(parts),
         "price": price(parts),
     }

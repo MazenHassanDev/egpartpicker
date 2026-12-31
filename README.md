@@ -33,7 +33,7 @@ Code changes appear without a restart. After changing dependencies, run `docker 
 
 ## Add Products
 
-In the admin, add a CPU, motherboard, memory kit, storage drive, case or cooler. Leave a spec blank if you cannot confirm it: it is stored as missing, and the website shows "Not known". AM4 and AM5 are already there; add other sockets under Sockets.
+In the admin, add a CPU, motherboard, memory kit, graphics card, storage drive, power supply, case or cooler. Leave a spec blank if you cannot confirm it: it is stored as missing, and the website shows "Not known". AM4 and AM5 are already there; add other sockets under Sockets.
 
 To check BIOS support, give each CPU a generation (create them under CPU generations), then list the generations a motherboard supports, and those it never will, at the bottom of its page. A generation that is not listed is Unknown.
 
@@ -43,11 +43,22 @@ Cooler sockets work the other way round: tick every socket the cooler supports, 
 
 A case has two radiator sizes, one for 120 mm fans (120, 240, 360, 480) and one for 140 mm fans (140, 280, 420), because a place for one width may not hold the other. Choose "None fits" only when the case is known to hold none.
 
+Link each graphics card to its Chipset (create them under Chipsets), so that visitors can see every card that shares it. A graphics card's power draw is that of the whole card, not the power supply its manufacturer recommends.
+
 ## Compatibility
 
 `backend/compatibility.py` holds every Rule, without Django. It returns reason codes and values; `website/src/locales/` turns each code into text, so a new reason or reminder needs an entry there and in `website/src/api.ts`.
 
-A Product in a list is judged only by the Rules that involve it, so a problem between two other parts does not hide it. It takes the place of the Build's Product of the same category, except that a storage drive is added to the others.
+A Product in a list is judged only by the Rules that involve it, so a problem between other parts does not hide it. That includes a power supply that is already too weak for the others, unless it is too weak for this Product alone as well. It takes the place of the Build's Product of the same category, except that a storage drive is added to the others.
+
+Two Rules depend on judgement, so where their Warnings start can be set with environment variables:
+
+| Environment variable | Meaning | Default |
+|---|---|---|
+| `TIGHT_FIT_MM` | A graphics card with less room to spare than this is a Warning | `10` |
+| `POWER_MARGIN_PERCENT` | How much more than the estimated need a power supply should give | `30` |
+
+The estimated need is the CPU's TDP, the graphics card's power draw, and 75 W for everything else. A CPU can draw more than its TDP for a while, which the margin has to cover too.
 
 ## The Build's price
 

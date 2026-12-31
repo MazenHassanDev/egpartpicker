@@ -37,9 +37,11 @@ export function BuildPage() {
               offers={[build.data.price.offers[category]].flat()}
             />
           ))}
+          <MissingSection missing={build.data.missing} />
           {build.data.reminders.length > 0 && <Reminders reminders={build.data.reminders} />}
           <PriceSection price={build.data.price} />
           <CompatibilitySection compatibility={build.data.compatibility} />
+          <NotCheckedSection />
         </>
       )}
     </>
@@ -133,6 +135,21 @@ function PartPrice({ product, offer }: { product: Product; offer: Offer | null }
   )
 }
 
+function MissingSection({ missing }: { missing: Category[] }) {
+  const { t, i18n } = useTranslation()
+  const names = missing.map((category) => t(`part.${category}`))
+  return (
+    <section aria-labelledby="missing">
+      <h2 id="missing">{t('build.missing')}</h2>
+      <p>
+        {names.length === 0
+          ? t('build.nothing_missing')
+          : new Intl.ListFormat(i18n.language, { type: 'unit' }).format(names)}
+      </p>
+    </section>
+  )
+}
+
 function Reminders({ reminders }: { reminders: Reminder[] }) {
   const { t } = useTranslation()
   return (
@@ -198,6 +215,29 @@ function CompatibilitySection({ compatibility }: { compatibility: Compatibility 
           </dl>
         </>
       )}
+    </section>
+  )
+}
+
+const NOT_CHECKED = [
+  'memory_height',
+  'power_connectors',
+  'tested_memory',
+  'shared_storage_slots',
+  'front_radiator',
+] as const
+
+function NotCheckedSection() {
+  const { t } = useTranslation()
+  return (
+    <section aria-labelledby="not-checked">
+      <h2 id="not-checked">{t('build.not_checked')}</h2>
+      <p>{t('build.check_yourself')}</p>
+      <ul>
+        {NOT_CHECKED.map((item) => (
+          <li key={item}>{t(`not_checked.${item}`)}</li>
+        ))}
+      </ul>
     </section>
   )
 }

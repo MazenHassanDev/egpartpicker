@@ -1,6 +1,8 @@
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import type { Product, SpecData, SpecName } from './api'
+import { chipsetAddress } from './catalog'
 
 export function SpecValue({ product, name }: { product: Product; name: SpecName }) {
   const { t, i18n } = useTranslation()
@@ -24,6 +26,13 @@ export function SpecValue({ product, name }: { product: Product; name: SpecName 
     return <bdi>{new Intl.ListFormat(i18n.language, { type: 'unit' }).format(value)}</bdi>
   }
   if (name.startsWith('max_radiator_') && value === 0) return t('spec_value.none_fits')
+  if (name === 'chipset' && typeof value === 'string') {
+    return (
+      <Link to={chipsetAddress(value)}>
+        <bdi>{value}</bdi>
+      </Link>
+    )
+  }
   if (typeof value === 'string') return <bdi>{value}</bdi>
 
   // Isolated so that "5.1 GHz" is not reordered to "GHz 5.1" on a right-to-left page.

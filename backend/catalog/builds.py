@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 
+from django.conf import settings
 from django.db.models import Prefetch
 
 import compatibility
@@ -11,9 +12,11 @@ from .models import (
     Category,
     Cooler,
     Cpu,
+    GraphicsCard,
     Listing,
     Memory,
     Motherboard,
+    PowerSupply,
     Product,
     Storage,
 )
@@ -29,7 +32,9 @@ PRODUCTS = {
         "bios_support__generation"
     ),
     Category.MEMORY: Memory.objects.all(),
+    Category.GRAPHICS_CARD: GraphicsCard.objects.select_related("chipset"),
     Category.STORAGE: Storage.objects.all(),
+    Category.POWER_SUPPLY: PowerSupply.objects.all(),
     Category.CASE: Case.objects.all(),
     Category.COOLER: Cooler.objects.prefetch_related("sockets"),
 }
@@ -54,11 +59,15 @@ def find_parts(chosen: dict[str, int | None | list[int]]) -> Parts:
 
 
 def evaluate(parts: Parts) -> compatibility.Evaluation | None:
-    return compatibility.evaluate(_build(parts))
+    return compatibility.evaluate(_build(parts), settings.COMPATIBILITY_LIMITS)
 
 
 def reminders(parts: Parts) -> list[compatibility.Reminder]:
     return compatibility.reminders(_build(parts))
+
+
+def missing_categories(parts: Parts) -> list[Category]:
+    return [Category(part) for part in compatibility.missing_parts(_build(parts))]
 
 
 def evaluate_each(
@@ -70,7 +79,11 @@ def evaluate_each(
     """
     build = _build(parts)
     return [
-        compatibility.evaluate(_with(build, category, _part(product)), about=category.value)
+        compatibility.evaluate(
+            _with(build, category, _part(product)),
+            settings.COMPATIBILITY_LIMITS,
+            about=category.value,
+        )
         for product in products
     ]
 
@@ -100,6 +113,8 @@ def _cpu(product):
     return compatibility.Cpu(
         socket=product.socket and product.socket.name,
         generation=product.generation and product.generation.name,
+        tdp_watts=product.tdp_watts,
+        integrated_graphics=product.integrated_graphics,
         cooler_included=product.cooler_included,
     )
 
@@ -130,15 +145,24 @@ def _memory(product):
     )
 
 
+def _graphics_card(product):
+    return compatibility.GraphicsCard(length_mm=product.length_mm, power_watts=product.power_watts)
+
+
 def _storage(product):
     connection = product.connection and compatibility.StorageConnection(product.connection)
     return compatibility.Storage(connection=connection)
+
+
+def _power_supply(product):
+    return compatibility.PowerSupply(capacity_watts=product.capacity_watts)
 
 
 def _case(product):
     return compatibility.Case(
         largest_motherboard=product.largest_motherboard
         and compatibility.FormFactor(product.largest_motherboard),
+        max_graphics_card_mm=product.max_graphics_card_mm,
         max_cooler_height_mm=product.max_cooler_height_mm,
         max_radiator_120_mm=product.max_radiator_120_mm,
         max_radiator_140_mm=product.max_radiator_140_mm,
@@ -159,7 +183,9 @@ PARTS = {
     Category.CPU: _cpu,
     Category.MOTHERBOARD: _motherboard,
     Category.MEMORY: _memory,
+    Category.GRAPHICS_CARD: _graphics_card,
     Category.STORAGE: _storage,
+    Category.POWER_SUPPLY: _power_supply,
     Category.CASE: _case,
     Category.COOLER: _cooler,
 }

@@ -3,6 +3,8 @@
 import pytest
 from django.test import Client
 
+from .conftest import REQUIRED
+
 pytestmark = pytest.mark.django_db
 
 
@@ -89,7 +91,7 @@ def test_a_cooler_has_only_the_size_of_its_type(maintainer, specs):
     assert "cooler" in str(response.context["errors"])
 
 
-@pytest.mark.parametrize("category", ["cpu", "motherboard", "memory", "storage", "case", "cooler"])
+@pytest.mark.parametrize("category", REQUIRED)
 def test_the_list_of_each_category_can_be_searched(maintainer, category):
     maintainer.add_product(category, part_number="FINDME")
 
@@ -97,7 +99,7 @@ def test_the_list_of_each_category_can_be_searched(maintainer, category):
     assert maintainer.products(category, q="other") == []
 
 
-@pytest.mark.parametrize("category", ["cpu", "motherboard", "memory", "storage", "case", "cooler"])
+@pytest.mark.parametrize("category", REQUIRED)
 def test_where_specs_came_from_is_kept(maintainer, client, category):
     maintainer.add_product(category, spec_sources="https://example.com/datasheet")
     product_id = only_product(client, category)["id"]
@@ -166,3 +168,23 @@ def test_bios_support_is_recorded_once_per_cpu_generation(maintainer):
 
     assert response.status_code == 200
     assert response.context["errors"]
+
+
+def test_a_graphics_card_can_be_moved_to_another_chipset(maintainer, client):
+    maintainer.add_chipset("RTX 5070")
+    maintainer.add_chipset("RTX 5070 Ti")
+    maintainer.add_product("graphics_card", chipset="RTX 5070")
+    product_id = only_product(client, "graphics_card")["id"]
+
+    maintainer.edit_product("graphics_card", product_id, chipset="RTX 5070 Ti")
+
+    assert only_product(client, "graphics_card")["specs"]["chipset"] == "RTX 5070 Ti"
+
+
+def test_a_power_supply_can_be_edited(maintainer, client):
+    maintainer.add_product("power_supply", capacity_watts="650")
+    product_id = only_product(client, "power_supply")["id"]
+
+    maintainer.edit_product("power_supply", product_id, capacity_watts="750")
+
+    assert only_product(client, "power_supply")["specs"]["capacity_watts"] == 750

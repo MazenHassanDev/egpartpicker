@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { type Category, type Product, useProducts } from '../api'
 import { BuildButton } from '../BuildButtons'
 import { CATALOG, fullName, isCategory } from '../catalog'
 import { useChosen } from '../chosen'
 import { SpecValue } from '../SpecValue'
-import { OutcomeLabel, Reason } from '../Verdicts'
+import { isolated, OutcomeLabel, Reason } from '../Verdicts'
 import { NoData, NotFound } from './status'
 
 export function CategoryPage() {
@@ -16,11 +16,20 @@ export function CategoryPage() {
 
 function ProductList({ category }: { category: Category }) {
   const { t } = useTranslation()
-  const products = useProducts(category, useChosen())
+  const [query] = useSearchParams()
+  const chipset = category === 'graphics_card' ? query.get('chipset') : null
+  const products = useProducts(category, useChosen(), chipset)
 
   return (
     <>
-      <h1>{t(`category.${category}`)}</h1>
+      <h1>
+        {chipset === null ? t(`category.${category}`) : t('category.with_chipset', { chipset: isolated(chipset) })}
+      </h1>
+      {chipset !== null && (
+        <p>
+          <Link to="/categories/graphics_card">{t('category.every_chipset')}</Link>
+        </p>
+      )}
       {products.status !== 'loaded' ? (
         <NoData status={products.status} />
       ) : products.data.length === 0 ? (

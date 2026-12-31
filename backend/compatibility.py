@@ -5,8 +5,9 @@ reason codes and values, never sentences: putting them into words is the website
 """
 
 from collections.abc import Callable, Mapping, Sequence, Set
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from enum import StrEnum
+from functools import partial
 
 
 class Outcome(StrEnum):
@@ -58,6 +59,22 @@ class Reminder(StrEnum):
 
     NO_COOLER = "no_cooler"
     COOLER_MAY_BE_NEEDED = "cooler_may_be_needed"
+    NO_DISPLAY_OUTPUT = "no_display_output"
+    GRAPHICS_CARD_MAY_BE_NEEDED = "graphics_card_may_be_needed"
+
+
+@dataclass(frozen=True, kw_only=True)
+class Limits:
+    """Where a Warning starts, for Rules that leave it to judgement."""
+
+    # A graphics card with less room to spare than this fits tightly.
+    tight_fit_mm: int = 10
+    # How much more than the estimated need a power supply should give.
+    power_margin_percent: int = 30
+
+
+# What the motherboard, memory, drives and fans are taken to need together.
+OTHER_PARTS_WATTS = 75
 
 
 # A spec that is None is not known.
@@ -67,6 +84,8 @@ class Reminder(StrEnum):
 class Cpu:
     socket: str | None = None
     generation: str | None = None
+    tdp_watts: int | None = None
+    integrated_graphics: bool | None = None
     cooler_included: bool | None = None
 
 
@@ -94,6 +113,13 @@ class Memory:
 
 
 @dataclass(frozen=True, kw_only=True)
+class GraphicsCard:
+    length_mm: int | None = None
+    # Of the whole card, not only its chip.
+    power_watts: int | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
 class Storage:
     """One storage drive."""
 
@@ -101,8 +127,14 @@ class Storage:
 
 
 @dataclass(frozen=True, kw_only=True)
+class PowerSupply:
+    capacity_watts: int | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
 class Case:
     largest_motherboard: FormFactor | None = None
+    max_graphics_card_mm: int | None = None
     max_cooler_height_mm: int | None = None
     # The largest radiator for 120 mm fans and for 140 mm fans, which are wider: a place for a
     # 360 mm radiator does not hold a 280 mm one. Zero when there is no place at all.
@@ -126,7 +158,9 @@ class Build:
     cpu: Cpu | None = None
     motherboard: Motherboard | None = None
     memory: Memory | None = None
+    graphics_card: GraphicsCard | None = None
     storage: Sequence[Storage] = ()
+    power_supply: PowerSupply | None = None
     case: Case | None = None
     cooler: Cooler | None = None
 
@@ -292,6 +326,48 @@ def _radiator_size(cooler: Cooler, case: Case) -> Verdict:
     return Verdict("cooler_size", Outcome.COMPATIBLE, "radiator_fits", values)
 
 
+def graphics_card_length(build: Build, tight_fit_mm: int) -> Verdict:
+    length, allowed = build.graphics_card.length_mm, build.case.max_graphics_card_mm
+    values = {"length_mm": _text(length), "max_graphics_card_mm": _text(allowed)}
+    if None in values.values():
+        outcome, reason = Outcome.UNKNOWN, "graphics_card_length_unknown"
+    elif length > allowed:
+        outcome, reason = Outcome.INCOMPATIBLE, "graphics_card_too_long"
+    elif allowed - length < tight_fit_mm:
+        outcome, reason = Outcome.WARNING, "graphics_card_fits_tightly"
+    else:
+        outcome, reason = Outcome.COMPATIBLE, "graphics_card_fits"
+    return Verdict("graphics_card_length", outcome, reason, values)
+
+
+def power_supply_wattage(build: Build, margin_percent: int) -> Verdict:
+    """Judges by the parts chosen so far: a CPU, a graphics card or both."""
+    needs = []
+    if build.cpu:
+        needs.append(build.cpu.tdp_watts)
+    if build.graphics_card:
+        needs.append(build.graphics_card.power_watts)
+    capacity = build.power_supply.capacity_watts
+    # At least this much, when the need of a part is not known.
+    estimated = OTHER_PARTS_WATTS + sum(need for need in needs if need is not None)
+    # Whole numbers, rounded up.
+    recommended = -(-estimated * (100 + margin_percent) // 100)
+    values = {
+        "capacity_watts": _text(capacity),
+        "estimated_watts": _text(estimated),
+        "recommended_watts": _text(recommended),
+    }
+    if capacity is not None and capacity < estimated:
+        outcome, reason = Outcome.INCOMPATIBLE, "not_enough_power"
+    elif capacity is None or None in needs:
+        outcome, reason = Outcome.UNKNOWN, "power_need_unknown"
+    elif capacity < recommended:
+        outcome, reason = Outcome.WARNING, "little_power_to_spare"
+    else:
+        outcome, reason = Outcome.COMPATIBLE, "enough_power"
+    return Verdict("power_supply_wattage", outcome, reason, values)
+
+
 def with_another_drive(build: Build, drive: Storage) -> Build:
     """The Build as it concerns one more drive: without drives that cannot compete for its slot."""
     m2 = {StorageConnection.M2, StorageConnection.M2_SATA}
@@ -313,29 +389,68 @@ def _text(number: int | None) -> str | None:
     return None if number is None else str(number)
 
 
-# Each Rule with the parts it compares. It applies only when all of them are present.
-RULES: list[tuple[Callable[[Build], Verdict], set[str]]] = [
-    (cpu_socket, {"cpu", "motherboard"}),
-    (bios_support, {"cpu", "motherboard"}),
-    (memory_type, {"memory", "motherboard"}),
-    (memory_fit, {"memory", "motherboard"}),
-    (storage_slots, {"storage", "motherboard"}),
-    (motherboard_size, {"motherboard", "case"}),
-    (cooler_socket, {"cpu", "cooler"}),
-    (cooler_size, {"cooler", "case"}),
-]
+@dataclass(frozen=True)
+class Rule:
+    judge: Callable[[Build], Verdict]
+    # It applies only when all of these are present, and one of `any_of` if there are any.
+    compared: Set[str]
+    any_of: Set[str] = frozenset()
+
+    def applies_to(self, build: Build) -> bool:
+        return all(getattr(build, part) for part in self.compared) and (
+            not self.any_of or any(getattr(build, part) for part in self.any_of)
+        )
+
+    def concerns(self, build: Build, part: str) -> bool:
+        """Whether its verdict has to do with the part, rather than only with the others.
+
+        If the others are Incompatible without it, it is only to blame when it would be without
+        them too.
+        """
+        if part not in self.compared | self.any_of:
+            return False
+        without_it = replace(build, **{part: None})
+        without_others = replace(build, **{other: None for other in self.any_of - {part}})
+        return not self._rules_out(without_it) or self._rules_out(without_others)
+
+    def _rules_out(self, build: Build) -> bool:
+        return self.applies_to(build) and self.judge(build).outcome == Outcome.INCOMPATIBLE
 
 
-def evaluate(build: Build, about: str | None = None) -> Evaluation | None:
+def rules(limits: Limits) -> list[Rule]:
+    return [
+        Rule(cpu_socket, {"cpu", "motherboard"}),
+        Rule(bios_support, {"cpu", "motherboard"}),
+        Rule(memory_type, {"memory", "motherboard"}),
+        Rule(memory_fit, {"memory", "motherboard"}),
+        Rule(storage_slots, {"storage", "motherboard"}),
+        Rule(motherboard_size, {"motherboard", "case"}),
+        Rule(
+            partial(graphics_card_length, tight_fit_mm=limits.tight_fit_mm),
+            {"graphics_card", "case"},
+        ),
+        Rule(cooler_socket, {"cpu", "cooler"}),
+        Rule(cooler_size, {"cooler", "case"}),
+        Rule(
+            partial(power_supply_wattage, margin_percent=limits.power_margin_percent),
+            {"power_supply"},
+            any_of={"cpu", "graphics_card"},
+        ),
+    ]
+
+
+def evaluate(
+    build: Build, limits: Limits = Limits(), about: str | None = None
+) -> Evaluation | None:
     """Every applicable Rule's verdict and the worst Outcome among them.
 
-    `about` names one part, to leave out Rules that only compare the others. None when no Rule
+    `about` names one part, to leave out problems that only concern the others. None when no Rule
     applies yet, which is not the same as Compatible.
     """
     verdicts = [
-        rule(build)
-        for rule, compared in RULES
-        if all(getattr(build, part) for part in compared) and (about is None or about in compared)
+        rule.judge(build)
+        for rule in rules(limits)
+        if rule.applies_to(build) and (about is None or rule.concerns(build, about))
     ]
     if not verdicts:
         return None
@@ -344,8 +459,29 @@ def evaluate(build: Build, about: str | None = None) -> Evaluation | None:
 
 
 def reminders(build: Build) -> list[Reminder]:
-    if not build.cpu or build.cooler or build.cpu.cooler_included:
+    if not build.cpu:
         return []
-    if build.cpu.cooler_included is None:
-        return [Reminder.COOLER_MAY_BE_NEEDED]
-    return [Reminder.NO_COOLER]
+    found = []
+    if not build.cooler and not build.cpu.cooler_included:
+        unknown = build.cpu.cooler_included is None
+        found.append(Reminder.COOLER_MAY_BE_NEEDED if unknown else Reminder.NO_COOLER)
+    if not build.graphics_card and not build.cpu.integrated_graphics:
+        unknown = build.cpu.integrated_graphics is None
+        found.append(
+            Reminder.GRAPHICS_CARD_MAY_BE_NEEDED if unknown else Reminder.NO_DISPLAY_OUTPUT
+        )
+    return found
+
+
+def missing_parts(build: Build) -> list[str]:
+    """The parts still to choose, without a cooler or graphics card that the CPU makes optional."""
+    optional = set()
+    if build.cpu and build.cpu.cooler_included:
+        optional.add("cooler")
+    if build.cpu and build.cpu.integrated_graphics:
+        optional.add("graphics_card")
+    return [
+        part.name
+        for part in fields(Build)
+        if not getattr(build, part.name) and part.name not in optional
+    ]

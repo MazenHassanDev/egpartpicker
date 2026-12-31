@@ -52,6 +52,10 @@ _Avoid_: Approval, moderation
 A user's selection of Products intended to form one PC. It may be incomplete or have compatibility problems.
 _Avoid_: Configuration, rig, prebuilt
 
+**Missing category**:
+A category that a Build still needs a Product from. A cooler or graphics card is not missing when the CPU is known to come with a cooler or integrated graphics.
+_Avoid_: Reminder (a separate note, which explains what a Build seems to lack)
+
 ### Compatibility
 
 **Rule**:

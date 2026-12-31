@@ -2,6 +2,8 @@
 
 import pytest
 
+from compatibility import Limits
+
 pytestmark = pytest.mark.django_db
 
 
@@ -62,7 +64,9 @@ def test_an_incomplete_build_has_no_outcome(client, ryzen_7600):
         "cpu": None,
         "motherboard": None,
         "memory": None,
+        "graphics_card": None,
         "storage": [],
+        "power_supply": None,
         "case": None,
         "cooler": None,
     }
@@ -306,7 +310,7 @@ def test_a_liquid_cooler_is_judged_by_its_radiator(client, catalog):
     [("false", ["no_cooler"]), ("", ["cooler_may_be_needed"]), ("true", [])],
 )
 def test_a_build_without_a_cooler_has_a_reminder(client, catalog, cooler_included, expected):
-    cpu = catalog("cpu", "CPU", cooler_included=cooler_included)
+    cpu = catalog("cpu", "CPU", cooler_included=cooler_included, integrated_graphics="true")
     cooler = catalog("cooler", "Cooler")
 
     without = client.get(f"/api/build?cpu={cpu}").json()
@@ -315,6 +319,100 @@ def test_a_build_without_a_cooler_has_a_reminder(client, catalog, cooler_include
     assert without["reminders"] == expected
     assert without["compatibility"] is None
     assert with_cooler["reminders"] == []
+
+
+@pytest.fixture
+def limits(settings):
+    settings.COMPATIBILITY_LIMITS = Limits(tight_fit_mm=20, power_margin_percent=50)
+
+
+def test_a_graphics_card_and_power_supply_are_judged_with_the_configured_limits(
+    client, catalog, limits
+):
+    parts = {
+        "cpu": catalog("cpu", "CPU", tdp_watts="125", integrated_graphics="false"),
+        "graphics_card": catalog("graphics_card", "Card", length_mm="315", power_watts="300"),
+        "power_supply": catalog("power_supply", "Supply", capacity_watts="700"),
+        "case": catalog("case", "Case", max_graphics_card_mm="330"),
+    }
+
+    build = client.get("/api/build", parts).json()
+
+    assert {category: build["parts"][category]["id"] for category in parts} == parts
+    assert build["compatibility"] == {
+        "outcome": "warning",
+        "verdicts": [
+            {
+                "rule": "graphics_card_length",
+                "outcome": "warning",
+                "reason": "graphics_card_fits_tightly",
+                "values": {"length_mm": "315", "max_graphics_card_mm": "330"},
+            },
+            {
+                "rule": "power_supply_wattage",
+                "outcome": "warning",
+                "reason": "little_power_to_spare",
+                "values": {
+                    "capacity_watts": "700",
+                    "estimated_watts": "500",
+                    "recommended_watts": "750",
+                },
+            },
+        ],
+    }
+
+
+def test_listed_graphics_cards_are_judged_with_the_configured_limits(client, catalog, limits):
+    case = catalog("case", "Case", max_graphics_card_mm="330")
+    for name, length in [("Short", "310"), ("Tight", "311"), ("Long", "331"), ("Blank", "")]:
+        catalog("graphics_card", name, length_mm=length)
+
+    cards = client.get(f"/api/products?category=graphics_card&case={case}").json()
+
+    assert {card["name"]: card["compatibility"]["outcome"] for card in cards} == {
+        "Short": "compatible",
+        "Tight": "warning",
+        "Long": "incompatible",
+        "Blank": "unknown",
+    }
+
+
+@pytest.mark.parametrize(
+    ("integrated_graphics", "expected"),
+    [("false", ["no_display_output"]), ("", ["graphics_card_may_be_needed"]), ("true", [])],
+)
+def test_a_build_that_cannot_produce_a_picture_has_a_reminder(
+    client, catalog, integrated_graphics, expected
+):
+    cpu = catalog("cpu", "CPU", integrated_graphics=integrated_graphics, cooler_included="true")
+    card = catalog("graphics_card", "Card")
+
+    without = client.get(f"/api/build?cpu={cpu}").json()
+    with_card = client.get(f"/api/build?cpu={cpu}&graphics_card={card}").json()
+
+    assert without["reminders"] == expected
+    assert without["compatibility"] is None
+    assert with_card["reminders"] == []
+
+
+def test_a_build_names_the_categories_still_missing(client, catalog):
+    cpu = catalog("cpu", "CPU", cooler_included="true", integrated_graphics="false")
+    drive = catalog("storage", "990 PRO")
+
+    empty = client.get("/api/build").json()
+    started = client.get(f"/api/build?cpu={cpu}&storage={drive}&memory=999").json()
+
+    assert empty["missing"] == [
+        "cpu",
+        "motherboard",
+        "memory",
+        "graphics_card",
+        "storage",
+        "power_supply",
+        "case",
+        "cooler",
+    ]
+    assert started["missing"] == ["motherboard", "memory", "graphics_card", "power_supply", "case"]
 
 
 def test_judging_more_coolers_takes_no_more_queries(
