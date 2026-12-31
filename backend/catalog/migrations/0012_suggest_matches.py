@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("catalog", "0010_graphics_cards_and_power_supplies"),
+        ("catalog", "0011_shared_builds"),
     ]
 
     operations = [
