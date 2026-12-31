@@ -106,7 +106,7 @@ if MISSED_CRAWLS_BEFORE_UNAVAILABLE < 1:
 
 # How many new Listings may be opened for a part number each day, at each Retailer. Opening
 # thousands in one go could get us blocked.
-LISTINGS_OPENED_PER_DAY = int(os.environ.get("LISTINGS_OPENED_PER_DAY", "300"))
+LISTINGS_OPENED_PER_DAY = int(os.environ.get("LISTINGS_OPENED_PER_DAY", "100"))
 if LISTINGS_OPENED_PER_DAY < 0:
     raise ImproperlyConfigured("LISTINGS_OPENED_PER_DAY cannot be negative.")
 

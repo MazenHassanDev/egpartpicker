@@ -72,13 +72,13 @@ docker compose exec backend python manage.py crawl el-badr
 
 This collects El Badr's CPU and motherboard Listings. In the admin, Listings shows each one with its latest price and stock, and Crawl failures shows what could not be read. The crawler follows `robots.txt` and waits at least 5 seconds between pages, so the first crawl takes about 45 minutes and later ones about 4. The first is longer because each new Listing is opened once to look for its part number.
 
-At most 300 new Listings are opened a day at each Retailer, because opening thousands in one go could get us blocked. All prices are still read every time; the part numbers that are left follow on later days.
+At most 100 new Listings are opened a day at each Retailer, because opening thousands in one go could get us blocked. All prices are still read every time; the part numbers that are left follow on later days.
 
 If the Retailer says it is busy, the crawl stops and records it. When it also says how long to wait, it is not contacted again before then, even if you run the command: that counts as a failed crawl. Retailers in the admin shows the time.
 
 ### Every day
 
-Without a name, the command crawls every Retailer in turn. Have a scheduler run `python manage.py crawl` once a day. With cron, for example, at 4 in the morning:
+Without a name, the command crawls every Retailer in turn. Have a scheduler run `python manage.py crawl` once a day, at night when Retailers are quiet. Do not run it repeatedly to try something out, because that could get us blocked; the tests use saved pages instead. With cron, for example, at 4 in the morning:
 
 ```
 0 4 * * * cd /path/to/egpartpicker && docker compose exec -T backend python manage.py crawl
@@ -97,7 +97,7 @@ An Offer becomes unavailable once enough successful crawls in a row have missed 
 | `SMTP_HOST`, `SMTP_PORT` | The mail server, which must support STARTTLS | `localhost`, `587` |
 | `SMTP_USER`, `SMTP_PASSWORD` | Its login | None |
 | `MISSED_CRAWLS_BEFORE_UNAVAILABLE` | How many successful crawls must miss a Listing, at least 1 | `3` |
-| `LISTINGS_OPENED_PER_DAY` | How many new Listings may be opened for a part number each day, at each Retailer | `300` |
+| `LISTINGS_OPENED_PER_DAY` | How many new Listings may be opened for a part number each day, at each Retailer. Raise it only if Retailers never say they are busy | `100` |
 
 ## Review Listings
 
