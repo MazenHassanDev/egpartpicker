@@ -73,9 +73,19 @@ export type Product = {
 
 export type Category = Product['category']
 
+/** What a Build costs, without delivery. */
+export type BuildPrice = {
+  /** In EGP, such as "11999.00". Null when no part has a price. */
+  total_egp: string | null
+  /** The one counted for each part: its cheapest in stock. Null when there is none. */
+  offers: Record<Category, Offer | null>
+  some_parts_unpriced: boolean
+}
+
 export type Build = {
   parts: Record<Category, Product | null>
   compatibility: Compatibility | null
+  price: BuildPrice
 }
 
 type Result<Data> =

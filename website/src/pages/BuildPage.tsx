@@ -1,9 +1,17 @@
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { type Category, type Compatibility, type Product, useBuild } from '../api'
+import {
+  type BuildPrice,
+  type Category,
+  type Compatibility,
+  type Offer,
+  type Product,
+  useBuild,
+} from '../api'
 import { BuildButton, RemoveButton } from '../BuildButtons'
 import { CATEGORIES, fullName } from '../catalog'
 import { useChosen } from '../chosen'
+import { Price, Time } from '../Offers'
 import { OutcomeLabel, Reason } from '../Verdicts'
 import { NoData } from './status'
 
@@ -24,9 +32,11 @@ export function BuildPage() {
               key={category}
               category={category}
               product={build.data.parts[category]}
+              offer={build.data.price.offers[category]}
               isChosen={chosen[category] !== undefined}
             />
           ))}
+          <PriceSection price={build.data.price} />
           <CompatibilitySection compatibility={build.data.compatibility} />
         </>
       )}
@@ -34,9 +44,15 @@ export function BuildPage() {
   )
 }
 
-type PartProps = { category: Category; product: Product | null; isChosen: boolean }
+type PartProps = {
+  category: Category
+  product: Product | null
+  /** The one its price comes from. */
+  offer: Offer | null
+  isChosen: boolean
+}
 
-function Part({ category, product, isChosen }: PartProps) {
+function Part({ category, product, offer, isChosen }: PartProps) {
   const { t } = useTranslation()
   const name = t(`part.${category}`)
   const heading = `part-${category}`
@@ -50,6 +66,7 @@ function Part({ category, product, isChosen }: PartProps) {
             <bdi>{fullName(product)}</bdi>
           </Link>{' '}
           <bdi>{product.part_number}</bdi>
+          <PartPrice product={product} offer={offer} />
         </>
       )}
       {!product && isChosen && <p>{t('build.no_longer_listed')}</p>}
@@ -63,6 +80,53 @@ function Part({ category, product, isChosen }: PartProps) {
           isChosen && <RemoveButton category={category} name={name} />
         )}
       </div>
+    </section>
+  )
+}
+
+function PartPrice({ product, offer }: { product: Product; offer: Offer | null }) {
+  const { t } = useTranslation()
+  if (!offer) {
+    const reason = product.offers.length === 0 ? 'offer.none' : 'build.price.not_in_stock'
+    return <p className="not-known">{t(reason)}</p>
+  }
+
+  return (
+    <p className="part-price">
+      <Price amount={offer.price_egp} />
+      <bdi>{offer.retailer}</bdi>
+      <span>
+        <Trans
+          i18nKey="build.price.last_checked"
+          components={{ time: <Time at={offer.checked_at} /> }}
+        />
+      </span>
+    </p>
+  )
+}
+
+function PriceSection({ price }: { price: BuildPrice }) {
+  const { t } = useTranslation()
+  return (
+    <section aria-labelledby="price">
+      <h2 id="price">{t('build.price.title')}</h2>
+      {price.total_egp !== null ? (
+        <>
+          <p className="total">
+            <Price amount={price.total_egp} />
+          </p>
+          {price.some_parts_unpriced && <p>{t('build.price.some_parts_unpriced')}</p>}
+        </>
+      ) : (
+        <p>
+          {t(
+            price.some_parts_unpriced
+              ? 'build.price.no_part_priced'
+              : 'build.price.nothing_to_price',
+          )}
+        </p>
+      )}
+      <p>{t('build.price.without_delivery')}</p>
     </section>
   )
 }
