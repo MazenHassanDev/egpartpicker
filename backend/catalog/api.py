@@ -47,6 +47,20 @@ class MotherboardSpecs(SocketedSpecs):
     sata_ports: int | None
 
 
+class MemorySpecs(Schema):
+    memory_type: str | None
+    modules: int | None
+    capacity_gb: int | None
+    speed_mts: int | None
+    cas_latency: int | None
+
+
+class StorageSpecs(Schema):
+    storage_type: str | None
+    connection: str | None
+    capacity_gb: int | None
+
+
 class VerdictOut(Schema):
     rule: str
     outcome: Outcome
@@ -100,24 +114,45 @@ class MotherboardOut(ProductBase):
     specs: MotherboardSpecs
 
 
-ProductOut = Annotated[CpuOut | MotherboardOut, Field(discriminator="category")]
+class MemoryOut(ProductBase):
+    category: Literal["memory"]
+    specs: MemorySpecs
+
+
+class StorageOut(ProductBase):
+    category: Literal["storage"]
+    specs: StorageSpecs
+
+
+ProductOut = Annotated[
+    CpuOut | MotherboardOut | MemoryOut | StorageOut, Field(discriminator="category")
+]
 
 
 class ChosenParts(Schema):
-    """The id of the Product chosen for each category of a Build."""
+    """The id of the Product chosen for each category of a Build.
+
+    Repeat `storage` for each drive, including two of the same Product.
+    """
 
     cpu: int | None = None
     motherboard: int | None = None
+    memory: int | None = None
+    storage: list[int] = []
 
 
 class PartsOut(Schema):
     cpu: CpuOut | None
     motherboard: MotherboardOut | None
+    memory: MemoryOut | None
+    storage: list[StorageOut | None]
 
 
 class CountedOffers(Schema):
     cpu: OfferOut | None
     motherboard: OfferOut | None
+    memory: OfferOut | None
+    storage: list[OfferOut | None]
 
 
 class PriceOut(Schema):
@@ -142,8 +177,10 @@ class BuildOut(Schema):
 def list_products(request, category: Category, chosen: Query[ChosenParts]):
     """Every Product in a category. A spec that is null is not known.
 
-    Given the parts of a Build, each Product says how it would do in that Build. `compatibility`
-    is null when there is nothing to compare it with.
+    Given the parts of a Build, each Product says how it would do in that Build, leaving out
+    problems that only concern other parts. It takes the place of the chosen Product of its
+    category, but a storage drive is added to those chosen. `compatibility` is null when there is
+    nothing to compare it with.
     """
     products = list(products_with_offers(category))
     evaluations = evaluate_each(category, products, find_parts(chosen.dict()))
@@ -164,7 +201,8 @@ def get_build(request, chosen: Query[ChosenParts]):
     """A Build's Products, whether they work together, and what they cost.
 
     `compatibility` is null until there are Products to compare. A part is null when none is
-    chosen or the chosen Product no longer exists.
+    chosen or the chosen Product no longer exists. Storage drives, and their Offers, are in the
+    order they were asked for.
     """
     parts = find_parts(chosen.dict())
     return {"parts": parts, "compatibility": evaluate(parts), "price": price(parts)}

@@ -2,7 +2,7 @@ import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
 import { afterEach, describe, expect, test } from 'vitest'
-import { b650, publicApiIsDown, publicApiReturns, ryzen, visit } from './test/website'
+import { b650, fury, publicApiIsDown, publicApiReturns, ryzen, ssd, visit } from './test/website'
 
 /** The value shown next to a spec's label. */
 async function spec(label: string) {
@@ -28,6 +28,20 @@ describe('browsing', () => {
 
     expect(await screen.findByRole('heading', { name: 'Motherboards' })).toBeVisible()
     expect(await screen.findByRole('link', { name: 'MSI PRO B650M-A WIFI' })).toBeVisible()
+  })
+
+  test('memory and storage can be opened from the home page', async () => {
+    publicApiReturns({
+      '/api/products?category=memory': [fury],
+      '/api/products?category=storage': [ssd],
+    })
+    const visitor = userEvent.setup()
+    visit('/')
+
+    await visitor.click(screen.getAllByRole('link', { name: 'Memory' })[0])
+    expect(await screen.findByRole('link', { name: 'Kingston FURY Beast 32GB' })).toBeVisible()
+    await visitor.click(screen.getByRole('link', { name: 'Storage' }))
+    expect(await screen.findByRole('link', { name: 'Samsung 990 PRO 2TB' })).toBeVisible()
   })
 
   test('variants with the same name are told apart by part number', async () => {
@@ -57,6 +71,19 @@ describe('specs', () => {
     expect(await spec('TDP')).toHaveTextContent('65 W')
     expect(await spec('Integrated graphics')).toHaveTextContent('Yes')
     expect(await spec('Cooler included')).toHaveTextContent('No')
+  })
+
+  test('of memory and storage are shown with their units', async () => {
+    publicApiReturns({ '/api/products/5': fury, '/api/products/6': ssd })
+    const { unmount } = visit('/products/5')
+    expect(await spec('Capacity')).toHaveTextContent('32 GB')
+    expect(await spec('Speed')).toHaveTextContent('6,000 MT/s')
+    expect(await spec('Modules')).toHaveTextContent(/^2$/)
+    unmount()
+
+    visit('/products/6')
+    expect(await spec('Connection')).toHaveTextContent('M.2')
+    expect(await spec('Capacity')).toHaveTextContent('2,000 GB')
   })
 
   test('that are missing are shown as not known, unlike zero', async () => {

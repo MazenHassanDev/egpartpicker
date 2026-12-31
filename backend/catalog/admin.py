@@ -15,12 +15,14 @@ from .models import (
     CrawlFailure,
     Listing,
     ListingReview,
+    Memory,
     Motherboard,
     PriceCheck,
     Product,
     Retailer,
     ReviewDecision,
     Socket,
+    Storage,
 )
 
 admin.site.site_header = "Egypt PC Part Picker"
@@ -30,11 +32,9 @@ admin.site.register([Socket, CpuGeneration])
 FROM_LISTING = "from_listing"
 
 
-@admin.register(Cpu)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ["name", "manufacturer", "part_number", "socket"]
-    list_filter = ["manufacturer", "socket"]
-    list_select_related = ["socket"]
+    list_display = ["name", "manufacturer", "part_number"]
+    list_filter = ["manufacturer"]
     search_fields = ["name", "manufacturer", "part_number"]
 
     def get_fieldsets(self, request, obj=None):
@@ -98,13 +98,36 @@ def known_details(listing):
     return {"manufacturer": manufacturer, "name": name, "part_number": listing.part_number}
 
 
+@admin.register(Memory)
+class MemoryAdmin(ProductAdmin):
+    list_display = [*ProductAdmin.list_display, "memory_type", "capacity_gb"]
+    list_filter = [*ProductAdmin.list_filter, "memory_type"]
+
+
+@admin.register(Storage)
+class StorageAdmin(ProductAdmin):
+    list_display = [*ProductAdmin.list_display, "connection", "capacity_gb"]
+    list_filter = [*ProductAdmin.list_filter, "connection"]
+
+
+class SocketedAdmin(ProductAdmin):
+    list_display = [*ProductAdmin.list_display, "socket"]
+    list_filter = [*ProductAdmin.list_filter, "socket"]
+    list_select_related = ["socket"]
+
+
+@admin.register(Cpu)
+class CpuAdmin(SocketedAdmin):
+    pass
+
+
 class BiosSupportInline(admin.TabularInline):
     model = BiosSupport
     extra = 0
 
 
 @admin.register(Motherboard)
-class MotherboardAdmin(ProductAdmin):
+class MotherboardAdmin(SocketedAdmin):
     inlines = [BiosSupportInline]
 
 

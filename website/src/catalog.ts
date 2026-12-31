@@ -1,4 +1,12 @@
-import type { Category, CpuSpec, MotherboardSpec, Product, SpecName } from './api'
+import type {
+  Category,
+  CpuSpec,
+  MemorySpec,
+  MotherboardSpec,
+  Product,
+  SpecName,
+  StorageSpec,
+} from './api'
 
 /** The specs of each category in display order. `summary` specs also appear in the category's list. */
 export const CATALOG: Record<Category, { specs: SpecName[]; summary: SpecName[] }> = {
@@ -29,9 +37,26 @@ export const CATALOG: Record<Category, { specs: SpecName[]; summary: SpecName[] 
     ] satisfies MotherboardSpec[],
     summary: ['socket', 'form_factor', 'memory_type'] satisfies MotherboardSpec[],
   },
+  memory: {
+    specs: [
+      'memory_type',
+      'capacity_gb',
+      'modules',
+      'speed_mts',
+      'cas_latency',
+    ] satisfies MemorySpec[],
+    summary: ['memory_type', 'capacity_gb', 'modules', 'speed_mts'] satisfies MemorySpec[],
+  },
+  storage: {
+    specs: ['storage_type', 'connection', 'capacity_gb'] satisfies StorageSpec[],
+    summary: ['storage_type', 'connection', 'capacity_gb'] satisfies StorageSpec[],
+  },
 }
 
 export const CATEGORIES = Object.keys(CATALOG) as Category[]
+
+/** Whether a Build can hold more than one Product of the category. */
+export const allowsSeveral = (category: Category): category is 'storage' => category === 'storage'
 
 export const isCategory = (value: string | undefined): value is Category =>
   CATEGORIES.some((category) => category === value)
