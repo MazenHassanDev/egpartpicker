@@ -2,15 +2,19 @@
 
 from dataclasses import replace
 
+from django.db.models import Prefetch
+
 import compatibility
 
-from .models import Category, Cpu, Motherboard, Product
+from .models import Category, Cpu, Listing, Motherboard, Product
+
+OFFERS = Prefetch("listings", queryset=Listing.objects.offers(), to_attr="offers")
 
 # Everything the API shows and the engine needs, without a query per Product.
 PRODUCTS = {
-    Category.CPU: Cpu.objects.select_related("socket", "generation"),
+    Category.CPU: Cpu.objects.select_related("socket", "generation").prefetch_related(OFFERS),
     Category.MOTHERBOARD: Motherboard.objects.select_related("socket").prefetch_related(
-        "bios_support__generation"
+        "bios_support__generation", OFFERS
     ),
 }
 

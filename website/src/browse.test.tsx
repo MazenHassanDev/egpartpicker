@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
 import { afterEach, describe, expect, test } from 'vitest'
@@ -65,6 +65,53 @@ describe('specs', () => {
 
     expect(await spec('Maximum memory')).toHaveTextContent('Not known')
     expect(await spec('SATA ports')).toHaveTextContent(/^0$/)
+  })
+})
+
+describe('Offers', () => {
+  const offer = {
+    retailer: 'El Badr',
+    price_egp: '12999.00',
+    in_stock: true,
+    checked_at: '2026-12-30T10:00:00Z',
+    url: 'https://elbadrgroupeg.store/amd-ryzen-5-7600',
+  }
+  const offerFrom = async (retailer: string) =>
+    within(await screen.findByRole('row', { name: new RegExp(retailer) }))
+
+  test('show the Retailer, price, stock and when they were checked, and lead to its page', async () => {
+    publicApiReturns({ '/api/products/1': { ...ryzen, offers: [offer] } })
+    visit('/products/1')
+
+    const row = await offerFrom('El Badr')
+    expect(row.getByRole('cell', { name: /^EGP\s12,999$/ })).toBeVisible()
+    expect(row.getByRole('cell', { name: 'In stock' })).toBeVisible()
+    const checked = row.getByText(/Dec 30, 2026/)
+    expect(checked).toHaveAttribute('datetime', '2026-12-30T10:00:00Z')
+    expect(row.getByRole('link', { name: 'View at El Badr' })).toHaveAttribute('href', offer.url)
+  })
+
+  test('that are out of stock say so, with or without a price', async () => {
+    const offers = [
+      { ...offer, price_egp: '12999.50', in_stock: false },
+      { ...offer, retailer: 'Another', url: 'https://example.com/1', price_egp: null, in_stock: false },
+    ]
+    publicApiReturns({ '/api/products/1': { ...ryzen, offers } })
+    visit('/products/1')
+
+    const priced = await offerFrom('El Badr')
+    expect(priced.getByRole('cell', { name: /^EGP\s12,999\.50$/ })).toBeVisible()
+    expect(priced.getByRole('cell', { name: 'Out of stock' })).toBeVisible()
+    const unpriced = await offerFrom('Another')
+    expect(unpriced.getByRole('cell', { name: 'No price shown' })).toBeVisible()
+  })
+
+  test('that do not exist yet are not presented as out of stock', async () => {
+    publicApiReturns({ '/api/products/1': ryzen })
+    visit('/products/1')
+
+    expect(await screen.findByText('We have no prices for this Product yet.')).toBeVisible()
+    expect(screen.queryByText('Out of stock')).not.toBeInTheDocument()
   })
 })
 

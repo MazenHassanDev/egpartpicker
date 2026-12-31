@@ -36,6 +36,10 @@ _Avoid_: Check (on its own), price history entry
 A human-approved link stating that a Listing is selling a particular Product. A Listing without one never produces an Offer.
 _Avoid_: Mapping, guess
 
+**Review decision**:
+The maintainer's choice to match a Listing, ignore it, or return it to the review queue. Every one is kept with its time, and the latest applies.
+_Avoid_: Approval, moderation
+
 **Build**:
 A user's selection of Products intended to form one PC. It may be incomplete or have compatibility problems.
 _Avoid_: Configuration, rig, prebuilt

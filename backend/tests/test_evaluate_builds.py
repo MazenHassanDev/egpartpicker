@@ -123,6 +123,7 @@ def test_judging_more_products_takes_no_more_queries(
     for name in ("One", "Two", "Three"):
         catalog("motherboard", name, socket="AM5", bios_support=supported)
 
-    # The Build's CPU, the motherboards, their BIOS support, and its CPU generations.
-    with django_assert_num_queries(4):
+    # The Build's CPU and its Offers, then the motherboards, their BIOS support, its CPU
+    # generations, and the motherboards' Offers.
+    with django_assert_num_queries(6):
         assert len(client.get(url).json()) == 3

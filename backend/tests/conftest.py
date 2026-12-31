@@ -1,6 +1,10 @@
+import re
+
 import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
+
+from .el_badr_site import el_badr_site
 
 REQUIRED = {
     "cpu": {"manufacturer": "AMD", "name": "Ryzen 5 7600", "part_number": "100-100001015BOX"},
@@ -38,8 +42,10 @@ class Maintainer:
 
     def form_values(self, category, product_id):
         """What the edit screen currently shows."""
-        page = self.browser.get(f"/admin/catalog/{category}/{product_id}/change/")
-        form = page.context["adminform"].form
+        return self._form_values(f"/admin/catalog/{category}/{product_id}/change/")
+
+    def _form_values(self, url):
+        form = self.browser.get(url).context["adminform"].form
         return {
             name: "" if (value := form[name].value()) is None else value for name in form.fields
         }
@@ -47,6 +53,69 @@ class Maintainer:
     def listings(self):
         """The rows of the Listings screen."""
         return self._rows("listing")
+
+    def review_queue(self, **filters):
+        """The rows of the review queue. It shows Listings awaiting review unless told otherwise."""
+        return self._rows("listingreview", filters)
+
+    def review(self, listing, **decision):
+        """Give the Product to match by part number, or ignored=True. With neither, it is undone."""
+        response = self.submit_review(listing, **decision)
+        assert response.status_code == 302, response.context["errors"]
+
+    def submit_review(self, listing, product=None, ignored=False):
+        url = self._review_url(listing)
+        page = self.browser.get(url).context
+        fields = {}
+        if product:
+            fields["product"] = self._option_value(page["adminform"].form, "product", product)
+        if ignored:
+            fields["ignored"] = "on"
+        for inline in page["inline_admin_formsets"]:
+            management = inline.formset.management_form
+            fields |= {management.add_prefix(k): v for k, v in management.initial.items()}
+        return self.browser.post(url, fields)
+
+    def ignore_together(self, listings):
+        """Ignores several Listings from the list itself."""
+        response = self.browser.post(
+            "/admin/catalog/listingreview/",
+            {"action": "ignore", "_selected_action": [listing.pk for listing in listings]},
+        )
+        assert response.status_code == 302
+
+    def new_product_from(self, listing):
+        """What the form shows when creating a Product from a Listing."""
+        return self._form_values(self._new_product_url(listing))
+
+    def add_product_from(self, listing, **fields):
+        response = self.submit_new_product_from(listing, **fields)
+        assert response.status_code == 302, response.context["errors"]
+        return response
+
+    def submit_new_product_from(self, listing, **fields):
+        url = self._new_product_url(listing)
+        return self._submit(url, self._form_values(url) | fields)
+
+    def _new_product_url(self, listing):
+        """Where the link on the review screen leads."""
+        page = self.browser.get(self._review_url(listing)).content.decode()
+        [url] = re.findall(r'href="(/admin/catalog/\w+/add/\?[^"]+)"', page)
+        return url
+
+    def decisions(self, listing):
+        """Every decision about a Listing, newest first."""
+        page = self.browser.get(self._review_url(listing))
+        [decisions] = page.context["inline_admin_formsets"]
+        return [form.instance for form in decisions.formset.forms]
+
+    def products_to_match(self, listing):
+        """The Products offered as a Match for this Listing."""
+        form = self.browser.get(self._review_url(listing)).context["adminform"].form
+        return [str(label) for value, label in form.fields["product"].choices if value]
+
+    def _review_url(self, listing):
+        return f"/admin/catalog/listingreview/{listing.pk}/change/"
 
     def crawl_failures(self):
         return self._rows("crawlfailure")
@@ -57,8 +126,8 @@ class Maintainer:
         [checks] = page.context["inline_admin_formsets"]
         return [form.instance for form in checks.formset.forms]
 
-    def _rows(self, model):
-        page = self.browser.get(f"/admin/catalog/{model}/")
+    def _rows(self, model, filters=None):
+        page = self.browser.get(f"/admin/catalog/{model}/", filters)
         assert page.status_code == 200
         return list(page.context["cl"].result_list)
 
@@ -85,9 +154,13 @@ class Maintainer:
         return self.browser.post(url, fields)
 
     def _option_value(self, form, field, label):
-        """The submitted value behind a dropdown label."""
+        """The submitted value behind a dropdown label, or a Product's part number."""
         choices = form.fields[field].choices
-        values = {str(value) for value, text in choices if label in (text, str(value))}
+        values = {
+            str(value)
+            for value, text in choices
+            if label in (text, str(value)) or str(text).endswith(f"({label})")
+        }
         assert len(values) == 1, f"{label!r} is not one option of {field}"
         return values.pop()
 
@@ -95,3 +168,8 @@ class Maintainer:
 @pytest.fixture
 def maintainer(db):
     return Maintainer()
+
+
+@pytest.fixture
+def el_badr():
+    return el_badr_site()

@@ -29,6 +29,7 @@ export const ryzen = {
   manufacturer: 'AMD',
   name: 'Ryzen 5 7600',
   part_number: '100-100001015BOX',
+  offers: [],
   specs: {
     socket: 'AM5',
     generation: 'Ryzen 7000',
@@ -48,6 +49,7 @@ export const b650 = {
   manufacturer: 'MSI',
   name: 'PRO B650M-A WIFI',
   part_number: '7D77-001R',
+  offers: [],
   specs: {
     socket: 'AM5',
     motherboard_chipset: 'B650',

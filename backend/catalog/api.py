@@ -1,3 +1,5 @@
+from datetime import datetime
+from decimal import Decimal
 from typing import Annotated, Literal
 
 from django.shortcuts import get_object_or_404
@@ -56,11 +58,26 @@ class CompatibilityOut(Schema):
     verdicts: list[VerdictOut]
 
 
+class OfferOut(Schema):
+    """One Retailer's price and stock, as they were at `checked_at`.
+
+    `price_egp` is null when an out-of-stock Listing shows no real price.
+    """
+
+    retailer: str = Field(alias="retailer.name")
+    price_egp: Decimal | None
+    in_stock: bool
+    checked_at: datetime = Field(alias="last_checked_at")
+    url: str
+
+
 class ProductBase(Schema):
     id: int
     manufacturer: str
     name: str
     part_number: str
+    # Those in stock first, then the cheapest.
+    offers: list[OfferOut]
     # Only filled in when listing Products for a Build.
     compatibility: CompatibilityOut | None = None
 
