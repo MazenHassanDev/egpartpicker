@@ -61,7 +61,7 @@ def evaluate_each(
 
 def _with(build, category, part):
     if category == Category.STORAGE:
-        return replace(build, storage=[*build.storage, part])
+        return compatibility.with_another_drive(build, part)
     return replace(build, **{category.value: part})
 
 

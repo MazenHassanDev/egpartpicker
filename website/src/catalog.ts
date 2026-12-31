@@ -55,6 +55,9 @@ export const CATALOG: Record<Category, { specs: SpecName[]; summary: SpecName[] 
 
 export const CATEGORIES = Object.keys(CATALOG) as Category[]
 
+/** Whether a Build can hold more than one Product of the category. */
+export const allowsSeveral = (category: Category): category is 'storage' => category === 'storage'
+
 export const isCategory = (value: string | undefined): value is Category =>
   CATEGORIES.some((category) => category === value)
 

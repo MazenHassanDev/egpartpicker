@@ -62,8 +62,9 @@ class StorageType(models.TextChoices):
 
 
 class StorageConnection(models.TextChoices):
-    M2 = EngineConnection.M2, "M.2 slot"
-    SATA = EngineConnection.SATA, "SATA port"
+    M2 = EngineConnection.M2, "M.2 (NVMe)"
+    M2_SATA = EngineConnection.M2_SATA, "M.2 (SATA)"
+    SATA = EngineConnection.SATA, "SATA cable"
 
 
 class Product(models.Model):
@@ -176,8 +177,7 @@ class Storage(Product):
         models.CharField,
         max_length=10,
         choices=StorageConnection,
-        help_text="What the drive takes up on the motherboard. Leave blank for an M.2 drive that "
-        "uses SATA, because many M.2 slots do not support one.",
+        help_text="How the drive attaches to the motherboard. An M.2 drive can use NVMe or SATA.",
     )
     capacity_gb = positive_number("capacity (GB)", help_text="Such as 1000 for 1 TB.")
 

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import type { Category, Product } from './api'
-import { fullName } from './catalog'
+import { allowsSeveral, fullName } from './catalog'
 import { add, idsIn, remove, useChosen } from './chosen'
 
 /**
@@ -17,12 +17,12 @@ export function BuildButton({ product }: { product: Product }) {
   const isChosen = ids.includes(id)
 
   const removeButton = isChosen && <RemoveButton category={category} id={id} name={name} />
-  if (isChosen && category !== 'storage') return removeButton
+  if (isChosen && !allowsSeveral(category)) return removeButton
 
   const action = t(
     isChosen
       ? 'build.add_another'
-      : ids.length === 0 || category === 'storage'
+      : ids.length === 0 || allowsSeveral(category)
         ? 'build.add'
         : 'build.replace_with',
   )

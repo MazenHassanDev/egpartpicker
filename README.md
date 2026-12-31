@@ -37,7 +37,7 @@ In the admin, add a CPU, motherboard, memory kit or storage drive. Leave a spec 
 
 To check BIOS support, give each CPU a generation (create them under CPU generations), then list the generations a motherboard supports, and those it never will, at the bottom of its page. A generation that is not listed is Unknown.
 
-A memory kit's capacity is that of the whole kit. For a storage drive, Connection is what it takes up on the motherboard. Leave it blank for an M.2 drive that uses SATA: many M.2 slots do not support one, so it is Unknown.
+A memory kit's capacity is that of the whole kit. An M.2 drive that uses SATA is always at best Unknown, because many M.2 slots do not support one and we do not record which do.
 
 ## Compatibility
 

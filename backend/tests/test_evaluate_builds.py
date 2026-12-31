@@ -212,6 +212,26 @@ def test_a_listed_drive_is_judged_in_addition_to_those_in_the_build(client, cata
     }
 
 
+def test_a_listed_drive_is_not_blamed_for_drives_that_use_other_slots(client, catalog):
+    board = catalog("motherboard", "PRO B650M-A WIFI", m2_slots="1", sata_ports="1")
+    chosen = catalog("storage", "990 PRO", connection="M.2")
+    catalog("storage", "870 EVO", connection="SATA")
+    catalog("storage", "860 EVO M.2", connection="M.2 SATA")
+    catalog("storage", "Not recorded")
+
+    # Two M.2 drives are already one too many.
+    products = client.get(
+        f"/api/products?category=storage&motherboard={board}&storage={chosen}&storage={chosen}"
+    ).json()
+
+    assert {product["name"]: product["compatibility"]["outcome"] for product in products} == {
+        "990 PRO": "incompatible",
+        "860 EVO M.2": "incompatible",
+        "870 EVO": "compatible",
+        "Not recorded": "unknown",
+    }
+
+
 def test_a_listed_motherboard_is_judged_with_every_drive(client, catalog):
     drives = [catalog("storage", name, connection="M.2") for name in ("990 PRO", "990 EVO")]
     catalog("motherboard", "One slot", m2_slots="1")

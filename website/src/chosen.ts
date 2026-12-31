@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Category } from './api'
-import { CATEGORIES } from './catalog'
+import { allowsSeveral, CATEGORIES } from './catalog'
 
 /** The ids of the Products in the visitor's Build. The same storage drive may be there twice. */
 export type Chosen = Partial<Record<Exclude<Category, 'storage'>, number>> & { storage?: number[] }
@@ -38,7 +38,7 @@ function parse(saved: string | null): Chosen {
     return Object.fromEntries(
       CATEGORIES.flatMap((category) => {
         const ids = [value?.[category]].flat().filter(Number.isSafeInteger)
-        return ids.length ? [[category, category === 'storage' ? ids : ids[0]]] : []
+        return ids.length ? [[category, allowsSeveral(category) ? ids : ids[0]]] : []
       }),
     )
   } catch {
@@ -49,7 +49,7 @@ function parse(saved: string | null): Chosen {
 /** Puts a Product in the Build: one more storage drive, or in place of any other category's. */
 export function add(category: Category, id: number) {
   save((chosen) =>
-    category === 'storage'
+    allowsSeveral(category)
       ? { ...chosen, storage: [...idsIn(chosen, category), id] }
       : { ...chosen, [category]: id },
   )
@@ -61,7 +61,7 @@ export function remove(category: Category, id: number) {
     const ids = idsIn(chosen, category)
     const position = ids.indexOf(id)
     const kept = ids.filter((_, index) => index !== position)
-    return { ...chosen, [category]: category === 'storage' ? kept : kept[0] }
+    return { ...chosen, [category]: allowsSeveral(category) ? kept : kept[0] }
   })
 }
 

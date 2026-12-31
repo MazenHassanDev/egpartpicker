@@ -110,11 +110,15 @@ class StorageAdmin(ProductAdmin):
     list_filter = [*ProductAdmin.list_filter, "connection"]
 
 
-@admin.register(Cpu)
 class SocketedAdmin(ProductAdmin):
     list_display = [*ProductAdmin.list_display, "socket"]
     list_filter = [*ProductAdmin.list_filter, "socket"]
     list_select_related = ["socket"]
+
+
+@admin.register(Cpu)
+class CpuAdmin(SocketedAdmin):
+    pass
 
 
 class BiosSupportInline(admin.TabularInline):

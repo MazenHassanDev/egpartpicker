@@ -5,7 +5,7 @@ reason codes and values, never sentences: putting them into words is the website
 """
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
 
@@ -34,6 +34,8 @@ class StorageConnection(StrEnum):
     """What a storage drive takes up on the motherboard."""
 
     M2 = "M.2"
+    # An M.2 drive that uses SATA. Many M.2 slots do not support one.
+    M2_SATA = "M.2 SATA"
     SATA = "SATA"
 
 
@@ -159,7 +161,8 @@ def memory_fit(build: Build) -> Verdict:
 
 def storage_slots(build: Build) -> Verdict:
     connections = [drive.connection for drive in build.storage]
-    m2_drives = connections.count(StorageConnection.M2)
+    m2_sata_drives = connections.count(StorageConnection.M2_SATA)
+    m2_drives = connections.count(StorageConnection.M2) + m2_sata_drives
     sata_drives = connections.count(StorageConnection.SATA)
     m2_slots, sata_ports = build.motherboard.m2_slots, build.motherboard.sata_ports
     values = {
@@ -175,11 +178,22 @@ def storage_slots(build: Build) -> Verdict:
             outcome, reason = Outcome.INCOMPATIBLE, "not_enough_m2_slots"
         case _, True:
             outcome, reason = Outcome.INCOMPATIBLE, "not_enough_sata_ports"
+        case False, False if m2_sata_drives and None not in connections:
+            # Nobody records which M.2 slots support SATA.
+            outcome, reason = Outcome.UNKNOWN, "m2_sata_support_unknown"
         case False, False if None not in connections:
             outcome, reason = Outcome.COMPATIBLE, "storage_fits"
         case _:
             outcome, reason = Outcome.UNKNOWN, "storage_slots_unknown"
     return Verdict("storage_slots", outcome, reason, values)
+
+
+def with_another_drive(build: Build, drive: Storage) -> Build:
+    """The Build as it concerns one more drive: without drives that cannot compete for its slot."""
+    m2 = {StorageConnection.M2, StorageConnection.M2_SATA}
+    competing = m2 if drive.connection in m2 else {drive.connection}
+    others = [other for other in build.storage if other.connection in competing | {None}]
+    return replace(build, storage=[*others, drive])
 
 
 def _exceeds(needed: int | None, limit: int | None) -> bool | None:

@@ -138,6 +138,7 @@
     "not_enough_m2_slots": "M.2 slots needed: {{m2_drives}}. On the motherboard: {{m2_slots}}.",
     "not_enough_sata_ports": "SATA ports needed: {{sata_drives}}. On the motherboard: {{sata_ports}}.",
     "not_enough_m2_slots_or_sata_ports": "M.2 slots needed: {{m2_drives}}. On the motherboard: {{m2_slots}}. SATA ports needed: {{sata_drives}}. On the motherboard: {{sata_ports}}.",
+    "m2_sata_support_unknown": "Whether the motherboard’s M.2 slots support M.2 drives that use SATA is not known.",
     "storage_slots_unknown": "Whether the motherboard has a slot or port for every storage drive is not known."
   },
   "status": {

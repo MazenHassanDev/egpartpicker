@@ -203,6 +203,7 @@ def storage_verdict(connections, m2_slots, sata_ports):
 
 
 M2, SATA = StorageConnection.M2, StorageConnection.SATA
+M2_SATA = StorageConnection.M2_SATA
 
 
 @pytest.mark.parametrize(
@@ -233,6 +234,7 @@ def test_a_slot_for_every_drive_is_compatible(connections, m2_slots, sata_ports)
         # What is known is enough to rule the drives out.
         ([M2, M2, None], 1, None, "not_enough_m2_slots"),
         ([M2, SATA], None, 0, "not_enough_sata_ports"),
+        ([M2, M2_SATA], 1, 4, "not_enough_m2_slots"),
     ],
 )
 def test_a_drive_without_a_slot_is_incompatible(connections, m2_slots, sata_ports, reason):
@@ -260,6 +262,13 @@ def test_a_drive_that_may_have_no_slot_is_unknown(connections, m2_slots, sata_po
 
     assert verdict.outcome == Outcome.UNKNOWN
     assert verdict.reason == "storage_slots_unknown"
+
+
+def test_an_m2_drive_that_uses_sata_is_unknown_even_with_a_free_slot():
+    verdict = storage_verdict([M2_SATA], 2, 4)
+
+    assert verdict.outcome == Outcome.UNKNOWN
+    assert verdict.reason == "m2_sata_support_unknown"
 
 
 ANY_VERSION = BiosSupport(BiosSupportLevel.ANY_VERSION)

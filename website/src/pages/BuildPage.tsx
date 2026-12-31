@@ -9,7 +9,7 @@ import {
   useBuild,
 } from '../api'
 import { RemoveButton } from '../BuildButtons'
-import { CATEGORIES, fullName } from '../catalog'
+import { allowsSeveral, CATEGORIES, fullName } from '../catalog'
 import { idsIn, useChosen } from '../chosen'
 import { Price, Time } from '../Offers'
 import { OutcomeLabel, Reason } from '../Verdicts'
@@ -75,7 +75,7 @@ function PartSection({ category, ids, products, offers }: PartSectionProps) {
         {t(
           ids.length === 0
             ? `build.choose.${category}`
-            : category === 'storage'
+            : allowsSeveral(category)
               ? 'build.add_storage'
               : `build.replace.${category}`,
         )}

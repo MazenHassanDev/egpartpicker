@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CATEGORIES } from './catalog'
+import { allowsSeveral, CATEGORIES } from './catalog'
 import { type Chosen, idsIn } from './chosen'
 
 /** A null spec is not known. */
@@ -68,6 +68,7 @@ export type Verdict = {
         | 'not_enough_m2_slots'
         | 'not_enough_sata_ports'
         | 'not_enough_m2_slots_or_sata_ports'
+        | 'm2_sata_support_unknown'
         | 'storage_slots_unknown'
     }
 )
@@ -168,7 +169,7 @@ function withQuery(path: string, parameters: string[][]) {
 export function useProducts(category: Category, chosen: Chosen) {
   // The Build's own Product of this category would be replaced, so it plays no part. Storage
   // drives are added to those already there.
-  const others = category === 'storage' ? chosen : { ...chosen, [category]: undefined }
+  const others = allowsSeveral(category) ? chosen : { ...chosen, [category]: undefined }
   return usePublicApi<Product[]>(
     withQuery('/api/products', [['category', category], ...asQuery(others)]),
   )
