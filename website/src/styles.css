@@ -7,6 +7,7 @@
   --muted: light-dark(#5b6470, #a0a9b5);
   --line: light-dark(#d8dde3, #363d47);
   --surface: light-dark(#ffffff, #15181d);
+  --caution: light-dark(#8a5300, #f0be6a);
   --accent: light-dark(#0b5cad, #7db8f5);
   font-family: system-ui, sans-serif;
   line-height: 1.5;
@@ -135,7 +136,7 @@ button {
 }
 
 .old-price {
-  color: light-dark(#8a5300, #f0be6a);
+  color: var(--caution);
 }
 
 .total {
@@ -198,7 +199,7 @@ button {
 }
 
 .outcome.warning {
-  color: light-dark(#8a5300, #f0be6a);
+  color: var(--caution);
 }
 
 .outcome.unknown {

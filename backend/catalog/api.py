@@ -125,7 +125,7 @@ class OfferOut(Schema):
     """One Retailer's price and stock, as they were at `checked_at`.
 
     `price_egp` is null when an out-of-stock Listing shows no real price. `price_is_old` means that
-    it was checked too long ago to rely on, but it still counts. When `available` is
+    it may be outdated, but it still counts. When `available` is
     false, recent crawls did not find its Listing: `in_stock` is false too, and `url` may be dead.
     """
 
