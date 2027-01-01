@@ -111,7 +111,7 @@ def test_the_first_run_needs_no_findings_file(tmp_path, to_research):
     assert to_research(tmp_path)[0] == ["Waiting"]
 
 
-def test_what_a_browser_marks_as_unavailable_is_not_in_stock(folder, to_research, settings):
+def test_a_listing_that_recent_crawls_missed_is_not_in_stock(folder, to_research, settings):
     new_listing("Gone", missed_crawls=settings.MISSED_CRAWLS_BEFORE_UNAVAILABLE)
 
     assert to_research(folder())[0] == []

@@ -64,17 +64,22 @@ AFTER_BOARD = re.compile(
 )
 SEPARATOR = re.compile(r"\s[-/]\s|[–—|,;:]")
 # Retailers and manufacturers write "WIFI7" as "WiFi 7" and "WF7" too.
-BOARD_WIFI = re.compile(r"\b(?:wi-?fi|wf)\s?(?=\d)", re.IGNORECASE)
+BOARD_WIFI = re.compile(
+    r"\b(?:wi[- ]?fi|wireless|wf(?=\s?\d))(?:\s(?=\d\w?\b))?|\b802\.11(?=a)", re.IGNORECASE
+)
+OTHER_HYPHENS = str.maketrans("\u2010\u2011", "--")
 BOARD_SIZE = re.compile(r"\b([me])-(?=[ai]tx\b)", re.IGNORECASE)  # M-ATX
 HAS_WIFI = re.compile(r"wifi\w*|ax|ac")
 # In the description, these still mean another version. "II" and "OC" do not, because of "AI
 # Cooling II" and "DDR5-8000 (OC)".
-OTHER_BOARD = re.compile(r"white|ice|csm|neo|btf|hatsune")
+OTHER_BOARD = re.compile(r"white|dark|ice|csm|neo|btf|hatsune|pz|argb|w|[rv]\d")
+X3D_BOARD = re.compile(r"\bx3d\b(?! (?:turbo|processors?|cpus?|ready|series))")
 NOT_ONLY_A_BOARD = re.compile(
-    r"\b(?:bundle|combo|kit|used|renewed|refurbished|open box|only|laptop|computer"
-    r"|(?:gaming|desktop) pc|rtx|gtx|rx \d{4}|\d+tb|ryzen \d (?:pro )?\d{4}\w*)\b(?! series)"
+    r"\b(?:bundle|combo|kit|used|second hand|renewed|refurbished|open box|only|laptop|computer"
+    r"|(?:gaming|desktop) pc|rtx|gtx|rx \d{4}|\d+tb|with \d+ ?gb|\d+ ?gb (?:ddr\d )?(?:ram|memory)"
+    r"|ryzen (?:\d )?(?:pro )?(?!\d000)\d{4}\w*)\b"
 )
-CHIPSET_MODEL = re.compile(r"[abhqxz]\d{3}[a-z]{0,2}")
+MOTHERBOARD_CHIPSET = re.compile(r"[abhqxz]\d{3}[a-z]{0,2}")
 BOARD_PART_NUMBER = re.compile(
     r"\b(?:90MB\w{4}-\w+|(?:911-)?7[0-9A-F]{3}-\d{2}\w{1,2})\b", re.IGNORECASE
 )
@@ -126,6 +131,10 @@ def product_sold(listing, products):
     [product] = fitting
     amd_numbers = AMD_PART_NUMBER.findall(listing.title)
     name = set(words(product.name))
+    if product.category == Category.MOTHERBOARD and describes_another_wifi(
+        listing.title, product, [other for other in products if other != product]
+    ):
+        return None
     others = (
         other
         for other in products
@@ -200,36 +209,67 @@ def names_same_board(title, product):
     Motherboards differ by one word, such as "WIFI7" or "ICE", and their titles go on to describe
     them in words that are also versions. So only the start of the title says which one it is.
     """
-    title = BOARD_SIZE.sub(r"\1", BOARD_WIFI.sub("wifi", title))
-    name = set(exact_words(BOARD_WIFI.sub("wifi", product.name)))
+    name = board_name(product)
     maker = exact_words(product.manufacturer)
     model, description = split_board_title(title)
     if model[: len(maker)] != maker or set(model[len(maker) :]) != name:
         return False
 
+    text = " ".join(description)
+    wifi = {word for word in description if HAS_WIFI.fullmatch(word)}
     if "w" in name:
         name.add("white")
-    chipsets = {model_of(word) for word in name if CHIPSET_MODEL.fullmatch(word)}
+    motherboard_chipsets = {model_of(word) for word in name if MOTHERBOARD_CHIPSET.fullmatch(word)}
     numbers = BOARD_PART_NUMBER.findall(title)
     return not (
         SEVERAL_THINGS.search(title)
-        or NOT_ONLY_A_BOARD.search(" ".join(description))
+        or NOT_ONLY_A_BOARD.search(text)
+        or ("x3d" not in name and X3D_BOARD.search(text))
         or any(OTHER_BOARD.fullmatch(word) for word in set(description) - name)
-        or (
-            any(HAS_WIFI.fullmatch(word) for word in description)
-            and not any(HAS_WIFI.fullmatch(word) for word in name)
-        )
-        # The name of its chipset is not another board, but "B650M" beside "B650" is.
+        or (wifi and not any(HAS_WIFI.fullmatch(word) for word in name))
+        or contradicts_wifi(wifi, name)
+        # The name of its motherboard chipset is not another board, but "B650M" beside "B650" is.
         or any(
-            CHIPSET_MODEL.fullmatch(word) and (word not in name and word not in chipsets)
+            MOTHERBOARD_CHIPSET.fullmatch(word)
+            and (word not in name and word not in motherboard_chipsets)
             for word in description
         )
         or any(number.lower() != product.part_number.lower() for number in numbers)
     )
 
 
+def board_name(product):
+    return set(exact_words(BOARD_WIFI.sub("wifi", product.name)))
+
+
+def contradicts_wifi(wifi, name):
+    """Whether the name says which Wi-Fi the board has, and the description only says others."""
+    named = {word for word in name if re.fullmatch(r"wifi\d\w*", word)}
+    described = {word for word in wifi if re.fullmatch(r"wifi\d\w*", word)}
+    return bool(named and described and not named & described)
+
+
+def describes_another_wifi(title, product, others):
+    """Whether its description gives the Wi-Fi that another version is named after.
+
+    "WIFI" in a name can be any, so "WIFI – Wi-Fi 7" is a doubt only if there is also a "WIFI7".
+    """
+    _, description = split_board_title(title)
+    name = board_name(product)
+    without_wifi = {word for word in name if not word.startswith("wifi")}
+    names = [board_name(other) for other in others]
+    return any(
+        without_wifi | {word} in names
+        for word in set(description) - name
+        if word.startswith("wifi")
+    )
+
+
 def split_board_title(title):
     """The words that name the model, and those that describe it."""
+    title = BOARD_WIFI.sub("wifi", title.translate(OTHER_HYPHENS))
+    title = re.sub(r"\bw/\s", "with ", title, flags=re.IGNORECASE)
+    title = BOARD_SIZE.sub(r"\1", title)
     start = SEPARATOR.split(title, maxsplit=1)[0]
     model, found = [], exact_words(title)
     for word in exact_words(start):

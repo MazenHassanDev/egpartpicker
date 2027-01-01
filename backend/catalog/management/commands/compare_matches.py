@@ -65,13 +65,13 @@ def agreed(pair):
 
 def disagreed(pair):
     row, product = pair
-    return row["title"], outcome(row), str(product)
+    return row["title"], finding(row), str(product)
 
 
 def unmatched(pair):
     row, _ = pair
-    return row["title"], outcome(row)
+    return row["title"], finding(row)
 
 
-def outcome(row):
+def finding(row):
     return row["reason"] or f"{row['manufacturer']} {row['part_number']}"

@@ -9,7 +9,7 @@ from typing import NamedTuple
 
 from django.conf import settings
 
-from .management.commands.add_products import FILES, read_rows
+from .management.commands.add_products import FILES, identity, read_rows
 from .matching import product_sold
 from .models import Listing, Product
 
@@ -79,10 +79,10 @@ def picks(listing, products):
 def compare(findings, category):
     """Compares the matcher, as if matching by title were on, with the findings."""
     products = list(Product.objects.filter(category=category))
-    identities = {(one.manufacturer, one.part_number): one for one in products}
+    by_identity = {identity(one): one for one in products}
     result = Comparison([], [], [])
     for row in findings:
-        found = identities.get((row["manufacturer"], row["part_number"]))
+        found = by_identity.get((row["manufacturer"].lower(), row["part_number"].lower()))
         if row["part_number"] and not found:
             raise ValueError(f"There is no Product {row['part_number']}, for “{row['title']}”.")
         listing = Listing(

@@ -202,7 +202,7 @@ To correct a decision, use the queue's Review filter to find the Listing and cha
 A Listing is matched without you only when all of these are true:
 
 - Its part number is the same as exactly one Product's of its category. If it has no part number, its title must fit exactly one Product instead, and [matching by title](#without-a-part-number) must be turned on for its category.
-- Its title names the same model as that Product: it has every word of the Product's name, and nothing that suggests another model, such as "OC", or an unfamiliar word right after the model, such as "D4". A title that seems to name a second part also waits.
+- Its title names the same model as that Product ([motherboards](#without-a-part-number) have stricter rules): it has every word of the Product's name, and nothing that suggests another model, such as "OC", or an unfamiliar word right after the model, such as "D4". A title that seems to name a second part also waits.
 - Its title does not contradict the version. One that says "Tray" is not matched to a boxed CPU. So add "(Tray)" or "(MPK)" to the name of a CPU that is not boxed.
 - Nobody has ever decided about it.
 
