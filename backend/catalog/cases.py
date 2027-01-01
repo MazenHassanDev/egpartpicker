@@ -15,8 +15,8 @@ SEPARATOR = re.compile(r"\s[-+]\s|[–—|,;:(]")
 # "O11 Vision Compact", so they only count before what they describe.
 FILLER = re.compile(
     r"\b(?:(?:compact|large) (?=(?:dual|mid|mini|micro|m?atx)\b)|dual chamber|e ?atx|m ?atx"
-    r"|micro ?atx|atx|mini ?itx|m ?itx|itx|(?:mid|full|mini) ?tower|modular chassis|chassis|case"
-    r"|(?:gaming|pc) (?=(?:case|chassis)\b)|(?<=\btg )panel)\b"
+    r"|micro ?atx|atx|mini ?itx|m ?itx|itx|(?:mid|full|mini|small) ?tower|modular chassis|chassis"
+    r"|case|(?:(?:gaming|pc|computer|smart) )+(?=(?:case|chassis)\b)|(?<=\btg )panel)\b"
 )
 # An accessory is named after the case as well, but then nothing says that it is one.
 IS_A_CASE = re.compile(r"\b(?:case|chassis|cabinet|tower)\b")
@@ -25,10 +25,12 @@ COLOUR_PATTERN = (
     "|milk|panda|mint"
 )
 COLOUR = re.compile(COLOUR_PATTERN)
-# A colour can also come right after the name, as in "Case – White, 3x Fans" and "Case (Black)".
+# A colour can also come right after the name, as in "Case – White, 3x Fans" and "Case (Black)",
+# or at the end, as in "Case – USB-C - White".
 COLOUR_AFTER_NAME = re.compile(
-    rf"\W*((?:{COLOUR_PATTERN})\b(?:\s+(?:{COLOUR_PATTERN})\b)*)\s*(?:$|[–—,;)])"
+    rf"\W*((?:{COLOUR_PATTERN})\b(?:\s+(?:{COLOUR_PATTERN})\b)*)\s*(?:$|[–—,;)]|-\s)"
 )
+COLOUR_AT_END = re.compile(rf"\s[-–—]\s*({COLOUR_PATTERN})\s*$")
 # The sizes of motherboard that a title can name, and which of them a case holds at most.
 BOARD_SIZES = {
     "Mini-ITX": re.compile(r"\b(?:mini[ -]?|m-?)?itx\b"),
@@ -61,10 +63,13 @@ ABOUT_ITS_PLACE = re.compile(
 # What the rest says about the front of the case, when that is what tells two versions apart.
 GLASS_FRONT = re.compile(r"\b(?:glass front|front (?:tempered )?glass|acoustic glass)\b")
 MESH_FRONT = re.compile(r"\b(?:mesh front|front mesh|micro-mesh)\b")
+# Antec trims its white cases with birch and the others with walnut.
+WHITE_TRIM = re.compile(r"\bbirch\b")
 # The part numbers of the manufacturers that have them.
 CODE = re.compile(
     r"\b(?:90dc\w+-\w+|c[cm]-h\d\w+-\w+|(?:mf|e|c)\d{3}\w?-\w{4}-\w+|cgr-\w+(?:-\w+)*"
-    r"|cs-hyte-\w+-\w+|gb-ac\w+|0-761345-\d+-\d)\b"
+    r"|cs-hyte-\w+-\w+|gb-ac\w+|0-761345-\d+-\d"
+    r"|cc-\d{7}-ww|mc[bcf]-\w+-\w+-\w+|(?:h|mb|q)\d{3}\w?-\w{4}-\w+|td500v2-\w+-\w+|en\d{5})\b"
 )
 
 
@@ -73,9 +78,13 @@ def names_same_case(title, product):
     title = title.lower()
     start, rest = split_title(title)
     found = name_words(start)
-    if (after := COLOUR_AFTER_NAME.match(rest)) and not colours(found):
-        found += words(after[1])
-        rest = rest[after.end(1) :]
+    if not colours(found):
+        if after := COLOUR_AFTER_NAME.match(rest):
+            found += words(after[1])
+            rest = rest[after.end(1) :]
+        elif at_end := COLOUR_AT_END.search(rest):
+            found += words(at_end[1])
+            rest = rest[: at_end.start()]
 
     maker = words(product.manufacturer)
     name = name_words(product.name.lower())
@@ -89,6 +98,7 @@ def names_same_case(title, product):
         or any(code != product.part_number.lower() for code in CODE.findall(title))
         or contradicts_size(start, product.largest_motherboard)
         or colours(words(rest)) - set(name)
+        or (maker == ["antec"] and "white" not in name and WHITE_TRIM.search(rest))
         or ({"mesh", "air"} & set(name) and GLASS_FRONT.search(rest))
         or ({"glass", "tg"} & set(name) and MESH_FRONT.search(rest))
     )

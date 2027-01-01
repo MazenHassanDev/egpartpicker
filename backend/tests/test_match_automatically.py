@@ -1848,3 +1848,68 @@ def test_a_case_for_another_size_of_motherboard_stays_in_the_queue(maintainer):
     assert is_matched(new_listing("DarkFlash L285 ATX PC Case (Black)", "case", ""))
     assert not is_matched(new_listing("DarkFlash L285M ATX PC Case (Black)", "case", ""))
     assert is_matched(new_listing("DarkFlash L285M M-ATX PC Case (Black)", "case", ""))
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "title"),
+    [
+        (
+            "Cooler Master",
+            "MasterBox TD500 Mesh V2 Black",
+            "Cooler Master MasterBox TD500 Mesh V2 - E-ATX Mid-Tower PC Case with Tessellated "
+            "Mesh, 3 x 120mm Pre-Installed ARGB Fans, Tempered Glass Side Panel, Type-C - Black",
+        ),
+        (
+            "Corsair",
+            "iCUE 7000X RGB TG Black",
+            "Corsair iCUE 7000X RGB Tempered Glass Full-Tower ATX PC Case — Black - CC-9011226-WW",
+        ),
+        (
+            "Corsair",
+            "iCUE 220T RGB TG Black",
+            "Corsair iCUE 220T RGB Tempered Glass Mid-Tower Smart Case — Black",
+        ),
+        (
+            "XPG",
+            "Battlecruiser II White",
+            "XPG Battlecruiser II Mid-Tower ATX PC Gaming Case — Exoskeleton-Driven, 420mm "
+            "Radiator Support, GPU Holder, Cable Management - White",
+        ),
+        (
+            "Lian Li",
+            "SUP01 Black",
+            "Lian-Li SUP01 Small Tower ATX Case Black — Stand Up Platform Design, PCIe 4.0 Riser "
+            "Cables, 3 Side Mesh Panels",
+        ),
+    ],
+)
+def test_a_colour_can_come_at_the_end_or_before_the_part_number(
+    maintainer, manufacturer, name, title
+):
+    add_case(maintainer, manufacturer, name, "CC-9011226-WW")
+
+    assert is_matched(new_listing(title, "case", ""))
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Corsair iCUE 7000X RGB Tempered Glass Full-Tower ATX PC Case — White - CC-9011227-WW",
+        "Corsair iCUE 7000X RGB Tempered Glass Full-Tower ATX PC Case — Black - CC-9011227-WW",
+        "Corsair iCUE 7000X RGB Tempered Glass Full-Tower ATX PC Case — Black Fans - White",
+        "Corsair iCUE 7000X RGB Tempered Glass Full-Tower ATX PC Case — White Interior - Black",
+    ],
+)
+def test_a_colour_at_the_end_can_contradict_the_case(maintainer, title):
+    add_case(maintainer, "Corsair", "iCUE 7000X RGB TG Black", "CC-9011226-WW")
+
+    assert not is_matched(new_listing(title, "case", ""))
+
+
+def test_birch_wood_suggests_the_white_antec(maintainer):
+    add_case(maintainer, "Antec", "FLUX", "FLUX")
+    add_case(maintainer, "Antec", "FLUX White", "FLUX White")
+    rest = "— 5 x PWM Fans Included, Front Panel With Birch Wood, Mid-Tower E-ATX PC Case"
+
+    assert not is_matched(new_listing(f"Antec FLUX {rest}", "case", ""))
+    assert is_matched(new_listing(f"Antec FLUX White {rest}", "case", ""))
