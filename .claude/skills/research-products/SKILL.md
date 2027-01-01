@@ -22,7 +22,7 @@ Use the words in `CONTEXT.md`. Read "Add Products" and "Automatic Matches" in `R
 
 | File | What it holds |
 |---|---|
-| `backend/catalog/data/<category>s.csv`, or `memory.csv` | The Products, each with its sources |
+| `backend/catalog/data/<category>s.csv`, or `memory.csv` or `storage.csv` | The Products, each with its sources |
 | The same name in `backend/catalog/data/research/` | One row for each researched Listing: its Product, or the reason there is none |
 
 The second file is the saved progress. Listings in it are not given out again, unless their title changes. To research one again, delete its row.
@@ -43,9 +43,9 @@ Commands are for the `backend` container: put `docker compose exec -T backend` b
 
    It prints how many are left. At 0, go to step 6.
 
-3. **Find each Listing's Product.** The title, or the Retailer's part number, has to settle the exact version. If it does not, write the reason. Also give a reason to those outside version 1, such as case fans. Check that a Retailer's part number belongs to the board in the title.
+3. **Find each Listing's Product.** The title, or the Retailer's part number, has to settle the exact version. If it does not, write the reason. Also give a reason to those outside version 1, such as case fans and portable drives. Check that a Retailer's part number belongs to the board in the title.
 
-4. **Research the Product and its close versions**, such as the one with Wi-Fi, in white, or for another memory type. For memory, also another number of modules, speed or CAS latency. Add close versions even if nobody has them in stock: without them, the matcher cannot tell that a title means the other one.
+4. **Research the Product and its close versions**, such as the one with Wi-Fi, in white, or for another memory type. For memory, also another number of modules, speed or CAS latency. For storage, also other capacities, with and without a heatsink, and newer revisions sold under the same name. Add close versions even if nobody has them in stock: without them, the matcher cannot tell that a title means the other one.
    - Each spec, and the part number, comes from the manufacturer or from two independent sources that agree. Otherwise leave it blank. Shops that copy one feed are one source. So are two sites of one company.
    - If sources contradict the manufacturer, or its own pages contradict each other, leave it blank and mention it in the pull request.
    - Leave out a close version whose part number you cannot confirm, and mention it.
@@ -64,7 +64,7 @@ Commands are for the `backend` container: put `docker compose exec -T backend` b
 
 6. **Settle every disagreement.** `compare_matches` shows what the matcher picks even if matching by title is off for the category. For each row under "They disagree", find out which is wrong:
    - The research: correct it.
-   - The matcher: write a failing test with the real title in `backend/tests/test_match_automatically.py`, then tighten the rule in `backend/catalog/matching.py`, or in `kits.py` beside it for memory.
+   - The matcher: write a failing test with the real title in `backend/tests/test_match_automatically.py`, then tighten the rule in `backend/catalog/matching.py`, or in the file beside it: `kits.py` for memory, `drives.py` for storage.
 
    Repeat until none are left. Do not loosen a rule only to match more. Read "The matcher picks nothing" too: a rule may be wrong there. Check every row of "Not researched, but would be matched", because merging will match those as well.
 

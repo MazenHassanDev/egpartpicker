@@ -17,6 +17,7 @@ from catalog.models import (
     Motherboard,
     Product,
     Socket,
+    Storage,
 )
 
 ADDED, FILLED_IN, UNCHANGED = "added", "filled in", "unchanged"
@@ -74,6 +75,7 @@ FILES = {
     "memory.csv": ProductFile(
         Memory, ("memory_type", "modules", "capacity_gb", "speed_mts", "cas_latency")
     ),
+    "storage.csv": ProductFile(Storage, ("storage_type", "connection", "capacity_gb")),
 }
 
 

@@ -57,15 +57,27 @@ VENGEANCE = {
 }
 
 
+NS100 = {
+    "manufacturer": "Lexar",
+    "name": "NS100 128GB",
+    "part_number": "LNS100-128RBNA",
+    "storage_type": "SSD",
+    "connection": "SATA",
+    "capacity_gb": "128",
+    "sources": "https://example.com/drive",
+}
+
+
 @pytest.fixture
 def add_products(tmp_path):
     """Writes the files, and adds what is in them."""
 
-    def add(cpus=(), motherboards=(), memory=(), leave_out=None):
+    def add(cpus=(), motherboards=(), memory=(), storage=(), leave_out=None):
         for file, rows in (
             ("cpus.csv", cpus),
             ("motherboards.csv", motherboards),
             ("memory.csv", memory),
+            ("storage.csv", storage),
         ):
             columns = [column for column in FILES[file].columns if column != leave_out]
             with (tmp_path / file).open("w", encoding="utf-8", newline="") as lines:
@@ -120,6 +132,15 @@ def test_a_motherboard_is_added_with_its_specs(add_products, maintainer, client)
     assert form["sata_ports"] == 4
     assert form["spec_sources"] == "https://example.com/board"
     assert board["specs"]["socket"] == "AM5"
+
+
+def test_a_storage_drive_is_added_with_its_specs(add_products, maintainer, client):
+    add_products(storage=[NS100])
+
+    [drive] = products(client, "storage")
+    assert drive["name"] == "NS100 128GB"
+    specs = drive["specs"]
+    assert specs == {"storage_type": "SSD", "connection": "SATA", "capacity_gb": 128}
 
 
 def test_a_memory_kit_is_added_with_its_specs(add_products, maintainer, client):
@@ -363,6 +384,7 @@ def test_the_projects_own_files_can_be_added_twice(client):
         ("cpu", "cpus.csv"),
         ("motherboard", "motherboards.csv"),
         ("memory", "memory.csv"),
+        ("storage", "storage.csv"),
     ):
         rows = in_file(file)
         added = products(client, category)
