@@ -290,7 +290,10 @@ def test_an_upload_never_matches_a_decided_cpu_by_its_title(maintainer, client, 
     assert "automatic" not in kinds(maintainer, listing)
 
 
-@pytest.mark.parametrize("category", sorted(set(Category.values) - {Category.CPU}))
+BY_TITLE = {Category.CPU, Category.MOTHERBOARD}
+
+
+@pytest.mark.parametrize("category", sorted(set(Category.values) - BY_TITLE))
 @pytest.mark.parametrize("part_number", ["", " "])
 def test_other_categories_are_not_matched_by_title(maintainer, category, part_number):
     maintainer.add_product(category, name="Model 500", part_number="SAME")
@@ -455,3 +458,131 @@ def test_a_title_that_fits_two_products_stays_in_the_queue(maintainer, other):
     maintainer.add_product("cpu", name=other, part_number="TWO")
 
     assert not is_matched(new_listing("AMD Ryzen 5 5600 AM4", "cpu", ""))
+
+
+@pytest.mark.parametrize(
+    ("name", "title"),
+    [
+        # All are El Badr's own titles. What follows the model only describes the board.
+        (
+            "TUF GAMING B850M-PLUS WIFI7",
+            "ASUS TUF GAMING B850M-PLUS WIFI7 – AMD AM5 DDR5 Micro-ATX Motherboard, 14+2+1 80A "
+            "Power, 4 DIMMs (Up to 8000+MT/s OC), PCIe 5.0 x16, 3x M.2, Wi-Fi 7, 2.5GbE, USB "
+            "20Gbps",
+        ),
+        (
+            "ROG STRIX X870-A GAMING WIFI",
+            "ASUS ROG STRIX X870-A GAMING WIFI Motherboard – AI Overclocking, AI Cooling II, AI "
+            "Networking II, 16+2+2 Power Stages, WiFi 7, Dual USB4 Type-C, PCIe Gen 5, DDR5 "
+            "Support, and DIY-Friendly Design for Ultimate Performance",
+        ),
+        (
+            "ROG CROSSHAIR X870E HERO",
+            "ASUS ROG CROSSHAIR X870E HERO — AMD X870E AM5 ATX motherboard, Advanced AI PC ready, "
+            "18+2+2 power stages, DDR5, PCIe 5.0, 5x M.2",
+        ),
+        # The same words in another order, or written differently.
+        (
+            "TUF GAMING B650M-PLUS WIFI",
+            "ASUS B650M-PLUS TUF GAMING WIFI — AMD AM5 LGA 1718 mATX Motherboard DDR5",
+        ),
+        (
+            "ROG STRIX B850-F GAMING WIFI7 NEO",
+            "ASUS ROG Strix B850-F Gaming WiFi 7 Neo AMD AM5 ATX Motherboard - DDR5, WiFi 7",
+        ),
+        (
+            "B850M GAMING X WIFI6E",
+            "Gigabyte B850M GAMING X WF6E M-ATX Motherboard AMD Socket AM5 — AMD B850 Chipset",
+        ),
+        ("X870 MAX GAMING WIFI7 W", "ASUS X870 MAX GAMING WIFI7 (W) ATX Motherboard — AMD AM5"),
+        (
+            "TUF GAMING B850M-PLUS WIFI7 W",
+            "ASUS TUF GAMING B850M-PLUS WIFI7 W – White AMD AM5 DDR5 Micro-ATX Motherboard",
+        ),
+        ("B650M DS3H", "GIGABYTE B650M DS3H DDR5 AM5 LGA 1718 AMD M-ATX Motherboard"),
+        ("X670 AORUS ELITE AX", "GIGABYTE X670 AORUS Elite AX AM5 LGA 1718 AMD Gaming Motherboard"),
+        (
+            "B550M DS3H AC R2",
+            "GIGABYTE B550M DS3H AC R2 Micro-ATX Motherboard - AMD AM4 Socket, Integrated Wi-Fi",
+        ),
+    ],
+)
+def test_a_motherboard_is_matched_by_its_title(maintainer, name, title):
+    maker = title.split()[0]
+    maintainer.add_product("motherboard", manufacturer=maker, name=name, part_number="SAME")
+
+    assert is_matched(new_listing(title, "motherboard", ""))
+
+
+@pytest.mark.parametrize(
+    ("name", "title"),
+    [
+        # Another version, whichever of the two says more.
+        ("TUF GAMING B850M-PLUS WIFI7", "ASUS TUF GAMING B850M-PLUS WIFI7 W – White AMD AM5"),
+        ("TUF GAMING B850M-PLUS WIFI7 W", "ASUS TUF GAMING B850M-PLUS WIFI7 – AMD AM5 DDR5"),
+        ("TUF GAMING B850M-PLUS WIFI", "ASUS TUF GAMING B850M-PLUS WIFI7 – AMD AM5 DDR5"),
+        ("TUF GAMING B850M-PLUS WIFI", "ASUS TUF GAMING B850M-PLUS WIFI 7 – AMD AM5 DDR5"),
+        ("PRIME B550M-A", "ASUS PRIME B550M-A WIFI II – AM4 Micro-ATX Motherboard"),
+        ("PRIME B850M-K", "ASUS PRIME B850M-K-CSM Micro-ATX Motherboard"),
+        ("B850 EAGLE ICE", "GIGABYTE B850 EAGLE WIFI7 ICE ATX Motherboard – AM5 & DDR5"),
+        ("X870E AORUS MASTER", "GIGABYTE X870E AORUS MASTER X3D ATX Motherboard – AM5 & DDR5"),
+        ("B550M DS3H", "GIGABYTE B550M DS3H R2 Micro-ATX Motherboard – AMD AM4 Socket"),
+        ("B850 GAMING PLUS WIFI", "MSI B850 GAMING PLUS WIFI PZ ATX AM5 Motherboard"),
+        ("B450M-A PRO MAX", "MSI B450M-A PRO MAX II Motherboard — mATX"),
+        ("PRIME B760M-K", "ASUS PRIME B760M-K DDR4 LGA 1700 Motherboard"),
+        ("PRIME B760M-K D4", "ASUS PRIME B760M-K DDR4 LGA 1700 Motherboard"),
+        # What follows contradicts the model.
+        ("PRIME X670-P", "ASUS PRIME X670-P ATX AM5 Motherboard – DDR5, 4× M.2, Wi-Fi 6E"),
+        ("X870 MAX GAMING WIFI7", "ASUS X870 MAX GAMING WIFI7 ATX Motherboard, White"),
+        ("B850 EAGLE WIFI7", "GIGABYTE B850 EAGLE WIFI7 ATX Motherboard AM5, ICE Edition"),
+        # Another board, or something else as well.
+        ("B650 EAGLE", "GIGABYTE B650 EAGLE Motherboard / B650M EAGLE"),
+        ("B650 EAGLE", "GIGABYTE B650 EAGLE Motherboard, also B850 EAGLE"),
+        ("B650 EAGLE", "GIGABYTE B650 EAGLE Motherboard + 32GB RAM"),
+        ("B650 EAGLE", "GIGABYTE B650 EAGLE Motherboard with Ryzen 5 7600"),
+        ("B650 EAGLE", "GIGABYTE B650 EAGLE Motherboard and CPU Bundle"),
+        ("B650 EAGLE", "GIGABYTE B650 EAGLE AM5 Gaming PC"),
+        ("B650 EAGLE", "GIGABYTE B650 EAGLE Motherboard (Used)"),
+        ("B650 EAGLE", "GIGABYTE B650 EAGLE Motherboard - Open Box"),
+        ("B650 EAGLE", "I/O Shield for GIGABYTE B650 EAGLE Motherboard"),
+        ("B650 EAGLE", "MSI B650 EAGLE Motherboard"),
+        # The part number of another version.
+        ("PRIME X670-P", "ASUS PRIME X670-P ATX AM5 Motherboard - 90MB1BU0-M0AAY0"),
+        ("B850 GAMING PLUS WIFI", "MSI B850 GAMING PLUS WIFI ATX Motherboard 7E56-002R"),
+        ("B850 GAMING PLUS WIFI", "MSI B850 GAMING PLUS WIFI ATX Motherboard 911-7E56-030"),
+    ],
+)
+def test_a_motherboard_title_that_leaves_doubt_stays_in_the_queue(maintainer, name, title):
+    maker = next(maker for maker in ("ASUS", "GIGABYTE", "MSI") if maker in title)
+    if title.startswith("MSI B650 EAGLE"):
+        maker = "GIGABYTE"
+    maintainer.add_product("motherboard", manufacturer=maker, name=name, part_number="SAME")
+
+    assert not is_matched(new_listing(title, "motherboard", ""))
+
+
+def test_the_motherboards_own_part_number_in_the_title_is_no_doubt(maintainer):
+    maintainer.add_product(
+        "motherboard", manufacturer="ASUS", name="PRIME X670-P", part_number="90MB1BU0-M0EAY0"
+    )
+
+    title = "ASUS PRIME X670-P ATX AM5 Motherboard – DDR5 - 90MB1BU0-M0EAY0"
+    assert is_matched(new_listing(title, "motherboard", ""))
+
+
+def test_two_motherboards_of_the_same_name_stay_in_the_queue(maintainer):
+    for part_number in ("90MB1BU0-M0EAY0", "90MB1BU0-M0AAY0"):
+        maintainer.add_product(
+            "motherboard", manufacturer="ASUS", name="PRIME X670-P", part_number=part_number
+        )
+
+    assert not is_matched(new_listing("ASUS PRIME X670-P AM5 Motherboard", "motherboard", ""))
+
+
+def test_a_part_number_that_is_the_start_of_the_name_is_not_another_board(maintainer):
+    """Gigabyte's part numbers are the names of its motherboards."""
+    for name in ("X870E AORUS MASTER", "X870E AORUS MASTER X3D"):
+        maintainer.add_product("motherboard", manufacturer="Gigabyte", name=name, part_number=name)
+
+    title = "GIGABYTE X870E AORUS MASTER X3D ATX Motherboard – AM5 & DDR5"
+    assert is_matched(new_listing(title, "motherboard", ""))

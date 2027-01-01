@@ -14,7 +14,7 @@ from .suggestions import add_suggestions, model_of, same_part_number, words
 
 # Where a Listing without a part number can be matched by its title. The maintainer agrees to each
 # category separately, after a trial on real titles.
-MATCHED_BY_TITLE = {Category.CPU}
+MATCHED_BY_TITLE = {Category.CPU, Category.MOTHERBOARD}
 
 # How one model is packaged. A Product whose name gives none of these is boxed.
 BOXED = "box"
@@ -56,6 +56,28 @@ ANOTHER_INTEL = re.compile(r"\b(?:i[3579] (\d{4,5}\w*)|ultra \d (\d{3}\w*))")
 # or AT.
 ANY_PART_NUMBER = re.compile(r"\b(?:100\W?\d{9}|yd\d{4}|(?:bx|cm|at)80\d{3})\w*", re.IGNORECASE)
 SEVERAL_THINGS = re.compile(r"\s\+\s")
+# The model of a motherboard ends at the first of these, and the rest of the title describes it.
+# "DDR4" is not here, because some have a version for each memory type.
+AFTER_BOARD = re.compile(
+    r"amd|intel|am\d|lga\d*|str5|socket|motherboard|mainboard|[em]?atx|m?itx|micro|mini|chipset"
+    r"|supports?|with|for|and"
+)
+SEPARATOR = re.compile(r"\s[-/]\s|[–—|,;:]")
+# Retailers and manufacturers write "WIFI7" as "WiFi 7" and "WF7" too.
+BOARD_WIFI = re.compile(r"\b(?:wi-?fi|wf)\s?(?=\d)", re.IGNORECASE)
+BOARD_SIZE = re.compile(r"\b([me])-(?=[ai]tx\b)", re.IGNORECASE)  # M-ATX
+HAS_WIFI = re.compile(r"wifi\w*|ax|ac")
+# In the description, these still mean another version. "II" and "OC" do not, because of "AI
+# Cooling II" and "DDR5-8000 (OC)".
+OTHER_BOARD = re.compile(r"white|ice|csm|neo|btf|hatsune")
+NOT_ONLY_A_BOARD = re.compile(
+    r"\b(?:bundle|combo|kit|used|renewed|refurbished|open box|only|laptop|computer"
+    r"|(?:gaming|desktop) pc|rtx|gtx|rx \d{4}|\d+tb|ryzen \d (?:pro )?\d{4}\w*)\b(?! series)"
+)
+CHIPSET_MODEL = re.compile(r"[abhqxz]\d{3}[a-z]{0,2}")
+BOARD_PART_NUMBER = re.compile(
+    r"\b(?:90MB\w{4}-\w+|(?:911-)?7[0-9A-F]{3}-\d{2}\w{1,2})\b", re.IGNORECASE
+)
 SPACED_3D = re.compile(r"(?<=\d{4})\s*x\s+(?=3d)", re.IGNORECASE)  # 5800X 3D
 
 
@@ -81,7 +103,8 @@ def match_automatically():
     matches = [
         (listing, product)
         for listing in listings
-        if (product := product_sold(listing, products[listing.category]))
+        if (listing.part_number.strip() or listing.category in MATCHED_BY_TITLE)
+        and (product := product_sold(listing, products[listing.category]))
     ]
     add_suggestions(listing for listing, _ in matches)
     for listing, product in matches:
@@ -90,18 +113,25 @@ def match_automatically():
 
 
 def product_sold(listing, products):
-    """The one Product that the Listing clearly sells, or None. `products` are its category's."""
+    """The one Product that the Listing clearly sells, or None. `products` are its category's.
+
+    Without a part number it goes by the title, even if that is not turned on for the category.
+    """
     if listing.part_number.strip():
         fitting = [product for product in products if same_part_number(listing, product)]
-    elif listing.category in MATCHED_BY_TITLE:
-        fitting = [product for product in products if title_settles(listing.title, product)]
     else:
-        return None
+        fitting = [product for product in products if title_settles(listing.title, product)]
     if len(fitting) != 1:
         return None
     [product] = fitting
     amd_numbers = AMD_PART_NUMBER.findall(listing.title)
-    others = (other for other in products if other != product)
+    name = set(words(product.name))
+    others = (
+        other
+        for other in products
+        # Gigabyte's part numbers are names, so "B550M DS3H" is also in that of a "B550M DS3H AC".
+        if other != product and not set(words(other.part_number)) <= name
+    )
     if (
         names_same_model(listing.title, product)
         and not contradicts_packaging(listing.title, product)
@@ -116,6 +146,8 @@ def title_settles(title, product):
     """Whether the title alone is enough to tell that this is the Product, and which version."""
     if not names_same_model(title, product):
         return False
+    if product.category == Category.MOTHERBOARD:
+        return True  # Its own rules settle the version too.
     found = exact_words(title)
     name = exact_words(product.name)
     maker = exact_words(product.manufacturer)
@@ -136,6 +168,8 @@ def title_settles(title, product):
 
 def names_same_model(title, product):
     """Whether the title has every word of the name, and nothing that suggests another model."""
+    if product.category == Category.MOTHERBOARD:
+        return names_same_board(title, product)
     found = exact_words(title)
     name = [word for word in exact_words(product.name) if word not in PACKAGING]
     if not name or not set(name) <= set(found) or SEVERAL_THINGS.search(title):
@@ -158,6 +192,56 @@ def names_same_model(title, product):
         if is_other_version or differences.fullmatch(word):
             return False
     return True
+
+
+def names_same_board(title, product):
+    """Whether the title starts with exactly this model, and what follows does not contradict it.
+
+    Motherboards differ by one word, such as "WIFI7" or "ICE", and their titles go on to describe
+    them in words that are also versions. So only the start of the title says which one it is.
+    """
+    title = BOARD_SIZE.sub(r"\1", BOARD_WIFI.sub("wifi", title))
+    name = set(exact_words(BOARD_WIFI.sub("wifi", product.name)))
+    maker = exact_words(product.manufacturer)
+    model, description = split_board_title(title)
+    if model[: len(maker)] != maker or set(model[len(maker) :]) != name:
+        return False
+
+    if "w" in name:
+        name.add("white")
+    chipsets = {model_of(word) for word in name if CHIPSET_MODEL.fullmatch(word)}
+    numbers = BOARD_PART_NUMBER.findall(title)
+    return not (
+        SEVERAL_THINGS.search(title)
+        or NOT_ONLY_A_BOARD.search(" ".join(description))
+        or any(OTHER_BOARD.fullmatch(word) for word in set(description) - name)
+        or (
+            any(HAS_WIFI.fullmatch(word) for word in description)
+            and not any(HAS_WIFI.fullmatch(word) for word in name)
+        )
+        # The name of its chipset is not another board, but "B650M" beside "B650" is.
+        or any(
+            CHIPSET_MODEL.fullmatch(word) and (word not in name and word not in chipsets)
+            for word in description
+        )
+        or any(number.lower() != product.part_number.lower() for number in numbers)
+    )
+
+
+def split_board_title(title):
+    """The words that name the model, and those that describe it."""
+    start = SEPARATOR.split(title, maxsplit=1)[0]
+    model, found = [], exact_words(title)
+    for word in exact_words(start):
+        if AFTER_BOARD.fullmatch(word):
+            break
+        model.append(word)
+    description = found[len(model) :]
+    # Every AM5 board has DDR5 and every AM4 one DDR4, so there it does not name a version.
+    for socket, memory in (("am4", "ddr4"), ("am5", "ddr5")):
+        if socket in description and memory in model:
+            model.remove(memory)
+    return model, description
 
 
 def names_one_cpu(title, name):
