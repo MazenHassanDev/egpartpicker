@@ -89,7 +89,19 @@ The `research-products` skill finds out which Products a category's Listings sel
 /research-products motherboard
 ```
 
-It reads your database, never the Retailer, and researches 50 Listings at a time. Each batch is saved in `backend/catalog/data/research/`, so you can stop it and run the same command again: it continues with what is left. That also works later, when there are new Listings.
+It reads your database, never the Retailer, and researches 50 Listings at a time. It only takes those in stock, unless you ask for the others too:
+
+```
+/research-products motherboard, also out of stock
+```
+
+A Product does not depend on who sells it, so this lets more Listings match when another Retailer is added, or when these are in stock again. To see what is left without researching it, which changes nothing:
+
+```sh
+docker compose exec backend python manage.py listings_to_research motherboard --out-of-stock
+```
+
+Each batch is saved in `backend/catalog/data/research/`, so you can stop it and run the same command again: it continues with what is left. That also works later, when there are new Listings.
 
 It ends with a pull request that compares the matcher's picks with the research. Open about 10 of the Listings where both agree before you merge. Merging turns on matching by title for the category. Then load the result:
 

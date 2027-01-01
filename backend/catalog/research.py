@@ -54,15 +54,18 @@ def mistake(row):
     return None
 
 
-def left_to_research(category, findings):
-    """Unmatched Listings that can be bought. One whose title changed since is researched again."""
+def left_to_research(category, findings, out_of_stock=False):
+    """Unmatched Listings that can be bought. One whose title changed since is researched again.
+
+    With `out_of_stock`, those that the Retailer says are out of stock follow them.
+    """
     finished = {(row["url"], row["title"]) for row in findings}
     listings = (
         Listing.objects.awaiting_review()
         .filter(category=category, missed_crawls__lt=settings.MISSED_CRAWLS_BEFORE_UNAVAILABLE)
         .with_latest_check()
-        .filter(in_stock=True)
-        .order_by("title", "pk")
+        .filter(in_stock__in=[True, False] if out_of_stock else [True])
+        .order_by("-in_stock", "title", "pk")
     )
     return [one for one in listings if (one.url, one.title) not in finished]
 
