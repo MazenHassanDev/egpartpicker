@@ -62,6 +62,17 @@ Seagate,IronWolf 8TB,ST8000VN002,HDD,SATA,8000,https://www.seagate.com/content/d
 Seagate,IronWolf 10TB,ST10000VN000,HDD,SATA,10000,https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/ironwolf-12tb/ironwolf-16tb-DS1904-23-2509US-en_US.pdf
 Seagate,IronWolf 12TB,ST12000VN0008,HDD,SATA,12000,https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/ironwolf-12tb/ironwolf-16tb-DS1904-23-2509US-en_US.pdf
 Seagate,SkyHawk AI 24TB,ST24000VE002,HDD,SATA,24000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,Exos M 32TB,ST32000NM004K,HDD,SATA,32000,https://www.seagate.com/content/dam/seagate/assets/support/internal-hard-drives/enterprise-hard-drives/exos-m/_shared/files/Seagate_Exos_SATA_Product_Manual_32-30-28-24TB_210048100E.pdf
+Seagate,IronWolf 16TB,ST16000VN001,HDD,SATA,16000,https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/ironwolf-12tb/ironwolf-16tb-DS1904-23-2509US-en_US.pdf
+Seagate,SkyHawk AI 20TB,ST20000VE003,HDD,SATA,20000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,SkyHawk AI 20TB,ST20000VE002,HDD,SATA,20000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,SkyHawk AI 16TB,ST16000VE004,HDD,SATA,16000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,SkyHawk AI 16TB,ST16000VE002,HDD,SATA,16000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,SkyHawk AI 12TB,ST12000VE003,HDD,SATA,12000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,SkyHawk AI 12TB,ST12000VE001,HDD,SATA,12000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,SkyHawk AI 10TB,ST10000VE001,HDD,SATA,10000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,SkyHawk AI 8TB,ST8000VE001,HDD,SATA,8000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Lexar,NM610 PRO 1TB,LNM610P001T-HNNNU,SSD,M.2,1000,https://americas.lexar.com/product/lexar-nm610-pro-m-2-2280-pcie-gen3x4-nvme-ssd/
 WD,Black SN770 250GB,WDS250G3X0E,SSD,M.2,250,https://pangoly.com/en/product/wd-black-sn770-250gb https://www.levata.com/western-digital-wds250g3x0e-accessories
 WD,Black SN770 1TB,WDS100T3X0E,SSD,M.2,1000,https://docs.rs-online.com/83b8/A700000013530863.pdf
 WD,Black SN770 2TB,WDS200T3X0E,SSD,M.2,2000,https://docs.rs-online.com/83b8/A700000013530863.pdf

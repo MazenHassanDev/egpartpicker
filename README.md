@@ -228,7 +228,7 @@ Memory has its own rules as well. The title has to give the memory type, number 
 
 A Retailer that leaves a distinguishing word out of a title can still cause a wrong Match, so check these now and then.
 
-Storage drives too. The title has to start with the manufacturer and exactly the model in the Product's name, and give the same capacity. One that mentions a heatsink is only matched to a name with `with Heatsink`, and one that does not, or says "No Heatsink", to a name without. It is not matched if it says it connects in another way, mentions a word such as "Pro" or "Tray" that the name lacks, or has a part number of another drive, even when the Retailer's part number fits. Portable drives are never matched.
+Storage drives have their own rules as well. The title has to start with the manufacturer and exactly the model in the Product's name, and give the same capacity. One that mentions a heatsink is only matched to a name with `with Heatsink`, and one that does not, or says "No Heatsink", to a name without. One that leaves it open, such as "Heatsink Compatible" or "Heat Spreader", waits. It is not matched if it says it connects in another way, mentions a word such as "Pro" or "Tray" that the name lacks, or has a part number of another drive, even when the Retailer's part number fits. Portable drives are never matched.
 
 #### When it runs
 

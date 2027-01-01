@@ -1111,3 +1111,49 @@ def test_a_drive_is_not_matched_to_another_capacity_by_the_retailers_part_number
     add_drive(maintainer, "Lexar", "NS100 256GB", "SATA", "SAME")
 
     assert not is_matched(new_listing(NS100_TITLE, "storage", "SAME"))
+
+
+@pytest.mark.parametrize(
+    "ending",
+    [
+        "with Heat Spreader",
+        "Heatsink Compatible",
+        "Fits under your motherboard heatsink",
+        "HS",
+        "SAS 12Gb/s",
+        "(mSATA)",
+        "USB 3.2",
+        "Recertified",
+        "(Pulled)",
+        "OEM",
+        "2 Pack",
+    ],
+)
+@pytest.mark.parametrize("name", ["NS100 128GB", "NS100 128GB with Heatsink"])
+def test_a_doubt_about_a_storage_drive_leaves_it_in_the_queue(maintainer, name, ending):
+    add_drive(maintainer, "Lexar", name, "")
+
+    assert not is_matched(new_listing(f"Lexar NS100 128GB SSD – {ending}", "storage", ""))
+
+
+@pytest.mark.parametrize(
+    "ending",
+    ["Heatsink not included", "(Non Heatsink)", "Non-Heatsink", "Heatsink: No", "No Heat-sink"],
+)
+def test_the_ways_a_title_says_a_drive_has_no_heatsink(maintainer, ending):
+    add_drive(maintainer, "Lexar", "NS100 128GB with Heatsink", "", "A")
+    add_drive(maintainer, "Lexar", "NS100 128GB", "", "B")
+    listing = new_listing(f"Lexar NS100 128GB SSD – {ending}", "storage", "")
+
+    assert is_matched(listing)
+    assert listing.product.name == "NS100 128GB"
+
+
+@pytest.mark.parametrize("ending", ["with Heatsinks", "Heat-sink", "Integrated Heat Sink"])
+def test_the_ways_a_title_says_a_drive_has_a_heatsink(maintainer, ending):
+    add_drive(maintainer, "Lexar", "NS100 128GB with Heatsink", "", "A")
+    add_drive(maintainer, "Lexar", "NS100 128GB", "", "B")
+    listing = new_listing(f"Lexar NS100 128GB SSD – {ending}", "storage", "")
+
+    assert is_matched(listing)
+    assert listing.product.name == "NS100 128GB with Heatsink"

@@ -17,8 +17,17 @@ SPELLINGS = [
     (re.compile(r"\bultra[- ]fast\b"), "fast"),
 ]
 # However it is said, so that neither it nor its absence is part of the model.
-NO_HEATSINK = re.compile(r"\b(?:no|without)\s+(?:a\s+)?heat\s?sink\b")
-HEATSINK = re.compile(r"\bheat\s?sink\b")
+NO_HEATSINK = re.compile(
+    r"\b(?:no|non|without)[\s-]+(?:a\s+)?heat[\s-]?sink\b"
+    r"|\bheat[\s-]?sink(?:\s+not\s+included\b|\s*:\s*no\b)"
+)
+HEATSINK = re.compile(r"\bheat[\s-]?sinks?\b")
+# These leave it open whether the drive has one. "HS-SSD" starts a part number.
+UNCLEAR_HEATSINK = re.compile(
+    r"\bheat[\s-]?spreaders?\b|\bhs\b(?!-)"
+    r"|\bheat[\s-]?sinks?[\s-]+(?:compatible|ready|friendly|support\w*)\b"
+    r"|\b(?:motherboard|mainboard|your)(?:'s)?\s+(?:m\.?2\s+)?heat[\s-]?sinks?\b"
+)
 # Not a speed such as "6Gb/s", a yearly workload such as "550TB/yr", or the size of a cache.
 CAPACITY = re.compile(r"\b(\d+)\s*([gt]b)\b(?!/)(?!\s*(?:lp)?(?:ddr\d\w*|dram|cache|slc))")
 M2 = re.compile(r"\bm\.?2\b")
@@ -37,10 +46,11 @@ HARMLESS = re.compile(
     r"|data|center|with|for|ps5"
 )
 # Anywhere in the title, these mean another drive if the name lacks them.
-VERSION = re.compile(r"pro|plus|evo|qvo|max|lite|elite|ultra|se|tray|bulk|frozr")
+VERSION = re.compile(r"pro|plus|evo|qvo|max|lite|elite|ultra|se|tray|bulk|oem|frozr")
 NOT_ONE_DRIVE = re.compile(
-    r"\b(?:portable|external|enclosure|adapter|cable|used|second hand|renewed|refurb\w*|open box"
-    r"|bundle|combo|pack of \d|laptop)\b|\s\+\s"
+    r"\b(?:portable|external|enclosure|adapter|cable|used|second hand|renewed|refurb\w*"
+    r"|recertified|pulled|open box|bundle|combo|pack of \d|\d[\s-]?pack|laptop|usb|sas|msata)\b"
+    r"|\s\+\s"
 )
 # Where a title stops naming the drive and starts to describe it.
 SEPARATOR = re.compile(r"\s[-/]\s|[–—|,;:(]")
@@ -53,14 +63,14 @@ def names_same_drive(title, product):
     text, name = normalised(title), normalised(product.name)
     if NOT_ONE_DRIVE.search(text) or contradicts_connection(text, product.connection):
         return False
-    if has_heatsink(text) != has_heatsink(name):
+    if UNCLEAR_HEATSINK.search(text) or has_heatsink(text) != has_heatsink(name):
         return False
     if not capacities(name) or capacities(text) != capacities(name):
         return False
     # WAVE(P) is one name, not the start of a description.
     text = re.sub(r"\((\w)\)", r" \1", text)
     numbers = title_part_numbers(text)
-    if not all(is_of(number, product.part_number) for number in numbers):
+    if not all(may_be_part_number(number, product.part_number) for number in numbers):
         return False
 
     model = model_words(name)
@@ -107,7 +117,7 @@ def title_part_numbers(text):
     ]
 
 
-def is_of(number, part_number):
+def may_be_part_number(number, part_number):
     """Whether it may be this part number, which Retailers shorten or lengthen.
 
     Such as "MZ-VAP1T0" for "MZ-VAP1T0BW", and "WDS100T4G0E-00CPS0" for "WDS100T4G0E".
