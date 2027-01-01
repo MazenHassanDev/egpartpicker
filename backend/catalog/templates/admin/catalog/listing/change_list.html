@@ -1,0 +1,8 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools %}
+{% if can_upload %}
+<ul class="object-tools">
+  <li><a href="{% url 'admin:catalog_listing_upload' %}">Upload saved pages</a></li>
+</ul>
+{% endif %}
+{% endblock %}

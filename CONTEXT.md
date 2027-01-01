@@ -29,15 +29,23 @@ A Retailer's page for something it sells, exactly as found, whether or not we kn
 _Avoid_: Offer, product page
 
 **Price check**:
-What a Listing's price and stock were at one time. Every successful look at a Listing adds one, even when nothing changed. A Match turns a Listing's latest one into an Offer.
+What a Listing's price and stock were at one time. Every successful look at a Listing adds one, even when nothing changed. One from an upload has the date the pages were saved. A Match turns a Listing's latest one into an Offer.
 _Avoid_: Check (on its own), price history entry
 
 **Successful crawl**:
 A crawl of one Retailer that read every page of its categories in full. Only then is a Listing that was not found known to be missing. Any other crawl is a failed one.
 _Avoid_: Complete crawl, partial crawl
 
+**Upload**:
+Pages of one Retailer's category that the maintainer saved in a browser and imported in the admin. Its Listings and price checks count as if a crawl had found them on the date the pages were saved.
+_Avoid_: Manual crawl, import
+
+**Complete upload**:
+An upload that had every page of its category, all read in full. Only then is a Listing of that category that was not found known to be missing. Any other upload is a partial one, and what it did read is still stored.
+_Avoid_: Successful upload, full upload
+
 **Unavailable**:
-What an Offer is once several successful crawls in a row have missed its Listing. It keeps its last price but cannot be bought. Not the same as out of stock, which the Retailer says itself.
+What an Offer is once several successful crawls or complete uploads in a row have missed its Listing. It keeps its last price but cannot be bought. Not the same as out of stock, which the Retailer says itself.
 _Avoid_: Removed, expired, deleted
 
 **Match**:
