@@ -57,11 +57,11 @@ A link stating that a Listing is selling a particular Product, made by the maint
 _Avoid_: Mapping, guess
 
 **Automatic Match**:
-A Match made without the maintainer, because the Listing's part number, model and version all agree with exactly one Product and nobody had decided about it. Once the maintainer changes or clears it, the Listing is never matched automatically again.
+A Match made without the maintainer, because the Listing has the part number and model of exactly one Product, nothing in its title contradicts the version, and nobody had decided about it. Once the maintainer changes or clears it, the Listing is never matched automatically again.
 _Avoid_: Suggestion, auto-approval
 
 **Suggestion**:
-A Product that a Listing is probably selling, offered to the maintainer in the review queue. It has no effect until the maintainer approves it as a Match.
+A Product that a Listing is probably selling, offered to the maintainer in the review queue. It has no effect until the maintainer makes it a Match.
 _Avoid_: Automatic Match (which takes effect by itself), candidate
 
 **Review decision**:

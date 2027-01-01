@@ -14,13 +14,33 @@ from .suggestions import add_suggestions, model_of, same_part_number, words
 
 # How one model is packaged. A Product whose name gives none of these is boxed.
 BOXED = "box"
-PACKAGING = {"box": BOXED, "boxed": BOXED, "tray": "tray", "mpk": "mpk", "multipack": "mpk"}
-# Words that make it another Product when only the title has them. Retailers also add many that
-# do not, such as specs. "Max" is not here for CPUs, because of "4.0 GHz Max Boost".
+PACKAGING = {
+    "box": BOXED,
+    "boxed": BOXED,
+    "tray": "tray",
+    "oem": "oem",
+    "mpk": "mpk",
+    "multipack": "mpk",
+}
+WITHOUT_BOX = re.compile(r"\b(no|without)\s+(a\s+|the\s+)?box\b", re.IGNORECASE)
+# What can follow a model without changing which one it is. After any other word, such as "X3D",
+# "AC" or "D4", it may be another model. "DDR4" is not here, because some motherboards have a
+# version for each memory type.
+HARMLESS = re.compile(
+    r"\d{1,2}|100|\d+(ghz|gb|tb|w|core|cores)|am\d|lga\d*|str5|socket|amd|intel|ryzen"
+    r"|desktop|gaming|unlocked|processor|cpu|apu|motherboard|mainboard|m?atx|micro|mini|e?atx|m?itx"
+    r"|graphics|card|vga|video|memory|ram|ssd|nvme|case|power|supply|psu|air|liquid|cooler|with"
+)
+# Words that make it another Product anywhere in the title, when the name lacks them. "Max" is not
+# here for CPUs, because of "4.0 GHz Max Boost".
 DIFFERENCES = re.compile(
     r"wifi\w*|ax|oc|pro|max|plus|ti|super|xtx?|ii|white|black|w|a?rgb|bundle|combo"
 )
-CPU_DIFFERENCES = re.compile(r"pro|bundle|combo")
+# For a CPU, also another CPU or a motherboard chipset.
+CPU_DIFFERENCES = re.compile(r"pro|bundle|combo|\d{4,5}[xgftk]\w*|[abhxz]\d{3}[em]?")
+ANOTHER_RYZEN = re.compile(r"\bryzen (?:\d|threadripper) (?:pro )?(?!\d000)(\d{4}\w*)")
+AMD_PART_NUMBER = re.compile(r"\b100-\d{9}\w*", re.IGNORECASE)
+SEVERAL_THINGS = re.compile(r"\s\+\s")
 SPACED_3D = re.compile(r"(?<=\d{4})\s*x\s+(?=3d)", re.IGNORECASE)  # 5800X 3D
 
 
@@ -60,10 +80,12 @@ def product_sold(listing, products):
     if len(identical) != 1:
         return None
     [product] = identical
+    amd_numbers = AMD_PART_NUMBER.findall(listing.title)
     others = (other for other in products if other != product)
     if (
         names_same_model(listing.title, product)
         and not contradicts_packaging(listing.title, product)
+        and all(given.lower() == product.part_number.lower() for given in amd_numbers)
         and not any(mentions_part_number(listing.title, other) for other in others)
     ):
         return product
@@ -71,30 +93,35 @@ def product_sold(listing, products):
 
 
 def names_same_model(title, product):
-    """Whether the title has every word of the name, and none that makes it another model."""
-    title = exact_words(title)
+    """Whether the title has every word of the name, and nothing that suggests another model."""
+    found = exact_words(title)
     name = [word for word in exact_words(product.name) if word not in PACKAGING]
-    if not name or not set(name) <= set(title):
+    if not name or not set(name) <= set(found) or SEVERAL_THINGS.search(title):
+        return False
+    is_cpu = product.category == Category.CPU
+    if is_cpu and not names_one_cpu(" ".join(found), name):
         return False
 
-    is_cpu = product.category == Category.CPU
-    # As one phrase, or "DDR5-5600" in a long title would pass for a "Ryzen 5 5600".
-    if is_cpu and f" {' '.join(name)} " not in f" {' '.join(title)} ":
+    known = {*name, *exact_words(product.manufacturer), *PACKAGING}
+    # Where the title first has each word of the name, and so names the model.
+    after_name = [found[place] for word in name if (place := found.index(word) + 1) < len(found)]
+    if any(word not in known and not HARMLESS.fullmatch(word) for word in after_name):
         return False
 
     models = {model for word in name if (model := model_of(word))}
     differences = CPU_DIFFERENCES if is_cpu else DIFFERENCES
-    known = {*name, *exact_words(product.manufacturer)}
-    for before, word in zip(["", *title], title, strict=False):
-        if word in known:
-            continue
+    for word in set(found) - known:
         # Beside "H610M-S", "H610" is only the motherboard chipset. Beside "5600X", "5600" is a CPU.
         is_other_version = model_of(word) in models and (is_cpu or word not in models)
-        # Such as "7700 X" or "B650M-A".
-        is_suffix = before in name and model_of(before) and word.isalpha() and len(word) <= 2
-        if is_other_version or is_suffix or differences.fullmatch(word):
+        if is_other_version or differences.fullmatch(word):
             return False
     return True
+
+
+def names_one_cpu(title, name):
+    # As one phrase, or "DDR5-5600" in a long title would pass for a "Ryzen 5 5600".
+    has_name = f" {' '.join(name)} " in f" {title} "
+    return has_name and set(ANOTHER_RYZEN.findall(title)) <= set(name)
 
 
 def contradicts_packaging(title, product):
@@ -103,6 +130,7 @@ def contradicts_packaging(title, product):
 
 
 def packaging(text):
+    text = WITHOUT_BOX.sub("tray", text)
     return {PACKAGING[word] for word in words(text) if word in PACKAGING}
 
 

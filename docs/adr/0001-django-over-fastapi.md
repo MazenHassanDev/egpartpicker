@@ -1,6 +1,6 @@
 # Django over FastAPI for the backend
 
-The original project notes suggested FastAPI. We chose Django, with Django Ninja for the public API, because Products and their specs are curated by hand and every Match is approved by a person, so private admin screens are a core part of the system. Django provides most of those screens, plus login, database models and migrations; with FastAPI we would have to build or assemble them.
+The original project notes suggested FastAPI. We chose Django, with Django Ninja for the public API, because Products and their specs are curated by hand and every Match that is not clear-cut is made by a person, so private admin screens are a core part of the system. Django provides most of those screens, plus login, database models and migrations; with FastAPI we would have to build or assemble them.
 
 ## Considered Options
 

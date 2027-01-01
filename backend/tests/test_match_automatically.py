@@ -171,7 +171,7 @@ def is_matched(listing):
         ("cpu", "Ryzen 5 5600T (Tray)", "AMD Ryzen 5 5600T 6-Core Zen 3 Desktop Processor (AM4)"),
         ("cpu", "Ryzen 5 8400F", "AMD Ryzen 5 8400F — Ryzen 5 8000 Series 6-Core (Box Version)"),
         ("motherboard", "PRO B650M-A WIFI", "MSI PRO B650M-A Wi-Fi AM5 Motherboard"),
-        # The chipset alone is not another model.
+        # The motherboard chipset alone is not another model.
         ("motherboard", "PRO B650M-A", "MSI PRO B650M-A – AMD B650, M.2, DDR5"),
     ],
 )
@@ -192,6 +192,20 @@ def test_the_same_model_is_matched(maintainer, category, name, title):
         ("cpu", "Ryzen 5 5600", "AMD Ryzen 5 5600 / 5600X"),
         ("cpu", "Ryzen 5 5600X", "AMD Ryzen 5 5600X / 5600"),
         ("cpu", "Ryzen 5 5600", "AMD Ryzen 7 9800X3D — 8 Cores, DDR5-5600 Memory"),
+        ("cpu", "Ryzen 7 5700", "AMD Ryzen 7 5700 X3D 8-Core"),
+        ("cpu", "Ryzen 5 7600", "AMD Ryzen 5 7600-X3D"),
+        ("cpu", "Ryzen 5 5600", "AMD Ryzen 5 5600 / Ryzen 7 5700X"),
+        ("cpu", "Ryzen 5 5600", "AMD Ryzen 5 5600 / Ryzen 7 5700"),
+        ("cpu", "Ryzen 5 5600", "AMD Ryzen 5 5600 + Gigabyte B550M K"),
+        ("cpu", "Ryzen 5 5600", "AMD Ryzen 5 5600 Processor and Gigabyte B550M K"),
+        ("cpu", "Ryzen 5 5600", "AMD Ryzen 5 5600 OEM"),
+        ("cpu", "Ryzen 5 5600", "AMD Ryzen 5 5600 (without box)"),
+        # The part number in the title is that of the Tray version.
+        ("cpu", "Ryzen 5 3600", "AMD Ryzen 5 3600 100-000000031"),
+        ("motherboard", "B550M DS3H", "Gigabyte B550M DS3H AC"),
+        ("motherboard", "B550M DS3H", "Gigabyte B550M DS3H R2"),
+        ("motherboard", "B650M GAMING", "Gigabyte B650M GAMING X"),
+        ("motherboard", "PRIME H610M-K", "ASUS PRIME H610M-K D4"),
         ("cpu", "Ryzen 5 5650G", "AMD Ryzen 5 PRO 5650G"),
         ("cpu", "Ryzen 5 PRO 5650G", "AMD Ryzen 5 5650G"),
         ("cpu", "Ryzen 5 7600", "AMD Ryzen 5 7600 TRAY 6-Core"),
