@@ -73,7 +73,31 @@ Listings that clearly sell one of your Products are then [matched automatically]
 | `newer 1409` | Needs version 1409 or newer |
 | `newer` | Needs a newer version, but which one is not known |
 | `never` | The manufacturer says it does not work |
-| Not listed | Unknown. A CPU missing from the page is left out, because that does not say it never works. So is the Ryzen 5 7500X3D on two boards, where ASUS says every version works but asks for a newer one for the similar 7800X3D |
+| Not listed | Unknown. A CPU missing from the page is left out, because that does not say it never works. So is the Ryzen 5 7500X3D on the boards where ASUS says every version works but asks for a newer one for the similar 7800X3D |
+
+#### Research Products with Claude Code
+
+The `research-products` skill finds out which Products a category's Listings sell. In [Claude Code](https://claude.com/claude-code), in this repository and with the stack running and the Retailer's Listings loaded, type:
+
+```
+/research-products motherboard
+```
+
+It reads your database, never the Retailer, and researches 50 Listings at a time. Each batch is saved in `backend/catalog/data/research/`, so you can stop it and run the same command again: it continues with what is left. That also works later, when there are new Listings.
+
+It ends with a pull request that compares the matcher's picks with the research. Open about 10 of the Listings where both agree before you merge. Merging turns on matching by title for the category. Then load the result:
+
+```sh
+docker compose exec backend python manage.py add_products
+```
+
+To repeat the comparison yourself, which changes nothing:
+
+```sh
+docker compose exec backend python manage.py compare_matches motherboard
+```
+
+#### Add a category
 
 To add a category, put its file's name, model and specs in `FILES` in `backend/catalog/management/commands/add_products.py`, and add the file. Numbers, choices and yes-or-no specs need nothing else; a link to something other than a socket or CPU generation needs a few lines in `read_spec`.
 
@@ -159,7 +183,7 @@ To add a missing page, upload the whole category again with it, not that page al
 
 An upload counts as the start of the day the pages were saved. It never replaces a newer price, and a crawl on the same day is newer.
 
-An upload does not open each Listing, so new ones have no part number. Their Suggestions rely on the title, and only CPUs can be matched automatically. A crawl adds the part number later, if there is one.
+An upload does not open each Listing, so new ones have no part number. Their Suggestions rely on the title, and only CPUs and motherboards can be matched automatically. A crawl adds the part number later, if there is one.
 
 To support another Retailer, write a `PageReader` like the one in `backend/crawl/el_badr.py` and add it to `READERS` in `backend/crawl/uploads.py`. It does not need a crawler.
 
@@ -180,7 +204,7 @@ To correct a decision, use the queue's Review filter to find the Listing and cha
 A Listing is matched without you only when all of these are true:
 
 - Its part number is the same as exactly one Product's of its category. If it has no part number, its title must fit exactly one Product instead, and [matching by title](#without-a-part-number) must be turned on for its category.
-- Its title names the same model as that Product: it has every word of the Product's name, and nothing that suggests another model, such as "OC", or an unfamiliar word right after the model, such as "D4". A title that seems to name a second part also waits.
+- Its title names the same model as that Product ([motherboards](#without-a-part-number) have stricter rules): it has every word of the Product's name, and nothing that suggests another model, such as "OC", or an unfamiliar word right after the model, such as "D4". A title that seems to name a second part also waits.
 - Its title does not contradict the version. One that says "Tray" is not matched to a boxed CPU. So add "(Tray)" or "(MPK)" to the name of a CPU that is not boxed.
 - Nobody has ever decided about it.
 
@@ -188,13 +212,15 @@ Everything else stays in the Review queue. `backend/catalog/matching.py` holds t
 
 #### Without a part number
 
-Only CPUs are matched by title so far. Every other category waits in the Review queue until it is added to `MATCHED_BY_TITLE` in `matching.py`, after a trial on real titles. Some of the rules below are written for CPUs, so a new category needs its own.
+Only CPUs and motherboards are matched by title so far. Every other category waits in the Review queue until it is added to `MATCHED_BY_TITLE` in `matching.py`, after a trial on real titles. A new category needs its own rules, and [the research skill](#research-products-with-claude-code) does that trial.
 
-With no part number to confirm the model, the title has to settle more:
+With no part number to confirm the model, the title of a CPU has to settle more:
 
 - It must say how the CPU is packaged if it is not boxed. A title that says nothing means the boxed one, so a Tray CPU whose title leaves that out is not matched to the Tray Product. If you have the boxed one as well, it is matched to that by mistake.
 - It must not mention another version or part anywhere, such as "WIFI", "RX 6600" or "Gaming PC", nor "Used", nor another CPU or its part number.
 - Only the manufacturer may come before the name, unlike in "Cooler for AMD Ryzen 5 5600".
+
+Motherboards have rules of their own, with or without a part number, because their versions differ by one word and long titles mention the same words again. The title has to start with the manufacturer and exactly the words of the name, in any order. What follows, from the first dash or a word such as "AM5" or "Motherboard", may only describe the board. It is not matched if that mentions Wi-Fi and the name does not, or a colour, another motherboard chipset, or another part number. So a board that has Wi-Fi without saying so in its name waits in the queue.
 
 A Retailer that leaves a distinguishing word out of a title can still cause a wrong Match, so check these now and then.
 
