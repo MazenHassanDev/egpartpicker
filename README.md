@@ -133,7 +133,7 @@ When a Retailer refuses the crawler, you can save its category pages in a browse
 3. Save every page with **Save Page As > Webpage, HTML Only**. The file names do not matter.
 4. In the admin, open Listings and choose **Upload saved pages**. Pick the Retailer and category, set the date you saved the pages, and choose all the files at once.
 
-The screen then says how many Listings were imported, which files could not be used and why, and which pages are missing. Everything that could be read is stored, and new Listings wait in the Review queue. The files themselves are not kept.
+The screen then says how many Listings were imported, which files could not be used and why, and which pages are missing. Everything that could be read is stored, and new Listings wait in the Review queue unless they are [matched automatically](#automatic-matches). The files themselves are not kept.
 
 El Badr's categories are wider than ours: Cooling also has case fans and thermal paste, and RAM has some laptop memory. Ignore those in the Review queue.
 
@@ -141,7 +141,7 @@ To add a missing page, upload the whole category again with it, not that page al
 
 An upload counts as the start of the day the pages were saved. It never replaces a newer price, and a crawl on the same day is newer.
 
-An upload does not open each Listing, so new ones have no part number and their Suggestions rely on the title. A crawl adds it later, if there is one.
+An upload does not open each Listing, so new ones have no part number. Their Suggestions rely on the title, and only CPUs can be matched automatically. A crawl adds it later, if there is one.
 
 To support another Retailer, write a `PageReader` like the one in `backend/crawl/el_badr.py` and add it to `READERS` in `backend/crawl/uploads.py`. It does not need a crawler.
 
@@ -161,12 +161,26 @@ To correct a decision, use the queue's Review filter to find the Listing and cha
 
 A Listing is matched without you only when all of these are true:
 
-- Its part number is the same as exactly one Product's of its category.
+- Its part number is the same as exactly one Product's of its category. If it has no part number, its title must fit exactly one Product instead, and [matching by title](#without-a-part-number) must be turned on for its category.
 - Its title names the same model as that Product: it has every word of the Product's name, and nothing that suggests another model, such as "OC", or an unfamiliar word right after the model, such as "D4". A title that seems to name a second part also waits.
 - Its title does not contradict the version. One that says "Tray" is not matched to a boxed CPU. So add "(Tray)" or "(MPK)" to the name of a CPU that is not boxed.
 - Nobody has ever decided about it.
 
-Everything else stays in the Review queue, including every Listing without a part number. `backend/catalog/matching.py` holds the rules. When in doubt, they leave a Listing to you.
+Everything else stays in the Review queue. `backend/catalog/matching.py` holds the rules. When in doubt, they leave a Listing to you.
+
+#### Without a part number
+
+Only CPUs are matched by title so far. Every other category waits in the Review queue until it is added to `MATCHED_BY_TITLE` in `matching.py`, after a trial on real titles.
+
+With no part number to confirm the model, the title has to settle more:
+
+- It must say how the CPU is packaged if it is not boxed. A title that says nothing means the boxed one, so a Tray CPU whose title leaves that out is not matched to the Tray Product. If you have the boxed one as well, it is matched to that by mistake.
+- It must not mention another version or part anywhere, such as "WIFI", "OC" or "White", nor another CPU's part number.
+- Nothing unfamiliar may come before the name, as in "Cooler for AMD Ryzen 5 5600".
+
+A Retailer that leaves a distinguishing word out of a title can still cause a wrong Match, so check these now and then.
+
+#### When it runs
 
 This runs after every crawl and upload, and after `add_cpus`. A Product you add by hand is compared after the next crawl or upload.
 

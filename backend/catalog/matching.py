@@ -7,10 +7,14 @@ import re
 from collections import defaultdict
 
 from django.db import transaction
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Q
 
 from .models import Category, Listing, Product, ReviewDecision
 from .suggestions import add_suggestions, model_of, same_part_number, words
+
+# Where a Listing without a part number can be matched by its title. The maintainer agrees to each
+# category separately, after a trial on real titles.
+MATCHED_BY_TITLE = {Category.CPU}
 
 # How one model is packaged. A Product whose name gives none of these is boxed.
 BOXED = "box"
@@ -40,6 +44,14 @@ DIFFERENCES = re.compile(
 CPU_DIFFERENCES = re.compile(r"pro|bundle|combo|\d{4,5}[xgftk]\w*|[abhxz]\d{3}[em]?")
 ANOTHER_RYZEN = re.compile(r"\bryzen (?:\d|threadripper) (?:pro )?(?!\d000)(\d{4}\w*)")
 AMD_PART_NUMBER = re.compile(r"\b100-\d{9}\w*", re.IGNORECASE)
+# Without a part number to confirm the model, these also leave doubt: another version, other
+# packaging, or another part.
+DOUBTFUL = re.compile(
+    r"wifi\w*|oc|plus|ti|super|xtx?|ii|white|black|a?rgb|bulk|multi"
+    r"|motherboard|mainboard|rtx|gtx|ssd|kit"
+)
+# Of an older AMD CPU, or of an Intel one: BX is boxed, CM and AT are Tray.
+OTHER_PART_NUMBER = re.compile(r"\b(?:yd\d{4}|(?:bx|cm|at)80\d{3})\w*", re.IGNORECASE)
 SEVERAL_THINGS = re.compile(r"\s\+\s")
 SPACED_3D = re.compile(r"(?<=\d{4})\s*x\s+(?=3d)", re.IGNORECASE)  # 5800X 3D
 
@@ -54,7 +66,7 @@ def match_automatically():
     listings = list(
         Listing.objects.awaiting_review()
         .filter(~Exists(decided))
-        .exclude(part_number="")
+        .exclude(Q(part_number="") & ~Q(category__in=MATCHED_BY_TITLE))
         .order_by("pk")
         # So that a decision made by the maintainer at the same time is not replaced.
         .select_for_update(of=("self",))
@@ -76,20 +88,40 @@ def match_automatically():
 
 def product_sold(listing, products):
     """The one Product that the Listing clearly sells, or None. `products` are its category's."""
-    identical = [product for product in products if same_part_number(listing, product)]
-    if len(identical) != 1:
+    if listing.part_number.strip():
+        fitting = [product for product in products if same_part_number(listing, product)]
+    elif listing.category in MATCHED_BY_TITLE:
+        fitting = [product for product in products if title_settles(listing.title, product)]
+    else:
         return None
-    [product] = identical
-    amd_numbers = AMD_PART_NUMBER.findall(listing.title)
+    if len(fitting) != 1:
+        return None
+    [product] = fitting
     others = (other for other in products if other != product)
     if (
         names_same_model(listing.title, product)
         and not contradicts_packaging(listing.title, product)
-        and all(given.lower() == product.part_number.lower() for given in amd_numbers)
+        and has_no_other_number(AMD_PART_NUMBER, listing.title, product)
         and not any(mentions_part_number(listing.title, other) for other in others)
     ):
         return product
     return None
+
+
+def title_settles(title, product):
+    """Whether the title alone is enough to tell that this is the Product, and which version."""
+    found = exact_words(title)
+    name = exact_words(product.name)
+    known = {*name, *exact_words(product.manufacturer)}
+    return (
+        names_same_model(title, product)
+        # A title that does not say how it is packaged means a boxed one here.
+        and (packaging(title) or {BOXED}) == (packaging(product.name) or {BOXED})
+        and has_no_other_number(OTHER_PART_NUMBER, title, product)
+        and not any(DOUBTFUL.fullmatch(word) for word in set(found) - known)
+        # Something else may come first, as in "Cooler for AMD Ryzen 5 5600".
+        and all(word in known or HARMLESS.fullmatch(word) for word in found[: found.index(name[0])])
+    )
 
 
 def names_same_model(title, product):
@@ -132,6 +164,12 @@ def contradicts_packaging(title, product):
 def packaging(text):
     text = WITHOUT_BOX.sub("tray", text)
     return {PACKAGING[word] for word in words(text) if word in PACKAGING}
+
+
+def has_no_other_number(pattern, title, product):
+    """Whether every part number that `pattern` finds in the title is the Product's."""
+    own = product.part_number.strip().lower()
+    return all(given.lower() == own for given in pattern.findall(title))
 
 
 def mentions_part_number(title, product):
