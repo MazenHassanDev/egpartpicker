@@ -269,15 +269,18 @@ def test_an_upload_matches_a_cpu_by_its_title(maintainer, client):
     assert len(maintainer.review_queue()) == 4
 
 
-@pytest.mark.parametrize("decision", [{}, {"ignored": True}, {"product": "OTHER"}])
-def test_an_upload_never_matches_a_decided_cpu_by_its_title(maintainer, client, decision):
+@pytest.mark.parametrize(
+    "decisions",
+    [[{"product": "OTHER"}], [{"ignored": True}], [{"ignored": True}, {}]],
+    ids=["matched", "ignored", "returned"],
+)
+def test_an_upload_never_matches_a_decided_cpu_by_its_title(maintainer, client, decisions):
     maintainer.upload(*whole_cpu_category())
     maintainer.add_product("cpu", name="Ryzen 9 5950X", part_number="5950X")
     maintainer.add_product("cpu", name="Another", part_number="OTHER")
     listing = by_address(maintainer.listings())[RYZEN_5950X]
-    if not decision:
-        maintainer.review(listing, ignored=True)
-    maintainer.review(listing, **decision)
+    for decision in decisions:
+        maintainer.review(listing, **decision)
 
     maintainer.upload(*whole_cpu_category())
 
@@ -413,6 +416,26 @@ def test_unclear_el_badr_titles_stay_in_the_queue(db, title):
         ("Ryzen 5 5600", "AMD Ryzen 5 5600 Processor WIFI"),
         ("Ryzen 5 5600", "AMD Ryzen 5 5600 Processor & RTX 5070"),
         ("Ryzen 5 5600", "Thermalright Cooler for AMD Ryzen 5 5600"),
+        ("Ryzen 5 5600", "CPU Cooler AMD Ryzen 5 5600"),
+        ("Ryzen 5 5600", "CPU Liquid Cooler AMD Ryzen 5 5600"),
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 CPU Cooler"),
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 Gaming PC"),
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 Desktop Computer"),
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 Gaming Desktop 16GB RAM 1TB"),
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 Processor / RX 6600"),
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 Processor, 16GB DDR4 3200, 512GB NVMe"),
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 Processor (Used)"),
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 Processor - Refurbished"),
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 Processor Open Box"),
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 Processor without original box"),
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 Processor Chip Only"),
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 Processor Trays"),
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 Processor Multipacks"),
+        # The Tray version's part number, written differently.
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 Processor 100 000000927"),
+        ("Ryzen 5 5600", "AMD Ryzen 5 5600 Processor 100000000927"),
+        ("Core i5-14400", "Intel Core i5-14400 / i5-12600 Processor"),
+        ("Core Ultra 5 225", "Intel Core Ultra 5 225 Processor / Ultra 7 265"),
         ("Ryzen 9 9950X3D2 Dual Edition", "AMD Ryzen 9 9950X3D2 Desktop Processor"),
         # A Tray CPU's part number.
         ("Core i5-14400", "Intel Core i5-14400 Processor CM8071505093012"),

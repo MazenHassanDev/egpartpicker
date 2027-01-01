@@ -37,21 +37,24 @@ HARMLESS = re.compile(
 )
 # Words that make it another Product anywhere in the title, when the name lacks them. "Max" is not
 # here for CPUs, because of "4.0 GHz Max Boost".
-DIFFERENCES = re.compile(
-    r"wifi\w*|ax|oc|pro|max|plus|ti|super|xtx?|ii|white|black|w|a?rgb|bundle|combo"
-)
+VERSIONS = r"wifi\w*|ax|oc|plus|ti|super|xtx?|ii|white|black|a?rgb"
+DIFFERENCES = re.compile(rf"{VERSIONS}|pro|max|w|bundle|combo")
 # For a CPU, also another CPU or a motherboard chipset.
 CPU_DIFFERENCES = re.compile(r"pro|bundle|combo|\d{4,5}[xgftk]\w*|[abhxz]\d{3}[em]?")
 ANOTHER_RYZEN = re.compile(r"\bryzen (?:\d|threadripper) (?:pro )?(?!\d000)(\d{4}\w*)")
 AMD_PART_NUMBER = re.compile(r"\b100-\d{9}\w*", re.IGNORECASE)
-# Without a part number to confirm the model, these also leave doubt: another version, other
-# packaging, or another part.
+# Without a part number to confirm the model, these leave doubt too: another version or packaging,
+# its condition, or another thing for sale.
 DOUBTFUL = re.compile(
-    r"wifi\w*|oc|plus|ti|super|xtx?|ii|white|black|a?rgb|bulk|multi"
-    r"|motherboard|mainboard|rtx|gtx|ssd|kit"
+    rf"{VERSIONS}|trays|bulk|multi|multipacks|without|only|open|used|renewed|refurbished"
+    r"|pc|computer|laptop|motherboard|mainboard|rtx|gtx|ram|ssd|nvme|\d+tb|kit"
 )
-# Of an older AMD CPU, or of an Intel one: BX is boxed, CM and AT are Tray.
-OTHER_PART_NUMBER = re.compile(r"\b(?:yd\d{4}|(?:bx|cm|at)80\d{3})\w*", re.IGNORECASE)
+# "Radeon RX Vega" and "Wraith Stealth Cooler" only describe a CPU.
+ANOTHER_PART = re.compile(r"\b(?:rx \d{4}|(?:cpu|processor|liquid|air) cooler)")
+ANOTHER_INTEL = re.compile(r"\b(?:i[3579] (\d{4,5}\w*)|ultra \d (\d{3}\w*))")
+# However AMD's is written, and those of older AMD CPUs and of Intel, whose Tray ones start with CM
+# or AT.
+ANY_PART_NUMBER = re.compile(r"\b(?:100\W?\d{9}|yd\d{4}|(?:bx|cm|at)80\d{3})\w*", re.IGNORECASE)
 SEVERAL_THINGS = re.compile(r"\s\+\s")
 SPACED_3D = re.compile(r"(?<=\d{4})\s*x\s+(?=3d)", re.IGNORECASE)  # 5800X 3D
 
@@ -97,11 +100,12 @@ def product_sold(listing, products):
     if len(fitting) != 1:
         return None
     [product] = fitting
+    amd_numbers = AMD_PART_NUMBER.findall(listing.title)
     others = (other for other in products if other != product)
     if (
         names_same_model(listing.title, product)
         and not contradicts_packaging(listing.title, product)
-        and has_no_other_number(AMD_PART_NUMBER, listing.title, product)
+        and all(given.lower() == product.part_number.lower() for given in amd_numbers)
         and not any(mentions_part_number(listing.title, other) for other in others)
     ):
         return product
@@ -110,17 +114,23 @@ def product_sold(listing, products):
 
 def title_settles(title, product):
     """Whether the title alone is enough to tell that this is the Product, and which version."""
+    if not names_same_model(title, product):
+        return False
     found = exact_words(title)
     name = exact_words(product.name)
-    known = {*name, *exact_words(product.manufacturer)}
+    maker = exact_words(product.manufacturer)
+    text = " ".join(found)
+    intel_models = {"".join(groups) for groups in ANOTHER_INTEL.findall(text)}
+    numbers = {"".join(words(given)) for given in ANY_PART_NUMBER.findall(title)}
     return (
-        names_same_model(title, product)
         # A title that does not say how it is packaged means a boxed one here.
-        and (packaging(title) or {BOXED}) == (packaging(product.name) or {BOXED})
-        and has_no_other_number(OTHER_PART_NUMBER, title, product)
-        and not any(DOUBTFUL.fullmatch(word) for word in set(found) - known)
-        # Something else may come first, as in "Cooler for AMD Ryzen 5 5600".
-        and all(word in known or HARMLESS.fullmatch(word) for word in found[: found.index(name[0])])
+        (packaging(title) or {BOXED}) == (packaging(product.name) or {BOXED})
+        # Otherwise it may be for the CPU, as in "Cooler for AMD Ryzen 5 5600".
+        and set(found[: found.index(name[0])]) <= set(maker)
+        and not any(DOUBTFUL.fullmatch(word) for word in set(found) - {*name, *maker})
+        and not ANOTHER_PART.search(text)
+        and intel_models <= set(name)
+        and numbers <= {"".join(words(product.part_number))}
     )
 
 
@@ -164,12 +174,6 @@ def contradicts_packaging(title, product):
 def packaging(text):
     text = WITHOUT_BOX.sub("tray", text)
     return {PACKAGING[word] for word in words(text) if word in PACKAGING}
-
-
-def has_no_other_number(pattern, title, product):
-    """Whether every part number that `pattern` finds in the title is the Product's."""
-    own = product.part_number.strip().lower()
-    return all(given.lower() == own for given in pattern.findall(title))
 
 
 def mentions_part_number(title, product):

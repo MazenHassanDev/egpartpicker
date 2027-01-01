@@ -141,7 +141,7 @@ To add a missing page, upload the whole category again with it, not that page al
 
 An upload counts as the start of the day the pages were saved. It never replaces a newer price, and a crawl on the same day is newer.
 
-An upload does not open each Listing, so new ones have no part number. Their Suggestions rely on the title, and only CPUs can be matched automatically. A crawl adds it later, if there is one.
+An upload does not open each Listing, so new ones have no part number. Their Suggestions rely on the title, and only CPUs can be matched automatically. A crawl adds the part number later, if there is one.
 
 To support another Retailer, write a `PageReader` like the one in `backend/crawl/el_badr.py` and add it to `READERS` in `backend/crawl/uploads.py`. It does not need a crawler.
 
@@ -170,13 +170,13 @@ Everything else stays in the Review queue. `backend/catalog/matching.py` holds t
 
 #### Without a part number
 
-Only CPUs are matched by title so far. Every other category waits in the Review queue until it is added to `MATCHED_BY_TITLE` in `matching.py`, after a trial on real titles.
+Only CPUs are matched by title so far. Every other category waits in the Review queue until it is added to `MATCHED_BY_TITLE` in `matching.py`, after a trial on real titles. Some of the rules below are written for CPUs, so a new category needs its own.
 
 With no part number to confirm the model, the title has to settle more:
 
 - It must say how the CPU is packaged if it is not boxed. A title that says nothing means the boxed one, so a Tray CPU whose title leaves that out is not matched to the Tray Product. If you have the boxed one as well, it is matched to that by mistake.
-- It must not mention another version or part anywhere, such as "WIFI", "OC" or "White", nor another CPU's part number.
-- Nothing unfamiliar may come before the name, as in "Cooler for AMD Ryzen 5 5600".
+- It must not mention another version or part anywhere, such as "WIFI", "RX 6600" or "Gaming PC", nor "Used", nor another CPU or its part number.
+- Only the manufacturer may come before the name, unlike in "Cooler for AMD Ryzen 5 5600".
 
 A Retailer that leaves a distinguishing word out of a title can still cause a wrong Match, so check these now and then.
 
