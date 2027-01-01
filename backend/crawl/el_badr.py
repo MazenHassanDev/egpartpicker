@@ -36,7 +36,6 @@ class ElBadrReader(PageReader):
         Category.CASE: "category-25",
         Category.COOLER: "category-62",
     }
-    saved_categories = list(category_classes)
 
     def read_category(self, response, category):
         showing = SHOWING.search(" ".join(response.css(".pagination-results ::text").getall()))
@@ -63,10 +62,12 @@ class ElBadrReader(PageReader):
 
         return page
 
-    def check_saved(self, response, category):
+    def saved_category(self, response):
         classes = response.css("html").attrib.get("class", "").split()
-        if self.category_classes[category] not in classes:
-            raise Unreadable(f"It is not a page of the {Category(category).label} category.")
+        named = [category for category, name in self.category_classes.items() if name in classes]
+        if len(named) != 1:
+            raise Unreadable("It is not a page of a category that can be uploaded.")
+        [category] = named
         # The links to other pages, sizes and orders repeat the filters in use.
         links = response.css(
             ".pagination a::attr(href), #input-sort option::attr(value), "
@@ -74,7 +75,10 @@ class ElBadrReader(PageReader):
         ).getall()
         in_links = {name for link in links for name in parse_qs(urlsplit(link).query)}
         if in_links - UNFILTERED or response.css(".module-filter input[checked]"):
-            raise Unreadable("It is filtered, so it does not show the whole category.")
+            raise Unreadable(
+                f"It is filtered, so it does not show the whole {category.label} category."
+            )
+        return category
 
     def _read_card(self, card, title):
         if not title:

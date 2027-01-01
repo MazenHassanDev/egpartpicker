@@ -40,15 +40,13 @@ class PageReader:
     home: str
     # Where each category that is crawled starts.
     categories: dict[str, str]
-    # The categories whose saved pages can be uploaded, crawled or not.
-    saved_categories: list[str]
 
     def read_category(self, response, category):
         """Returns a CategoryPage, or raises Unreadable."""
         raise NotImplementedError
 
-    def check_saved(self, response, category):
-        """Raises Unreadable unless a saved page shows this category, and all of it.
+    def saved_category(self, response):
+        """Which category a saved page shows. Raises Unreadable unless it can show all of it.
 
         A crawler knows that from the address it requested.
         """

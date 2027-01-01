@@ -17,21 +17,26 @@
 {% if report %}
 <div id="upload-report">
 <h2>Result</h2>
-<p>Listings imported: {{ report.imported }}, of which new: {{ report.new }}.</p>
 {% if report.problems %}
 <h3>Files that could not be used, or not in full</h3>
 <ul>{% for name, reason in report.problems %}<li><strong>{{ name }}</strong>: {{ reason }}</li>{% endfor %}</ul>
 {% endif %}
-{% if report.missing_pages %}
-<p>Missing pages, of {{ report.page_count }} with {{ report.page_size }} Listings each: {{ report.missing_pages|join:", " }}.</p>
+{% for found in report.categories %}
+<h3>{{ found.category.label }}</h3>
+<p>Listings imported: {{ found.imported }}, of which new: {{ found.new }}.</p>
+{% if found.missing_pages %}
+<p>Missing pages, of {{ found.page_count }} with {{ found.page_size }} Listings each: {{ found.missing_pages|join:", " }}.</p>
 {% endif %}
-{% if report.complete %}
+{% if found.complete %}
 <p>The whole category was read, so Listings that were not in it count as missing.</p>
-{% elif report.page_count and not report.missing_pages and not report.problems %}
+{% elif found.read_in_full and not found.missing_pages %}
 <p>No page is missing, but the pages do not add up to the whole category. It may have changed while you saved them, or they may be sorted differently. No Listing was counted as missing.</p>
 {% else %}
 <p>The category was not read in full, so no Listing was counted as missing.</p>
 {% endif %}
+{% empty %}
+<p>No file could be used, so nothing was imported.</p>
+{% endfor %}
 </div>
 <h2>Upload more</h2>
 {% endif %}
