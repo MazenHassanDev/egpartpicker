@@ -43,7 +43,7 @@ Commands are for the `backend` container: put `docker compose exec -T backend` b
 
    It prints how many are left. At 0, go to step 6.
 
-3. **Find each Listing's Product.** The title, or the Retailer's part number, has to settle the exact version. If it does not, write the reason. Also give a reason to those outside version 1, such as Intel motherboards. Check that a Retailer's part number belongs to the board in the title.
+3. **Find each Listing's Product.** The title, or the Retailer's part number, has to settle the exact version. If it does not, write the reason. Also give a reason to those outside version 1, such as case fans. Check that a Retailer's part number belongs to the board in the title.
 
 4. **Research the Product and its close versions**, such as the one with Wi-Fi, in white, or for another memory type. Add close versions even if nobody has them in stock: without them, the matcher cannot tell that a title means the other one.
    - Each spec, and the part number, comes from the manufacturer or from two independent sources that agree. Otherwise leave it blank. Shops that copy one feed are one source. So are two sites of one company.

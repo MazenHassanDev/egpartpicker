@@ -342,6 +342,12 @@ def test_the_projects_own_files_can_be_added_twice(client):
         ("Ryzen 7 9800X3D", "TUF GAMING B650M-PLUS WIFI", ("warning", "2613")),
         ("Ryzen 7 9800X3D", "PRIME B850M-K", ("compatible", None)),
         ("Ryzen 7 9850X3D", "PRIME B850M-K", ("warning", "1063")),
+        ("Core i5-14400F", "PRIME B760M-R D4", ("compatible", None)),
+        ("Core i9-14900KS", "PRIME Z790-P", ("warning", "1205")),
+        ("Core i9-14900K", "PRIME Z790-P", ("unknown", None)),  # Not on the page.
+        ("Core Ultra 9 285K", "PRIME B860M-A WIFI", ("compatible", None)),
+        ("Ryzen Threadripper PRO 7985WX", "Pro WS WRX90E-SAGE SE", ("compatible", None)),
+        ("Ryzen Threadripper PRO 9975WX", "Pro WS WRX90E-SAGE SE", ("warning", "1106")),
     ],
 )
 def test_the_projects_own_files_give_real_verdicts(client, cpu, board, verdict):
