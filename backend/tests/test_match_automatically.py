@@ -946,3 +946,145 @@ def test_the_latency_of_a_memory_kit_can_be_written_out(maintainer, latency):
     title = f"Corsair Vengeance RGB 32GB (2x16GB) DDR5 6000MHz {latency} Black"
 
     assert is_matched(new_listing(title, "memory", ""))
+
+
+def add_card(maintainer, manufacturer, name, part_number="ANY"):
+    maintainer.add_product(
+        "graphics_card", manufacturer=manufacturer, name=name, part_number=part_number
+    )
+
+
+DUAL_TI = "Dual RTX 5060 Ti 16GB OC"
+DUAL_TI_TITLE = (
+    "ASUS Dual GeForce RTX 5060 Ti 16GB GDDR7 OC Edition Graphics Card — 2.5-Slot, PCIe 5.0, "
+    "4608 CUDA Cores, 2632 MHz OC Clock, 28 Gbps Memory Speed, 128-bit Memory Interface"
+)
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "title"),
+    [
+        ("ASUS", DUAL_TI, DUAL_TI_TITLE),
+        (
+            "ASUS",
+            "Dual RTX 5060 Ti 16GB OC White",
+            "ASUS Dual GeForce RTX 5060 Ti OC 16GB White Edition – GDDR7, PCIe 5.0, 2.5-Slot",
+        ),
+        (
+            "ASUS",
+            "Dual RTX 3050 6GB OC",
+            "ASUS Dual GeForce RTX 3050 OC Edition 6GB GDDR6 Graphics Card PCI Express 4.0 - "
+            "90YV0K60-M0NA00",
+        ),
+        (
+            "MSI",
+            "RTX 3050 VENTUS 2X 8GB OC",
+            "MSI GeForce RTX 3050 Ventus 2X 8G OC GDDR6 PCI Express 4.0 Graphic Card",
+        ),
+        (
+            "Gigabyte",
+            "RTX 5060 EAGLE OC ICE 8GB",
+            "GIGABYTE GeForce RTX 5060 EAGLE OC ICE 8G GDDR7 Graphics Card – White "
+            "(GV-N5060EAGLEOC ICE-8GD)",
+        ),
+        (
+            "PNY",
+            "RTX 5060 ARGB EPIC-X RGB Triple Fan 8GB OC",
+            "PNY GeForce RTX 5060 8GB ARGB EPIC-X RGB Overclocked Triple-Fan Graphics Card – 3840 "
+            "CUDA Cores, GDDR7 28 Gbps",
+        ),
+        (
+            "Zotac",
+            "Twin Edge RTX 5060 Ti 16GB OC White",
+            "ZOTAC GAMING GeForce RTX 5060 Ti 16GB GDDR7 Twin Edge OC White Edition",
+        ),
+        (
+            "XFX",
+            "SPEEDSTER MERC 310 RX 7900 XT 20GB",
+            "XFX RX 7900 XT SPEEDSTER MERC 310 AMD Radeon™ 20G GDDR6",
+        ),
+        (
+            "ASUS",
+            "Prime RTX 5070 12GB OC",
+            "ASUS Prime GeForce RTX 5070 OC Edition 12GB GDDR7 – SFF-Ready, NVIDIA Blackwell "
+            "Architecture, DLSS 4",
+        ),
+    ],
+)
+def test_a_graphics_card_is_matched_by_its_title(maintainer, manufacturer, name, title):
+    add_card(maintainer, manufacturer, name)
+
+    assert is_matched(new_listing(title, "graphics_card", ""))
+
+
+@pytest.mark.parametrize("part_number", ["", "SAME"])
+@pytest.mark.parametrize(
+    ("name", "title"),
+    [
+        # Only the Chipset suffix, memory, OC or colour differs.
+        (DUAL_TI, DUAL_TI_TITLE.replace("5060 Ti", "5060")),
+        (DUAL_TI.replace(" Ti", ""), DUAL_TI_TITLE),
+        (DUAL_TI, DUAL_TI_TITLE.replace("16GB", "8GB")),
+        (DUAL_TI, DUAL_TI_TITLE.replace(" OC Edition", "")),
+        (DUAL_TI.replace(" OC", ""), DUAL_TI_TITLE),
+        (DUAL_TI, DUAL_TI_TITLE.replace("OC Edition", "White OC Edition")),
+        (DUAL_TI + " White", DUAL_TI_TITLE),
+        (DUAL_TI, DUAL_TI_TITLE + ", White"),
+        # Another version, or more than the card.
+        (DUAL_TI, DUAL_TI_TITLE.replace("Dual", "Dual EVO")),
+        (DUAL_TI, DUAL_TI_TITLE.replace("Dual", "Prime")),
+        (DUAL_TI, DUAL_TI_TITLE + " + ASUS PRIME B850M-K"),
+        (DUAL_TI, DUAL_TI_TITLE + " – Used"),
+        (DUAL_TI, "Bracket for " + DUAL_TI_TITLE),
+        (DUAL_TI, DUAL_TI_TITLE.replace("16GB ", "")),
+        (DUAL_TI, DUAL_TI_TITLE + " - V3"),
+        (DUAL_TI, DUAL_TI_TITLE + " (Rev 2.0)"),
+        (DUAL_TI, DUAL_TI_TITLE + " - LHR"),
+        (DUAL_TI, DUAL_TI_TITLE + ", Pink"),
+        (DUAL_TI, DUAL_TI_TITLE + " - Black Edition"),
+        (DUAL_TI, DUAL_TI_TITLE + " - Dhahab Edition"),
+        (DUAL_TI, DUAL_TI_TITLE + " - LC Liquid Cooled"),
+    ],
+)
+def test_another_graphics_card_stays_in_the_queue(maintainer, part_number, name, title):
+    add_card(maintainer, "ASUS", name, "SAME")
+
+    assert not is_matched(new_listing(title, "graphics_card", part_number))
+
+
+def test_a_graphics_card_title_with_another_model_number_stays_in_the_queue(maintainer):
+    add_card(maintainer, "PNY", "RTX 5080 Triple Fan 16GB OC", "VCG508016TFXPB1-O")
+    add_card(maintainer, "PNY", "RTX 5080 ARGB Triple Fan 16GB OC", "VCG508016TFXXPB1-O")
+
+    title = "PNY GeForce RTX 5080 16GB OC Triple Fan VCG508016TFXXPB1-O"
+    assert not is_matched(new_listing(title, "graphics_card", ""))
+
+
+def test_the_plain_model_number_is_not_part_of_the_oc_one(maintainer):
+    add_card(maintainer, "PNY", "RTX 5080 Triple Fan 16GB", "VCG508016TFXPB1")
+    add_card(maintainer, "PNY", "RTX 5080 Triple Fan 16GB OC", "VCG508016TFXPB1-O")
+
+    title = "PNY GeForce RTX 5080 16GB OC Triple Fan (VCG508016TFXPB1)"
+    assert not is_matched(new_listing(title, "graphics_card", ""))
+
+
+def test_a_model_number_that_is_part_of_the_cards_own_is_not_another(maintainer):
+    add_card(maintainer, "PNY", "RTX 5080 Triple Fan 16GB", "VCG508016TFXPB1")
+    add_card(maintainer, "PNY", "RTX 5080 Triple Fan 16GB OC", "VCG508016TFXPB1-O")
+
+    title = "PNY GeForce RTX 5080 16GB OC Triple Fan VCG508016TFXPB1-O"
+    assert is_matched(new_listing(title, "graphics_card", ""))
+
+
+def test_a_cards_name_in_a_longer_part_number_is_not_another_card(maintainer):
+    # MSI's part numbers are the names, so the plain one is also in that of the white one.
+    add_card(maintainer, "MSI", "RTX 5060 VENTUS 2X OC 8GB", "GeForce RTX 5060 8G VENTUS 2X OC")
+    add_card(
+        maintainer,
+        "MSI",
+        "RTX 5060 VENTUS 2X OC 8GB White",
+        "GeForce RTX 5060 8G VENTUS 2X OC WHITE",
+    )
+
+    title = "MSI GeForce RTX 5060 8G VENTUS 2X OC WHITE Graphics Card"
+    assert is_matched(new_listing(title, "graphics_card", ""))

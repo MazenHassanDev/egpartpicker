@@ -47,7 +47,7 @@ Link each graphics card to its Chipset (create them under Chipsets), so that vis
 
 ### Add many Products at once
 
-`backend/catalog/data/` has one file for each category that can be added this way, so far `cpus.csv` (Ryzen, Threadripper and Intel CPUs), `motherboards.csv` and `memory.csv`. To add the Products in all of them:
+`backend/catalog/data/` has one file for each category that can be added this way, so far `cpus.csv` (Ryzen, Threadripper and Intel CPUs), `motherboards.csv`, `memory.csv` and `graphics_cards.csv`. To add the Products in all of them:
 
 ```sh
 docker compose exec backend python manage.py add_products
@@ -64,6 +64,7 @@ Listings that clearly sell one of your Products are then [matched automatically]
 - `boost_clock_mhz` is the highest the manufacturer advertises, such as 6000 for the Core i9-14900K.
 - `part_number` is the manufacturer's own, without what a Retailer adds to it, such as the `SRN47` in `BX8071514400FSRN47`. That Listing then waits in the Review queue.
 - The `name` in `memory.csv` has everything that tells one kit from another, in this order: `Vengeance RGB 32GB (2x16GB) DDR5-6000 CL36 Black`. Matching by title compares it with the title, so leave the colour out if it is not clear. Add `AMD EXPO` only if the manufacturer also sells the kit without it. `speed_mts` and `cas_latency` are those of the fastest profile. Some manufacturers sell one kit under several part numbers. Each is its own Product, even if the names are the same.
+- `chipset` in `graphics_cards.csv` is without the manufacturer and memory, such as `RTX 5060 Ti` or `RX 9070 XT`. A new one is created and listed, as a CPU generation is. The `name` has the series, Chipset and memory, then `OC` and the colour if the card has them: `Dual RTX 5060 Ti 16GB OC White`. `length_mm` is rounded up. `power_watts` is that of the whole card.
 - Box, Tray and MPK (multipack) versions of a CPU are separate Products. Whether a Tray version comes with a cooler is left blank, because it can depend on the Retailer.
 - `generation` in `cpus.csv` creates the CPU generations. CPUs share one only if motherboards start supporting them with the same BIOS version. That counts as confirmed when they were launched together and ASUS lists the same version for them on each of the 33 boards that were compared. When in doubt, give a CPU its own: a generation is easy to split in the file, but not in a database that already has it. The command lists the ones it creates, so that you can notice a typing mistake. An Intel or Threadripper CPU has one only if an ASUS page in `motherboards.csv` lists it. The others are blank, so their BIOS support is Unknown. ASUS's pages for LGA1700 boards often list only a few CPUs, so most 12th and 14th Gen ones are among them.
 - `bios_support` in `motherboards.csv` comes only from the manufacturer's support page for that exact board. Separate the generations with semicolons: `Ryzen 7000X3D = newer 1409; Ryzen 5 7500F = any`.
@@ -100,7 +101,7 @@ docker compose exec backend python manage.py compare_matches motherboard
 
 #### Add a category
 
-To add a category, put its file's name, model and specs in `FILES` in `backend/catalog/management/commands/add_products.py`, and add the file. Numbers, choices and yes-or-no specs need nothing else; a link to something other than a socket or CPU generation needs a few lines in `read_spec`.
+To add a category, put its file's name, model and specs in `FILES` in `backend/catalog/management/commands/add_products.py`, and add the file. Numbers, choices and yes-or-no specs need nothing else; a link to something other than a socket, CPU generation or Chipset needs a few lines in `read_spec`.
 
 ## Compatibility
 
@@ -184,7 +185,7 @@ To add a missing page, upload the whole category again with it, not that page al
 
 An upload counts as the start of the day the pages were saved. It never replaces a newer price, and a crawl on the same day is newer.
 
-An upload does not open each Listing, so new ones have no part number. Their Suggestions rely on the title, and only CPUs, motherboards and memory can be matched automatically. A crawl adds the part number later, if there is one.
+An upload does not open each Listing, so new ones have no part number. Their Suggestions rely on the title, and only CPUs, motherboards, memory and graphics cards can be matched automatically. A crawl adds the part number later, if there is one.
 
 To support another Retailer, write a `PageReader` like the one in `backend/crawl/el_badr.py` and add it to `READERS` in `backend/crawl/uploads.py`. It does not need a crawler.
 
@@ -205,15 +206,15 @@ To correct a decision, use the queue's Review filter to find the Listing and cha
 A Listing is matched without you only when all of these are true:
 
 - Its part number is the same as exactly one Product's of its category. If it has no part number, its title must fit exactly one Product instead, and [matching by title](#without-a-part-number) must be turned on for its category.
-- Its title names the same model as that Product ([motherboards and memory](#without-a-part-number) have stricter rules): it has every word of the Product's name, and nothing that suggests another model, such as "OC", or an unfamiliar word right after the model, such as "D4". A title that seems to name a second part also waits.
+- Its title names the same model as that Product ([motherboards, memory and graphics cards](#without-a-part-number) have their own rules): it has every word of the Product's name, and nothing that suggests another model, such as "OC", or an unfamiliar word right after the model, such as "D4". A title that seems to name a second part also waits.
 - Its title does not contradict the version. One that says "Tray" is not matched to a boxed CPU. So add "(Tray)" or "(MPK)" to the name of a CPU that is not boxed.
 - Nobody has ever decided about it.
 
-Everything else stays in the Review queue. `backend/catalog/matching.py` holds the rules, and `kits.py` those of memory. When in doubt, they leave a Listing to you.
+Everything else stays in the Review queue. `backend/catalog/matching.py` holds the rules, `kits.py` those of memory and `cards.py` those of graphics cards. When in doubt, they leave a Listing to you.
 
 #### Without a part number
 
-Only CPUs, motherboards and memory are matched by title so far. Every other category waits in the Review queue until it is added to `MATCHED_BY_TITLE` in `matching.py`, after a trial on real titles. A new category needs its own rules, and [the research skill](#research-products-with-claude-code) does that trial.
+Only CPUs, motherboards, memory and graphics cards are matched by title so far. Every other category waits in the Review queue until it is added to `MATCHED_BY_TITLE` in `matching.py`, after a trial on real titles. A new category needs its own rules, and [the research skill](#research-products-with-claude-code) does that trial.
 
 With no part number to confirm the model, the title of a CPU has to settle more:
 
@@ -224,6 +225,8 @@ With no part number to confirm the model, the title of a CPU has to settle more:
 Motherboards have rules of their own, with or without a part number, because their versions differ by one word and long titles mention the same words again. The title has to start with the manufacturer and exactly the words of the name, in any order. What follows, from the first dash or a word such as "AM5" or "Motherboard", may only describe the board. It is not matched if that mentions Wi-Fi and the name does not, or a colour, another motherboard chipset, or another part number. So a board that has Wi-Fi without saying so in its name waits in the queue.
 
 Memory has its own rules as well. The title has to give the memory type, number of modules, capacity, speed, CAS latency and colour, each exactly as in the Product's name, and start with the manufacturer and the rest of the name. So a title without the colour or the number of modules waits in the queue, and so does one that fits two part numbers. If the Product's part number is in the title, the title may leave things out, but not contradict them. With only the Retailer's part number, it may leave out specs, but not a word such as "RGB". A kit that is also sold in an EXPO version, in the same colour, needs a part number if the title does not mention EXPO. Laptop and server memory is never matched.
+
+Graphics cards are read from the start of the title too, up to the first dash, comma or bracket. It has to start with the manufacturer and have exactly the words of the name, apart from ones such as "GeForce" or "Graphics Card". The memory size, "OC" and white have to agree, and the rest of the title must not suggest another version, such as "Ti" or "V2". So a title without the manufacturer, such as one that starts with "AORUS", waits in the queue.
 
 A Retailer that leaves a distinguishing word out of a title can still cause a wrong Match, so check these now and then.
 
