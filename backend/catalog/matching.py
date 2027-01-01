@@ -9,7 +9,7 @@ from collections import defaultdict
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 
-from .cards import mentions_another_card, names_same_card
+from .cards import describes_another_version, mentions_another_card, names_same_card
 from .drives import names_same_drive
 from .kits import may_be_expo_version, names_same_kit
 from .models import Category, Listing, Product, ReviewDecision
@@ -156,8 +156,10 @@ def product_sold(listing, products):
             return product
         return None
     if product.category == Category.GRAPHICS_CARD:
-        if names_same_card(listing.title, product) and not mentions_another_card(
-            listing.title, product, others
+        if (
+            names_same_card(listing.title, product)
+            and not mentions_another_card(listing.title, product, others)
+            and not describes_another_version(listing.title, product, others)
         ):
             return product
         return None

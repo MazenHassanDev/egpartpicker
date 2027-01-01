@@ -990,8 +990,7 @@ DUAL_TI_TITLE = (
         (
             "Gigabyte",
             "RTX 5060 EAGLE OC ICE 8GB",
-            "GIGABYTE GeForce RTX 5060 EAGLE OC ICE 8G GDDR7 Graphics Card – White "
-            "(GV-N5060EAGLEOC ICE-8GD)",
+            "GIGABYTE GeForce RTX 5060 EAGLE OC ICE 8G GDDR7 Graphics Card – White",
         ),
         (
             "PNY",
@@ -1305,3 +1304,93 @@ def test_the_ways_a_title_says_a_drive_has_a_heatsink(maintainer, ending):
 
     assert is_matched(listing)
     assert listing.product.name == "NS100 128GB with Heatsink"
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "title"),
+    [
+        (
+            "MSI",
+            "RTX 5070 VENTUS 2X OC 12GB",
+            "MSI GeForce RTX 5070 12G VENTUS 2X OC 12GB GDDR7 192-bit PCIe 5.0 Graphics Card",
+        ),
+        (
+            "ASUS",
+            "Dual RTX 5060 Ti 16GB OC White",
+            "ASUS Dual GeForce RTX 5060 Ti 16GB GDDR7 White OC Edition — PCIe 5.0, 28 Gbps, "
+            "128-bit, 3x DP 2.1 + 1x HDMI 2.1, 2.5‑slot",
+        ),
+        (
+            "Gigabyte",
+            "RTX 3050 WINDFORCE OC V2 6GB",
+            "GIGABYTE GeForce RTX 3050 WINDFORCE OC V2 6G — 6GB GDDR6, 96‑bit, 2× HDMI 2.1 + "
+            "2× DP 1.4a, dual‑fan",
+        ),
+        (
+            "MSI",
+            "RTX 5060 Ti SHADOW 2X OC PLUS 16GB",
+            "MSI GeForce RTX 5060 Ti 16G SHADOW 2X OC PLUS 16GB GDDR7 — PCIe Gen 5 x16 (x8 used)",
+        ),
+    ],
+)
+def test_a_cards_memory_bus_and_ports_say_nothing_about_its_version(
+    maintainer, manufacturer, name, title
+):
+    add_card(maintainer, manufacturer, name)
+
+    assert is_matched(new_listing(title, "graphics_card", ""))
+
+
+@pytest.mark.parametrize(
+    "ending",
+    [
+        " - Noctua Edition",
+        " - Hatsune Miku Edition",
+        " – Backplate Only",
+        " + HDMI 2.1 Cable",
+        " + 1x HDMI Cable",
+        " (DUAL-RTX5060TI-O16G-EVO)",
+        " (PRIME-RTX5060TI-O16G)",
+    ],
+)
+def test_the_end_of_a_title_can_name_another_graphics_card(maintainer, ending):
+    add_card(maintainer, "ASUS", DUAL_TI, "DUAL-RTX5060TI-O16G")
+
+    assert is_matched(new_listing(DUAL_TI_TITLE, "graphics_card", ""))
+    assert not is_matched(new_listing(DUAL_TI_TITLE + ending, "graphics_card", ""))
+
+
+def test_a_model_number_of_a_card_that_is_not_a_product_stays_in_the_queue(maintainer):
+    add_card(maintainer, "Gigabyte", "RTX 5070 WINDFORCE OC SFF 12GB", "GV-N5070WF3OC-12GD")
+    title = "GIGABYTE GeForce RTX 5070 WINDFORCE OC SFF 12G"
+
+    assert is_matched(new_listing(f"{title} (GV-N5070WF3OC-12GD)", "graphics_card", ""))
+    assert not is_matched(new_listing(f"{title} (GV-N5070WF3OCV2-12GD)", "graphics_card", ""))
+
+
+def test_a_cards_own_model_number_can_have_a_space(maintainer):
+    add_card(maintainer, "Gigabyte", "RTX 5060 EAGLE OC ICE 8GB", "GV-N5060EAGLEOC ICE-8GD")
+    title = (
+        "GIGABYTE GeForce RTX 5060 EAGLE OC ICE 8G GDDR7 Graphics Card – White "
+        "(GV-N5060EAGLEOC ICE-8GD)"
+    )
+
+    assert is_matched(new_listing(title, "graphics_card", ""))
+
+
+def test_a_description_that_fits_a_longer_name_stays_in_the_queue(maintainer):
+    title = "PNY GeForce RTX 5080 16GB OC Triple Fan – {}, 3 x DisplayPort"
+    add_card(maintainer, "PNY", "RTX 5080 Triple Fan 16GB OC", "VCG508016TFXPB1-O")
+    add_card(maintainer, "PNY", "RTX 5080 ARGB EPIC-X RGB Triple Fan 16GB OC", "VCG508016TFXXPB1-O")
+
+    assert is_matched(new_listing(title.format("RGB Lighting"), "graphics_card", ""))
+    assert not is_matched(new_listing(title.format("ARGB EPIC-X RGB"), "graphics_card", ""))
+
+
+def test_the_core_clock_is_not_a_core_version(maintainer):
+    title = "ZOTAC GAMING GeForce RTX 5080 SOLID OC 16GB – {}"
+    add_card(maintainer, "Zotac", "SOLID RTX 5080 16GB OC", "ZT-B50800J-10P")
+    add_card(maintainer, "Zotac", "SOLID CORE RTX 5080 16GB OC", "ZT-B50800J2-10P")
+
+    assert is_matched(new_listing(title.format("Core Clock 2640 MHz"), "graphics_card", ""))
+    assert not is_matched(new_listing(title.format("CORE Edition"), "graphics_card", ""))
