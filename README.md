@@ -57,7 +57,7 @@ A CPU whose part number you already have is left as it is, so the command can be
 
 A blank spec is one that could not be confirmed. CPU generations are always left blank, so BIOS support stays Unknown until you set them. Box, Tray and MPK (multipack) versions are separate Products. Whether a Tray version comes with a cooler is left blank, because it can depend on the Retailer.
 
-This only adds Products. Each Listing still waits in the Review queue for you to match it.
+Listings that clearly sell one of your Products are then [matched automatically](#automatic-matches). The others still wait in the Review queue.
 
 ## Compatibility
 
@@ -145,15 +145,30 @@ To support another Retailer, write a `PageReader` like the one in `backend/crawl
 
 ## Review Listings
 
-New Listings wait in the admin's Review queue, and stay off the website until you decide:
+New Listings wait in the admin's Review queue, and stay off the website until you decide, unless they are [matched automatically](#automatic-matches):
 
 - **Match** one by opening it, choosing its Product and saving. Its price then appears on that Product as an Offer.
 - **Create a Product** with the link on the same screen. The form starts with what the Listing says, and saving it also makes the Match.
 - **Ignore** one by ticking Ignored, or several at once with the action above the list, which leaves matched Listings alone. Later crawls do not bring them back.
 
-The queue suggests likely Products for each Listing, best first, and they are at the top of the Product menu. One with the Listing's part number comes first, then those whose names are most like its title. A Suggestion is never a Match until you choose it and save, so compare models that differ by a word, such as "OC". `backend/catalog/suggestions.py` decides what is suggested.
+The queue suggests likely Products for each Listing, best first, and they are at the top of the Product menu. One with the Listing's part number comes first, then those whose names are most like its title. A Suggestion has no effect until you choose it and save, so compare models that differ by a word, such as "OC". `backend/catalog/suggestions.py` decides what is suggested.
 
 To correct a decision, use the queue's Review filter to find the Listing and change it. Clearing both choices returns it to the queue. A matched Product cannot be deleted until its Matches are changed. Every decision is kept, with its time and what was suggested, at the bottom of the Listing's review screen.
+
+### Automatic Matches
+
+A Listing is matched without you only when all of these are true:
+
+- Its part number is the same as exactly one Product's of its category.
+- Its title names the same model as that Product: it has every word of the Product's name, and none that makes it another model, such as "WIFI" or "OC".
+- Its title does not contradict the version. One that says "Tray" is not matched to a boxed CPU. So add "(Tray)" or "(MPK)" to the name of a CPU that is not boxed.
+- Nobody has ever decided about it.
+
+Everything else stays in the Review queue, including every Listing without a part number. `backend/catalog/matching.py` holds the rules. When in doubt, they leave a Listing to you.
+
+This runs after every crawl and upload, and after `add_cpus`. A Product you add by hand is compared after the next crawl or upload.
+
+To check them, set the queue's Review filter to "Matched automatically". Change or clear one like any other Match, and that Listing is never matched automatically again.
 
 ## Tests
 
