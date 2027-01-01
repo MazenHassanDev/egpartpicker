@@ -45,6 +45,20 @@ A case has two radiator sizes, one for 120 mm fans (120, 240, 360, 480) and one 
 
 Link each graphics card to its Chipset (create them under Chipsets), so that visitors can see every card that shares it. A graphics card's power draw is that of the whole card, not the power supply its manufacturer recommends.
 
+### Add many CPUs at once
+
+`backend/catalog/data/cpus.csv` lists Ryzen AM4 and AM5 CPUs with their specs and where each came from. To add them:
+
+```sh
+docker compose exec backend python manage.py add_cpus
+```
+
+A CPU whose part number you already have is left as it is, so the command can be run again after the file grows. To correct one that was already added, edit it in the admin. If the file has a mistake, nothing is added and the command says what is wrong.
+
+A blank spec is one that could not be confirmed. CPU generations are always left blank, so BIOS support stays Unknown until you set them. Box, Tray and MPK (multipack) versions are separate Products. Whether a Tray version comes with a cooler is left blank, because it can depend on the Retailer.
+
+This only adds Products. Each Listing still waits in the Review queue for you to match it.
+
 ## Compatibility
 
 `backend/compatibility.py` holds every Rule, without Django. It returns reason codes and values; `website/src/locales/` turns each code into text, so a new reason or reminder needs an entry there and in `website/src/api.ts`.
