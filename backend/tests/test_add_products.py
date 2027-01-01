@@ -110,6 +110,7 @@ def add_products(tmp_path):
         graphics_cards=(),
         storage=(),
         power_supplies=(),
+        cases=(),
         coolers=(),
         leave_out=None,
     ):
@@ -120,6 +121,7 @@ def add_products(tmp_path):
             ("graphics_cards.csv", graphics_cards),
             ("storage.csv", storage),
             ("power_supplies.csv", power_supplies),
+            ("cases.csv", cases),
             ("coolers.csv", coolers),
         ):
             columns = [column for column in FILES[file].columns if column != leave_out]
@@ -428,6 +430,36 @@ def test_a_power_supply_is_added_with_its_wattage(add_products, client):
     assert supply["specs"]["capacity_watts"] == 850
 
 
+def test_a_case_is_added_with_what_fits_in_it(add_products, client):
+    specs = {
+        "largest_motherboard": "ATX",
+        "max_cooler_height_mm": "165",
+        "max_graphics_card_mm": "360",
+        "max_radiator_120_mm": "360",
+        "max_radiator_140_mm": "",
+    }
+    add_products(
+        cases=[
+            {
+                "manufacturer": "ASUS",
+                "name": "Prime AP303 Mesh Black",
+                "part_number": "90DC00V0-B38000",
+                "sources": "https://example.com/case",
+                **specs,
+            }
+        ]
+    )
+
+    [case] = products(client, "case")
+    assert case["specs"] == {
+        "largest_motherboard": "ATX",
+        "max_cooler_height_mm": 165,
+        "max_graphics_card_mm": 360,
+        "max_radiator_120_mm": 360,
+        "max_radiator_140_mm": None,
+    }
+
+
 def test_coolers_are_added_with_their_sockets_and_size(add_products, client):
     add_products(coolers=[AIR_COOLER, LIQUID_COOLER])
 
@@ -527,6 +559,7 @@ def test_the_projects_own_files_can_be_added_twice(client):
         ("graphics_card", "graphics_cards.csv"),
         ("storage", "storage.csv"),
         ("power_supply", "power_supplies.csv"),
+        ("case", "cases.csv"),
         ("cooler", "coolers.csv"),
     ):
         rows = in_file(file)

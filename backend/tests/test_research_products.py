@@ -55,6 +55,7 @@ def folder(tmp_path):
             ("graphics_cards.csv", FILES["graphics_cards.csv"].columns, ()),
             ("storage.csv", FILES["storage.csv"].columns, ()),
             ("power_supplies.csv", FILES["power_supplies.csv"].columns, ()),
+            ("cases.csv", FILES["cases.csv"].columns, ()),
             ("coolers.csv", FILES["coolers.csv"].columns, ()),
         ):
             with (tmp_path / path).open("w", encoding="utf-8", newline="") as lines:

@@ -11,6 +11,7 @@ from catalog.matching import match_automatically
 from catalog.models import (
     BiosSupport,
     BiosSupportLevel,
+    Case,
     Chipset,
     Cooler,
     Cpu,
@@ -86,6 +87,16 @@ FILES = {
     ),
     "storage.csv": ProductFile(Storage, ("storage_type", "connection", "capacity_gb")),
     "power_supplies.csv": ProductFile(PowerSupply, ("capacity_watts",)),
+    "cases.csv": ProductFile(
+        Case,
+        (
+            "largest_motherboard",
+            "max_cooler_height_mm",
+            "max_graphics_card_mm",
+            "max_radiator_120_mm",
+            "max_radiator_140_mm",
+        ),
+    ),
     "coolers.csv": ProductFile(
         Cooler, ("cooler_type", "height_mm", "radiator_mm"), has_sockets=True
     ),

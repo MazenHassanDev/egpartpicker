@@ -1866,3 +1866,299 @@ def test_the_retailers_part_number_does_not_excuse_another_radiator(maintainer):
 
     assert not is_matched(new_listing("MSI MAG CORELIQUID A13 240", "cooler", "SAME"))
     assert is_matched(new_listing("MSI MAG CORELIQUID A13 360", "cooler", "SAME"))
+
+
+def add_case(maintainer, manufacturer, name, part_number="CODE", **specs):
+    return maintainer.add_product(
+        "case", manufacturer=manufacturer, name=name, part_number=part_number, **specs
+    )
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "title"),
+    [
+        (
+            "ASUS",
+            "Prime AP303 TG Black",
+            "ASUS Prime AP303 TG Black ATX Mid-Tower Case – 44L Compact Chassis, Tempered Glass "
+            "Side Panel, Supports up to 360 mm GPU and 360 mm Radiator, USB 3.2 Gen 2x2 Type-C",
+        ),
+        (
+            "Cooler Master",
+            "Elite 690 Wood ARGB White",
+            "Cooler Master Elite 690 Wood ARGB ATX Mid-Tower Case – White, 3x ARGB Fans Inc. - "
+            "Natural Wood Front Panel, 270° Panoramic Tempered Glass, USB-C 20Gbps",
+        ),
+        (
+            "HYTE",
+            "Y70 Touch Infinite Pitch Black",
+            "HYTE Y70 Touch Infinite ATX Dual-Chamber Pitch Black Case, 14.9 Inch Integrated 2.5K "
+            "IPS Multi-Touch LCD — Panoramic Tempered Glass, 4-Slot Vertical GPU Mount",
+        ),
+        (
+            "darkFlash",
+            "DRX90 Glass White",
+            "DarkFlash DRX90 Glass White ATX Mid-Tower PC Case + 4 ARGB Fans – Magnetic "
+            "Interchangeable Front Panel (Glass/Mesh), 7 PCIe Slots, USB Type-C",
+        ),
+        (
+            "Jonsbo",
+            "D33 Wood White",
+            "JONSBO D33 WOOD White Micro-ATX PC Case, Wood-Grain Front, Supports Mini-ITX/M-ATX, "
+            "ATX/SFX PSU, 360mm Top Radiator, 435mm GPU, 172mm CPU Cooler",
+        ),
+        (
+            "Antec",
+            "C6 Wood",
+            "Antec C6 Wood Mid Tower PC Case, Walnut Wood Accents, Tempered Glass, Side-Mounted "
+            "PSU Chamber, Back-Connect Support",
+        ),
+        (
+            "ASUS",
+            "ProArt PA401 Wood Edition TG",
+            "ASUS ProArt PA401 Wood Edition Tempered Glass Panel ATX Mid-Tower Case — "
+            "FSC-Certified Ash Wood Front, Tempered Glass Side Panel, Dual 160mm Front Fans",
+        ),
+        (
+            "HYTE",
+            "X50 Air Snow White",
+            "HYTE X50 Air Snow White ATX Mid-Tower Case – 63 L, Full-Coverage Micro-Mesh",
+        ),
+    ],
+)
+def test_a_title_that_names_exactly_one_case_is_matched(maintainer, manufacturer, name, title):
+    add_case(maintainer, manufacturer, name)
+
+    assert is_matched(new_listing(title, "case", ""))
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        # Another colour, or none.
+        "ASUS Prime AP303 Mesh White ATX Mid-Tower Case",
+        "ASUS Prime AP303 Mesh ATX Mid-Tower Case",
+        "ASUS Prime AP303 Mesh ATX Mid-Tower Case – White, USB-C",
+        "ASUS Prime AP303 Mesh Black ATX Mid-Tower Case – 44L, White Interior",
+        # Another panel.
+        "ASUS Prime AP303 TG Black ATX Mid-Tower Case",
+        "ASUS Prime AP303 Tempered Glass Black ATX Mid-Tower Case",
+        "ASUS Prime AP303 Black ATX Mid-Tower Case",
+        "ASUS Prime AP303 Mesh Black ATX Mid-Tower Case – Tempered Glass Front",
+        # Another model.
+        "ASUS Prime AP303 Mesh Plus Black ATX Mid-Tower Case",
+        "ASUS Prime AP303 Mesh Compact Black ATX Case",
+        "ASUS Prime AP303 Mesh ARGB Black ATX Mid-Tower Case",
+        "ASUS Prime AP202 Mesh Black ATX Mid-Tower Case",
+        "Antec Prime AP303 Mesh Black ATX Mid-Tower Case",
+        # More than a case, or only something for it.
+        "ASUS Prime AP303 Mesh Black ATX Case – Includes 4 Fans & 650W PSU",
+        "ASUS Prime AP303 Mesh Black ATX Case – Includes 4 Fans & Atom V650 PSU",
+        "ASUS Prime AP303 Mesh Black ATX Case – Includes Power Supply",
+        "ASUS Prime AP303 Mesh Black ATX Case + Prime Power Supply",
+        "ASUS Prime AP303 Mesh Black ATX Case Bundle – 6x ARGB Fans",
+        "Fan for ASUS Prime AP303 Mesh Black ATX Case",
+        "ASUS Prime AP303 Mesh Black ATX Case – Used",
+    ],
+)
+def test_another_case_stays_in_the_queue(maintainer, title):
+    add_case(maintainer, "ASUS", "Prime AP303 Mesh Black")
+
+    assert not is_matched(new_listing(title, "case", ""))
+
+
+def test_a_mesh_case_described_with_the_glass_of_another_stays_in_the_queue(maintainer):
+    add_case(maintainer, "HYTE", "X50 Air Pitch Black")
+    title = "HYTE X50A Pitch Black ATX Mid-Tower Case – 63 L Volume"
+
+    assert is_matched(new_listing(title, "case", ""))
+    assert not is_matched(
+        new_listing(f"{title}, Laminated Acoustic Glass, Up to 430mm GPU Support", "case", "")
+    )
+
+
+def test_the_retailers_part_number_does_not_excuse_another_colour_of_a_case(maintainer):
+    add_case(maintainer, "NZXT", "H6 Flow RGB Black", "CC-H61FB-R1")
+
+    assert not is_matched(new_listing("NZXT H6 Flow RGB White Case", "case", "CC-H61FB-R1"))
+    assert is_matched(new_listing("NZXT H6 Flow RGB Black Case", "case", "CC-H61FB-R1"))
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "title"),
+    [
+        (
+            "Cougar",
+            "Archon 2 Mesh RGB White",
+            "Cougar Archon 2 Mesh RGB Mid Tower Case White — Tempered Glass Side Panel, "
+            "3x 120mm ARGB Fans Pre-installed, USB 3.0 x 2 + USB 2.0 x 1, 7 Expansion Slots",
+        ),
+        (
+            "Jonsbo",
+            "TK-4 Wood Black",
+            "JONSBO TK-4 Wood Black PC Case, SGCC Steel + 4mm Glass + Aluminum + Wood Accent, "
+            "Supports ITX/M-ATX/ATX, 360mm/420mm Radiators",
+        ),
+        (
+            "Lian Li",
+            "V3000 Plus White GGF Edition",
+            "Lian Li V3000 PLUS White GGF Edition Full Tower Case — Aluminum & Tempered Glass, "
+            "Up to 3x 480mm Radiators + 1x 360mm, 16 Fans",
+        ),
+    ],
+)
+def test_a_plus_between_details_of_a_case_adds_nothing(maintainer, manufacturer, name, title):
+    add_case(maintainer, manufacturer, name)
+
+    assert is_matched(new_listing(title, "case", ""))
+
+
+@pytest.mark.parametrize("extra", ["1x 360mm AIO", "360mm Radiator", "RTX 5070", "USB Hub"])
+def test_a_case_sold_with_something_else_stays_in_the_queue(maintainer, extra):
+    add_case(maintainer, "Cougar", "Archon 2 Mesh RGB White")
+
+    assert not is_matched(new_listing(f"Cougar Archon 2 Mesh RGB White + {extra}", "case", ""))
+
+
+def test_a_plus_at_the_end_of_a_word_is_another_case(maintainer):
+    add_case(maintainer, "NZXT", "H9 Flow RGB White", "CM-H92FW-R1")
+    add_case(maintainer, "NZXT", "H9 Flow RGB+ White", "CM-H92FW-P1")
+
+    for name, part_number in (("RGB", "CM-H92FW-R1"), ("RGB+", "CM-H92FW-P1")):
+        listing = new_listing(f"NZXT H9 Flow {name} White Large Dual-Chamber Case", "case", "")
+        assert is_matched(listing)
+        assert listing.product.part_number == part_number
+
+
+@pytest.mark.parametrize(
+    "rest",
+    [
+        # Sold with more than fans.
+        "Includes ATX Power Supply",
+        "Includes ATX PSU & 4 Fans",
+        "Includes 360mm AIO Cooler",
+        "With 360mm AIO Liquid Cooler",
+        "Includes RTX 5070",
+        # Another front.
+        "Front Tempered Glass Panel",
+        "Tempered Glass Front Panel",
+        # The part number of the white one.
+        "90DC00V3-B38000",
+    ],
+)
+def test_the_rest_of_a_title_can_mean_another_case_or_more(maintainer, rest):
+    add_case(maintainer, "ASUS", "Prime AP303 Mesh Black", "90DC00V0-B38000")
+    title = "ASUS Prime AP303 Mesh Black ATX Mid-Tower Case"
+
+    assert not is_matched(new_listing(f"{title} – {rest}", "case", ""))
+    assert is_matched(new_listing(f"{title} – Includes 3x Fans, 90DC00V0-B38000", "case", ""))
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "HYTE Y60 Pitch Black, PCIe 4.0 Riser Cable",
+        "HYTE Y60 Pitch Black Panel",
+        "HYTE Y60 Pitch Black Case – Replacement Tempered Glass Side Panel",
+    ],
+)
+def test_a_part_for_a_case_stays_in_the_queue(maintainer, title):
+    add_case(maintainer, "HYTE", "Y60 Pitch Black")
+
+    assert not is_matched(new_listing(title, "case", ""))
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "other", "rest"),
+    [
+        ("NZXT", "H6 Flow Black", "H6 Flow RGB Black", "Tempered Glass & 3x F120 RGB Fans"),
+        ("Cougar", "Archon 2 RGB Black", "Archon 2 Mesh RGB Black", "Mesh Front Panel"),
+        ("darkFlash", "DK431 Black", "DK431 Glass Black", "Tempered Glass Front Panel"),
+        ("Cooler Master", "Elite 502 Black", "Elite 502 Lite Black", "Lite Version"),
+        ("HYTE", "Y70 Pitch Black", "Y70 Touch Infinite Pitch Black", "Touch Infinite LCD"),
+        ("HYTE", "X50 Pitch Black", "X50 Air Pitch Black", "Full-Coverage Micro-Mesh"),
+    ],
+)
+def test_a_case_described_as_another_version_stays_in_the_queue(
+    maintainer, manufacturer, name, other, rest
+):
+    add_case(maintainer, manufacturer, name, "ONE")
+    add_case(maintainer, manufacturer, other, "OTHER")
+
+    assert not is_matched(new_listing(f"{manufacturer} {name} ATX Case – {rest}", "case", ""))
+    assert is_matched(new_listing(f"{manufacturer} {name} ATX Case – USB-C", "case", ""))
+
+
+def test_a_case_for_another_size_of_motherboard_stays_in_the_queue(maintainer):
+    add_case(maintainer, "darkFlash", "L285 Black", "L285 Black", largest_motherboard="ATX")
+    add_case(maintainer, "darkFlash", "L285M Black", largest_motherboard="Micro-ATX")
+
+    assert not is_matched(new_listing("DarkFlash L285 M-ATX PC Case (Black)", "case", ""))
+    assert is_matched(new_listing("DarkFlash L285 ATX PC Case (Black)", "case", ""))
+    assert not is_matched(new_listing("DarkFlash L285M ATX PC Case (Black)", "case", ""))
+    assert is_matched(new_listing("DarkFlash L285M M-ATX PC Case (Black)", "case", ""))
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "title"),
+    [
+        (
+            "Cooler Master",
+            "MasterBox TD500 Mesh V2 Black",
+            "Cooler Master MasterBox TD500 Mesh V2 - E-ATX Mid-Tower PC Case with Tessellated "
+            "Mesh, 3 x 120mm Pre-Installed ARGB Fans, Tempered Glass Side Panel, Type-C - Black",
+        ),
+        (
+            "Corsair",
+            "iCUE 7000X RGB TG Black",
+            "Corsair iCUE 7000X RGB Tempered Glass Full-Tower ATX PC Case — Black - CC-9011226-WW",
+        ),
+        (
+            "Corsair",
+            "iCUE 220T RGB TG Black",
+            "Corsair iCUE 220T RGB Tempered Glass Mid-Tower Smart Case — Black",
+        ),
+        (
+            "XPG",
+            "Battlecruiser II White",
+            "XPG Battlecruiser II Mid-Tower ATX PC Gaming Case — Exoskeleton-Driven, 420mm "
+            "Radiator Support, GPU Holder, Cable Management - White",
+        ),
+        (
+            "Lian Li",
+            "SUP01 Black",
+            "Lian-Li SUP01 Small Tower ATX Case Black — Stand Up Platform Design, PCIe 4.0 Riser "
+            "Cables, 3 Side Mesh Panels",
+        ),
+    ],
+)
+def test_a_colour_can_come_at_the_end_or_before_the_part_number(
+    maintainer, manufacturer, name, title
+):
+    add_case(maintainer, manufacturer, name, "CC-9011226-WW")
+
+    assert is_matched(new_listing(title, "case", ""))
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Corsair iCUE 7000X RGB Tempered Glass Full-Tower ATX PC Case — White - CC-9011227-WW",
+        "Corsair iCUE 7000X RGB Tempered Glass Full-Tower ATX PC Case — Black - CC-9011227-WW",
+        "Corsair iCUE 7000X RGB Tempered Glass Full-Tower ATX PC Case — Black Fans - White",
+        "Corsair iCUE 7000X RGB Tempered Glass Full-Tower ATX PC Case — White Interior - Black",
+    ],
+)
+def test_a_colour_at_the_end_can_contradict_the_case(maintainer, title):
+    add_case(maintainer, "Corsair", "iCUE 7000X RGB TG Black", "CC-9011226-WW")
+
+    assert not is_matched(new_listing(title, "case", ""))
+
+
+def test_birch_wood_suggests_the_white_antec(maintainer):
+    add_case(maintainer, "Antec", "FLUX", "FLUX")
+    add_case(maintainer, "Antec", "FLUX White", "FLUX White")
+    rest = "— 5 x PWM Fans Included, Front Panel With Birch Wood, Mid-Tower E-ATX PC Case"
+
+    assert not is_matched(new_listing(f"Antec FLUX {rest}", "case", ""))
+    assert is_matched(new_listing(f"Antec FLUX White {rest}", "case", ""))
