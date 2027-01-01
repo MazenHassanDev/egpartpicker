@@ -82,14 +82,14 @@ class Maintainer:
         """The rows of the Listings screen."""
         return self._rows("listing")
 
-    def upload(self, *files, category="el-badr/cpu", saved_on=None):
+    def upload(self, *files, retailer="el-badr", saved_on=None):
         """Uploads saved pages, and returns the report that the screen then shows."""
-        response = self.submit_upload(*files, category=category, saved_on=saved_on)
+        response = self.submit_upload(*files, retailer=retailer, saved_on=saved_on)
         assert response.context["report"], response.context["form"].errors
         return response.context["report"]
 
-    def submit_upload(self, *files, category="el-badr/cpu", saved_on=None):
-        fields = {"category": category, "files": files}
+    def submit_upload(self, *files, retailer="el-badr", saved_on=None):
+        fields = {"retailer": retailer, "files": files}
         fields["saved_on"] = (saved_on or timezone.localdate()).isoformat()
         return self.browser.post("/admin/catalog/listing/upload/", fields)
 

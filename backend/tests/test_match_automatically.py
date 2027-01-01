@@ -10,7 +10,7 @@ from catalog.models import Category, Listing, Retailer
 from .el_badr_site import ASUS_B850M, MSI_H610M, RYZEN_5950X, by_address
 from .public_api import offers
 from .test_suggest_matches import suggested
-from .test_upload_pages import MOTHERBOARDS, saved, whole_cpu_category
+from .test_upload_pages import saved, whole_cpu_category
 
 pytestmark = pytest.mark.django_db
 
@@ -66,7 +66,7 @@ def test_an_upload_matches_listings_whose_part_number_is_known(el_badr, maintain
     el_badr.crawl()
     maintainer.add_product("motherboard", **BOARD)
 
-    maintainer.upload(saved("motherboard-1"), category=MOTHERBOARDS)
+    maintainer.upload(saved("motherboard-1"))
 
     assert len(offers(client)[PART_NUMBER]) == 1
 
