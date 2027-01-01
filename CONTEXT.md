@@ -5,7 +5,7 @@ Helps people in Egypt put together a compatible PC and see which local stores se
 ## Language
 
 **Product**:
-An exact purchasable hardware model, independent of who sells it. A different manufacturer part number means a different Product, even if only the colour differs.
+An exact purchasable hardware model, independent of who sells it. A different manufacturer part number means a different Product, even if only the colour or packaging differs, such as a boxed CPU and its Tray version.
 _Avoid_: Item, listing
 
 **Chipset**:
