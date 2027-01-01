@@ -1621,13 +1621,13 @@ def test_an_atx_version_at_the_end_of_the_name_need_not_be_in_the_title(maintain
 
 
 def add_cooler(maintainer, manufacturer, name, part_number="ANY", radiator=None):
-    size = {"cooler_type": "liquid", "radiator_mm": radiator} if radiator else {}
+    specs = {"cooler_type": "liquid", "radiator_mm": radiator}
     maintainer.add_product(
         "cooler",
         manufacturer=manufacturer,
         name=name,
         part_number=part_number,
-        **(size or {"cooler_type": "air"}),
+        **(specs if radiator else {"cooler_type": "air"}),
     )
 
 
@@ -1745,6 +1745,9 @@ def test_a_cooler_is_matched_by_its_title(
         "Cooler Master MasterLiquid Core 360 Black AIO Liquid CPU Cooler",
         "Cooler Master MasterLiquid Core II 360 Black V2 AIO Liquid CPU Cooler",
         "Cooler Master MasterLiquid Core II 360 Black Liquid CPU Cooler – V2",
+        "Cooler Master MasterLiquid Core II Performance 360 Black AIO Liquid CPU Cooler",
+        "Cooler Master MasterLiquid Core II 360 Black Liquid CPU Cooler – Grey",
+        "Cooler Master MasterLiquid Core II 360 Black Liquid CPU Cooler – 240 Radiator",
         # Not a new cooler, or not only that.
         "Used Cooler Master MasterLiquid Core II 360 Black Liquid CPU Cooler",
         "Cooler Master MasterLiquid Core II 360 Black Liquid CPU Cooler – Used",
@@ -1754,6 +1757,7 @@ def test_a_cooler_is_matched_by_its_title(
         "Cooler Master MasterLiquid Core II 360 Black Air Cooler",
         # Another manufacturer or part number.
         "Corsair MasterLiquid Core II 360 Black AIO Liquid CPU Cooler",
+        "MasterLiquid Core II 360 Black AIO Liquid CPU Cooler – Corsair",
         "Cooler Master MasterLiquid Core II 360 Black Liquid CPU Cooler MLW-D36M-A18PA-R2",
     ],
 )
@@ -1799,6 +1803,52 @@ def test_a_black_cooler_that_has_no_lighting_leaves_doubt(maintainer):
 
     assert not is_matched(new_listing(title.format(", Black"), "cooler", ""))
     assert is_matched(new_listing(title.format(""), "cooler", ""))
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "other", "title", "feature"),
+    [
+        (
+            "Arctic",
+            "Liquid Freezer III 280",
+            "Liquid Freezer III 280 A-RGB White",
+            "ARCTIC Liquid Freezer III 280{} CPU Cooler",
+            " (A-RGB)",
+        ),
+        (
+            "ASUS",
+            "Prime LC 360 ARGB White",
+            "Prime LC 360 ARGB LCD",
+            "ASUS Prime LC 360 ARGB White CPU Cooler{}",
+            " - 2.3-inch LCD",
+        ),
+        (
+            "Cooler Master",
+            "Hyper 212 Black",
+            "Hyper 212 3DHP Black ARGB",
+            "Cooler Master Hyper 212 Black CPU Cooler{}",
+            " - ARGB Fan",
+        ),
+    ],
+)
+def test_a_feature_of_another_version_in_the_description_leaves_doubt(
+    maintainer, manufacturer, name, other, title, feature
+):
+    for cooler in (name, other):
+        add_cooler(maintainer, manufacturer, cooler, cooler)
+
+    assert not is_matched(new_listing(title.format(feature), "cooler", ""))
+    assert is_matched(new_listing(title.format(""), "cooler", ""))
+
+
+def test_a_cooler_with_a_blank_type_and_radiator_is_matched(maintainer):
+    maintainer.add_product(
+        "cooler", manufacturer="Cougar", name="Poseidon LT 360", part_number="Poseidon LT 360"
+    )
+    title = "Cougar POSEIDON LT 360 High-performance Cpu Liquid Cooler, {}mm Radiator"
+
+    assert not is_matched(new_listing(title.format(240), "cooler", ""))
+    assert is_matched(new_listing(title.format(360), "cooler", ""))
 
 
 def test_a_cooler_in_black_is_not_the_one_without_a_colour(maintainer):

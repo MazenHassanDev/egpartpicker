@@ -1,9 +1,18 @@
 manufacturer,name,part_number,cooler_type,height_mm,radiator_mm,sockets,sources
 Antec,F620 Digital Pro,F620 Digital Pro,air,157,,AM4; AM5; LGA1200; LGA1700; LGA1851,https://www.antec.com/product/cooling/f620-digital-pro.php
 Antec,F620 Digital Pro White,F620 Digital Pro White,air,157,,AM4; AM5; LGA1200; LGA1700; LGA1851,https://www.antec.com/product/cooling/f620-digital-pro.php
+Arctic,Liquid Freezer III 240,ACFRE00134A,liquid,,240,AM4; AM5; LGA1700; LGA1851,https://www.arctic.de/en/Liquid-Freezer-III-240/ACFRE00134A
+Arctic,Liquid Freezer III 240 A-RGB Black,ACFRE00142A,liquid,,240,AM4; AM5; LGA1700; LGA1851,https://www.arctic.de/en/Liquid-Freezer-III-240-A-RGB/ACFRE00142A
+Arctic,Liquid Freezer III 240 A-RGB White,ACFRE00150A,liquid,,240,AM4; AM5; LGA1700; LGA1851,https://www.arctic.de/en/Liquid-Freezer-III-240-A-RGB-White/ACFRE00150A
 Arctic,Liquid Freezer III 280,ACFRE00135A,liquid,,280,AM4; AM5; LGA1700; LGA1851,https://www.arctic.de/en/Liquid-Freezer-III-280/ACFRE00135A
 Arctic,Liquid Freezer III 280 A-RGB Black,ACFRE00143A,liquid,,280,AM4; AM5; LGA1700; LGA1851,https://www.arctic.de/en/Liquid-Freezer-III-280-A-RGB/ACFRE00143A
 Arctic,Liquid Freezer III 280 A-RGB White,ACFRE00151A,liquid,,280,AM4; AM5; LGA1700; LGA1851,https://www.arctic.de/en/Liquid-Freezer-III-280-A-RGB-White/ACFRE00151A
+Arctic,Liquid Freezer III 360,ACFRE00136A,liquid,,360,AM4; AM5; LGA1700; LGA1851,https://www.arctic.de/en/Liquid-Freezer-III-360/ACFRE00136A
+Arctic,Liquid Freezer III 360 A-RGB Black,ACFRE00144A,liquid,,360,AM4; AM5; LGA1700; LGA1851,https://www.arctic.de/en/Liquid-Freezer-III-360-A-RGB/ACFRE00144A
+Arctic,Liquid Freezer III 360 A-RGB White,ACFRE00152A,liquid,,360,AM4; AM5; LGA1700; LGA1851,https://www.arctic.de/en/Liquid-Freezer-III-360-A-RGB-White/ACFRE00152A
+Arctic,Liquid Freezer III 420,ACFRE00137A,liquid,,420,AM4; AM5; LGA1700; LGA1851,https://www.arctic.de/en/Liquid-Freezer-III-420/ACFRE00137A
+Arctic,Liquid Freezer III 420 A-RGB Black,ACFRE00145A,liquid,,420,AM4; AM5; LGA1700; LGA1851,https://www.arctic.de/en/Liquid-Freezer-III-420-A-RGB/ACFRE00145A
+Arctic,Liquid Freezer III 420 A-RGB White,ACFRE00153A,liquid,,420,AM4; AM5; LGA1700; LGA1851,https://www.arctic.de/en/Liquid-Freezer-III-420-A-RGB-White/ACFRE00153A
 ASUS,Prime LC 240 ARGB,Prime LC 240 ARGB,liquid,,240,AM4; AM5; LGA1200; LGA1700; LGA1851,https://www.asus.com/motherboards-components/cooling/prime/prime-lc-240-argb/techspec/
 ASUS,Prime LC 360 ARGB,90RC0101-B0EAY0,liquid,,360,AM4; AM5; LGA1200; LGA1700; LGA1851,https://www.asus.com/motherboards-components/cooling/prime/prime-lc-360-argb/techspec/ https://www.dateks.lv/en/cenas/procesoru-udens-dzesetaji-aio/1143779-asus-prime-lc-360-argb-black
 ASUS,Prime LC 360 ARGB LCD,Prime LC 360 ARGB LCD,liquid,,360,AM4; AM5; LGA1200; LGA1700; LGA1851,https://www.asus.com/motherboards-components/cooling/prime/prime-lc-360-argb-lcd/techspec/
@@ -77,19 +86,20 @@ Cooler Master,V8 ACE 3DHP AMD Black,MAM-T6HA-225PK-RB,air,168,,AM4; AM5; LGA1200
 Cooler Master,V8 ACE 3DHP AMD White,MAM-T6HA-225PK-RW,air,168,,AM4; AM5; LGA1200; LGA1700; LGA1851,https://www.coolermaster.com/en-global/products/v8-ace-3dhp.html https://www.back2gaming.com/review/coolermaster-v8-ace-3dhp-cooler/ https://www.tweaktown.com/reviews/11579/cooler-master-v8-ace-3dhp-black-cpu-cooler/index.html https://www.tomshardware.com/pc-components/air-cooling/cooler-master-v4-and-v8-3dhp-review
 Cooler Master,V8 ACE 3DHP Intel Black,MAM-T6HP-225PK-RB,air,168,,AM4; AM5; LGA1200; LGA1700; LGA1851,https://www.coolermaster.com/en-global/products/v8-ace-3dhp.html https://www.back2gaming.com/review/coolermaster-v8-ace-3dhp-cooler/ https://www.tweaktown.com/reviews/11579/cooler-master-v8-ace-3dhp-black-cpu-cooler/index.html https://www.tomshardware.com/pc-components/air-cooling/cooler-master-v4-and-v8-3dhp-review
 Cooler Master,V8 ACE 3DHP Intel White,MAM-T6HP-225PK-RW,air,168,,AM4; AM5; LGA1200; LGA1700; LGA1851,https://www.coolermaster.com/en-global/products/v8-ace-3dhp.html https://www.back2gaming.com/review/coolermaster-v8-ace-3dhp-cooler/ https://www.tweaktown.com/reviews/11579/cooler-master-v8-ace-3dhp-black-cpu-cooler/index.html https://www.tomshardware.com/pc-components/air-cooling/cooler-master-v4-and-v8-3dhp-review
+Corsair,iCUE H150i ELITE LCD XT,iCUE H150i ELITE LCD XT,liquid,,,AM4; AM5; LGA1200; LGA1700; LGA1851; sTR5,https://www.corsair.com/us/en/explorer/diy-builder/cpu-coolers/aio-cooler-and-socket-compatibility/
 Corsair,iCUE H170i ELITE LCD XT,iCUE H170i ELITE LCD XT,liquid,,420,AM4; AM5; LGA1200; LGA1700; LGA1851; sTR5,https://www.corsair.com/us/en/explorer/diy-builder/cpu-coolers/aio-cooler-and-socket-compatibility/ https://www.ldlc.com/en/product/PB00545877.html https://www.kitguru.net/blog/2023/02/02/corsair-icue-h170i-elite-lcd-xt-aio-cpu-cooler-review/
 Cougar,Forza 50,Forza 50,air,155,,,https://www.club386.com/cougar-announces-high-performance-forza-50-and-forza-85-cpu-tower-coolers/ https://www.gigaparts.com/cougar-gaming-forza50-cpu-cooler.html
-Cougar,Forza 50 ARGB,Forza 50 ARGB,air,,,,https://www.vortez.net/news_story/cougar_gaming_introduces_forza_50_argb_and_forza_85_argb_cpu_coolers.html
+Cougar,Forza 50 ARGB,Forza 50 ARGB,,,,,https://www.vortez.net/news_story/cougar_gaming_introduces_forza_50_argb_and_forza_85_argb_cpu_coolers.html
 Cougar,Forza 85,Forza 85,air,160,,,https://www.club386.com/cougar-announces-high-performance-forza-50-and-forza-85-cpu-tower-coolers/ https://www.gigaparts.com/cougar-gaming-forza85-cpu-cooler.html
-Cougar,Forza 85 ARGB,Forza 85 ARGB,air,,,,https://www.vortez.net/news_story/cougar_gaming_introduces_forza_50_argb_and_forza_85_argb_cpu_coolers.html
-Cougar,Forza 85 Essential,Forza 85 Essential,air,,,,https://tomshardware.com/reviews/cougar-forza-85-essential
-Cougar,Helor 360,Helor 360,liquid,,360,,"https://www.tomshardware.com/reviews/cougar-helor-360-liquid-cpu-cooler,6362.html"
-Cougar,Poseidon LT 240,Poseidon LT 240,liquid,,240,,https://www.vortez.net/news_story/cougar_introduces_poseidon_lt_and_poseidon_lt_argb_aio_cpu_coolers.html
-Cougar,Poseidon LT 280,Poseidon LT 280,liquid,,280,,https://www.vortez.net/news_story/cougar_introduces_poseidon_lt_and_poseidon_lt_argb_aio_cpu_coolers.html
-Cougar,Poseidon LT 360,Poseidon LT 360,liquid,,360,,https://www.vortez.net/news_story/cougar_introduces_poseidon_lt_and_poseidon_lt_argb_aio_cpu_coolers.html
-Cougar,Poseidon LT ARGB 240,Poseidon LT ARGB 240,liquid,,240,,https://www.vortez.net/news_story/cougar_introduces_poseidon_lt_and_poseidon_lt_argb_aio_cpu_coolers.html
-Cougar,Poseidon LT ARGB 280,Poseidon LT ARGB 280,liquid,,280,,https://www.vortez.net/news_story/cougar_introduces_poseidon_lt_and_poseidon_lt_argb_aio_cpu_coolers.html
-Cougar,Poseidon LT ARGB 360,Poseidon LT ARGB 360,liquid,,360,,https://www.vortez.net/news_story/cougar_introduces_poseidon_lt_and_poseidon_lt_argb_aio_cpu_coolers.html
+Cougar,Forza 85 ARGB,Forza 85 ARGB,,,,,https://www.vortez.net/news_story/cougar_gaming_introduces_forza_50_argb_and_forza_85_argb_cpu_coolers.html
+Cougar,Forza 85 Essential,Forza 85 Essential,,,,,https://tomshardware.com/reviews/cougar-forza-85-essential
+Cougar,Helor 360,Helor 360,liquid,,360,,"https://www.tomshardware.com/reviews/cougar-helor-360-liquid-cpu-cooler,6362.html https://www.computerbase.de/2018-11/cougar-helor-240-360-aio/"
+Cougar,Poseidon LT 240,Poseidon LT 240,,,,,https://www.vortez.net/news_story/cougar_introduces_poseidon_lt_and_poseidon_lt_argb_aio_cpu_coolers.html
+Cougar,Poseidon LT 280,Poseidon LT 280,,,,,https://www.vortez.net/news_story/cougar_introduces_poseidon_lt_and_poseidon_lt_argb_aio_cpu_coolers.html
+Cougar,Poseidon LT 360,Poseidon LT 360,,,,,https://www.vortez.net/news_story/cougar_introduces_poseidon_lt_and_poseidon_lt_argb_aio_cpu_coolers.html
+Cougar,Poseidon LT ARGB 240,Poseidon LT ARGB 240,liquid,,240,,https://www.vortez.net/news_story/cougar_introduces_poseidon_lt_and_poseidon_lt_argb_aio_cpu_coolers.html https://www.gigaparts.com/cougar-poseidon-lt-argb-360-aio-liquid-cooler.html
+Cougar,Poseidon LT ARGB 280,Poseidon LT ARGB 280,liquid,,280,,https://www.vortez.net/news_story/cougar_introduces_poseidon_lt_and_poseidon_lt_argb_aio_cpu_coolers.html https://www.gigaparts.com/cougar-poseidon-lt-argb-360-aio-liquid-cooler.html
+Cougar,Poseidon LT ARGB 360,Poseidon LT ARGB 360,liquid,,360,,https://www.vortez.net/news_story/cougar_introduces_poseidon_lt_and_poseidon_lt_argb_aio_cpu_coolers.html https://www.gigaparts.com/cougar-poseidon-lt-argb-360-aio-liquid-cooler.html
 darkFlash,C400 ARGB,C400 ARGB,air,150,,,https://www.darkflash.com/product/c400-argb
 Gamdias,BOREAS E2-410,BOREAS E2-410,air,,,,https://www.gamdias.com/en/component/cooler/BOREAS_E2-410 https://www.funkykit.com/?p=193915
 Gamdias,BOREAS E2-410 WH,BOREAS E2-410 WH,air,,,,https://www.gamdias.com/en/component/cooler/BOREAS_E2-410_WH https://www.funkykit.com/?p=193915
@@ -111,6 +121,8 @@ Lian Li,Galahad II Trinity 240 Black,GA2T24B,liquid,,240,AM4; AM5; LGA1200; LGA1
 Lian Li,Galahad II Trinity 240 White,GA2T24W,liquid,,240,AM4; AM5; LGA1200; LGA1700; LGA1851,https://lian-li.com/product/galahad-ii-trinity/
 Lian Li,Galahad II Trinity 360 Black,GA2T36B,liquid,,360,AM4; AM5; LGA1200; LGA1700; LGA1851,https://lian-li.com/product/galahad-ii-trinity/
 Lian Li,Galahad II Trinity 360 White,GA2T36W,liquid,,360,AM4; AM5; LGA1200; LGA1700; LGA1851,https://lian-li.com/product/galahad-ii-trinity/
+Lian Li,Galahad II Trinity Performance 360 Black,GA2P36B,liquid,,360,AM4; AM5; LGA1200; LGA1700; LGA1851,https://lian-li.com/product/galahad-ii-trinity-performance/
+Lian Li,Galahad II Trinity Performance 360 White,GA2P36W,liquid,,360,AM4; AM5; LGA1200; LGA1700; LGA1851,https://lian-li.com/product/galahad-ii-trinity-performance/
 Lian Li,Galahad II Trinity SL-INF 240 Black,GA2T24INB,liquid,,240,AM4; AM5; LGA1200; LGA1700; LGA1851,https://lian-li.com/product/galahad-ii-trinity/
 Lian Li,Galahad II Trinity SL-INF 240 White,GA2T24INW,liquid,,240,AM4; AM5; LGA1200; LGA1700; LGA1851,https://lian-li.com/product/galahad-ii-trinity/
 Lian Li,Galahad II Trinity SL-INF 360 Black,GA2T36INB,liquid,,360,AM4; AM5; LGA1200; LGA1700; LGA1851,https://lian-li.com/product/galahad-ii-trinity/
@@ -128,6 +140,7 @@ Noctua,NH-U12S redux,NH-U12S redux,air,158,,AM4; AM5; LGA1200; LGA1700; LGA1851,
 Noctua,NH-U9S,NH-U9S,air,125,,,https://aphnetworks.com/reviews/noctua-nh-u9s https://www.vortez.net/noctua_nh_u9s_review/
 Noctua,NH-U9S chromax.black,NH-U9S chromax.black,air,125,,,https://aphnetworks.com/reviews/noctua-nh-u9s-chromax-black/2 https://thegamingstuff.com/reviews/noctua-nh-u9s-chromax-black-cooler-review/
 NZXT,Kraken Core 360 RGB Black,RL-KR36C-B1,liquid,,360,AM4; AM5; LGA1200; LGA1700; LGA1851,https://nzxt.com/products/kraken-core-360-rgb
+NZXT,Kraken Core 360 RGB White,Kraken Core 360 RGB White,liquid,,360,AM4; AM5; LGA1200; LGA1700; LGA1851,https://nzxt.com/en-intl/products/kraken-core-360-rgb?Color=White
 Redragon,CC-2313,CC-2313,air,,,,https://www.redragonzone.com/gaming/pc-components/cc-2313/
 Thermalright,Assassin X 120 R Digital ARGB White,Assassin X 120 R Digital ARGB White,air,151,,AM4; AM5; LGA1200; LGA1700; LGA1851,https://www.thermalright.com/product/assassin-x-120-r-digital-argb-white/
 Thermalright,Assassin X 120 R Digital Black,Assassin X 120 R Digital Black,air,151,,AM4; AM5; LGA1200; LGA1700; LGA1851,https://www.thermalright.com/product/assassin-x-120-r-digital-black/
@@ -177,5 +190,6 @@ XPG,LEVANTE X 360 White,LEVANTE X 360 White,liquid,,360,,https://tech4gamers.com
 XPG,MAESTRO 42SA,MAESTRO 42SA,air,,,,https://hwbusters.com/news/xpg-launches-infinity-fans-and-maestro-air-coolers/ https://en.overclocking.com/xpg-new-cpu-coolers-and-fans/
 XPG,MAESTRO 62DA,MAESTRO 62DA,air,,,,https://hwbusters.com/news/xpg-launches-infinity-fans-and-maestro-air-coolers/ https://delta-computer.net/products/xpg-maestro-62da-dual-tower-argb-cpu-air-cooler-black
 XPG,MAESTRO PLUS 42SA,MAESTRO PLUS 42SA,air,156,,AM4; AM5; LGA1200; LGA1700; LGA1851,https://www.silicon-computer.com/product-page/xpg-maestro-plus-42sa-cpu-air-cooler https://www.techstores.gr/en/psyktra-epekserghasti-xpg-maestro-plus-42sa-120mm-argb-fan-black.html
-XPG,MAESTRO PLUS 62DA,MAESTRO PLUS 62DA,air,,,,https://pcunboxing.com/en/xpg-maestro-plus-62da/
+XPG,MAESTRO PLUS 62DA,MAESTRO PLUS 62DA,air,,,,https://pcunboxing.com/en/xpg-maestro-plus-62da/ https://overclocking.com/maestro-plus-42sa-et-62da-deux-ventirads-xpg-avec-affichage-numerique/
 XPG,TRITON II 360SE Black,TRITONII360SE-BKCWW,liquid,,360,AM4; AM5; LGA1200; LGA1700; LGA1851,https://mdcomputers.in/product/adata-xpg-triton-ii-360se-argb-360mm-liquid-cooler https://computechstore.in/product/adata-xpg-triton-ii-360se-all-in-one-cpu-liquid-cooler/
+XPG,TRITON II 360SE White,TRITON II 360SE White,liquid,,,,https://pcunboxing.com/en/xpg-triton-ii-360se/ https://mdcomputers.in/product/adata-xpg-triton-ii-360se-argb-360mm-liquid-cooler

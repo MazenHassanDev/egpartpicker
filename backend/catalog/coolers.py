@@ -7,6 +7,7 @@ has to have all of them, and no other word that is not known to only describe a 
 
 import re
 
+from .models import CoolerType
 from .suggestions import words
 
 # Where the start of the title, which names the cooler, ends.
@@ -16,7 +17,7 @@ END_OF_START = re.compile(
 # What may be there beside the model. Any other word may belong to the name of another one.
 DESCRIPTION = re.compile(
     r"cpu|processor|air|liquid|water|hydro|aio|closed?|loop|cooler|cooling|system|fans?|radiator"
-    r"|single|dual|twin|triple|tower|slim|low|profile|high|performance|premium|edition|pwm|heat"
+    r"|single|dual|twin|triple|tower|slim|low|profile|premium|pwm|heat"
     r"|pipes?|heatpipes?|\d|92mm|120mm|140mm"
 )
 # Anywhere in a title, these mean another version, or not a new cooler, unless the name has them.
@@ -28,8 +29,11 @@ SEVERAL_THINGS = re.compile(r"\s\+\s(?!\d+\s?mm)")  # Not "120mm + 140mm Fans".
 # One title for two colours, as in "A13 360 / WHITE".
 SEVERAL_COLOURS = re.compile(r"/\s*(?:white|black)\b|\b(?:white|black)\s*/", re.IGNORECASE)
 COLOURS = {"white", "black"}
+OTHER_COLOURS = {"grey", "gray", "silver", "pink", "red", "blue", "green"}
 LIGHTING = {"argb", "rgb"}
-RADIATOR = re.compile(r"\b(240|280|360|420)\s?mm\b", re.IGNORECASE)
+# What one version can have and another lacks.
+FEATURES = LIGHTING | {"lcd", "digital"}
+RADIATOR = re.compile(r"\b(240|280|360|420)[\s-]?(?:mm|radiator)\b", re.IGNORECASE)
 # The part numbers that manufacturers print in titles: Cooler Master, ASUS, Arctic, Lian Li, NZXT,
 # Xigmatek, Corsair and MSI.
 PRINTED_CODE = re.compile(
@@ -40,6 +44,8 @@ PRINTED_CODE = re.compile(
 # In ASUS's, what comes after these says only where it is sold.
 ASUS_MODEL = re.compile(r"90rc\w{4}", re.IGNORECASE)
 SPELLINGS = [
+    # Without "high", it can be part of a name, as in "Galahad II Trinity Performance".
+    (re.compile(r"\bhigh[\s-]performance\b", re.IGNORECASE), " "),
     (re.compile(r"\ba-rgb\b", re.IGNORECASE), "argb"),
     (re.compile(r"\ball[\s-]in[\s-]one\b", re.IGNORECASE), "aio"),
     (re.compile(r"\bcoolermaster\b", re.IGNORECASE), "cooler master"),
@@ -58,6 +64,8 @@ def names_same_cooler(title, product):
     maker = stated_words(product.manufacturer)
     if start[: len(maker)] == maker:
         start = start[len(maker) :]
+    elif start[:1] != ["aorus"]:  # Gigabyte's titles can leave out the manufacturer.
+        return False
     name = set(stated_words(product.name))
     found = set(stated_words(plain))
     if not start or start[0] not in name or not name - COLOURS <= set(start):
@@ -65,6 +73,7 @@ def names_same_cooler(title, product):
     return not (
         any(not describes(word, product) for word in set(start) - name - COLOURS)
         or contradicts_colour(found, name)
+        or OTHER_COLOURS & found - name
         or contradicts_type(found - name, product)
         or contradicts_radiator(title, product)
         or contradicts_code(title, product)
@@ -87,6 +96,10 @@ def could_be_another(title, product, others):
         for other in others
         if other.manufacturer.lower() == product.manufacturer.lower()
     ]
+    # "360 — LCD Screen" can mean the "360 LCD", even if its colour is not stated.
+    plain = name - COLOURS
+    if any(plain < other and (other - name) & found & FEATURES for other in names):
+        return True
     return any(name < other <= found for other in names) or (
         "black" in found - name
         and any(other - LIGHTING == name - LIGHTING | {"black"} for other in names)
@@ -95,7 +108,7 @@ def could_be_another(title, product, others):
 
 def describes(word, product):
     """Whether the word only describes the cooler. Its radiator's size does too."""
-    return DESCRIPTION.fullmatch(word) or word == f"{product.cooler.radiator_mm}mm"
+    return DESCRIPTION.fullmatch(word) or word in {f"{size}mm" for size in radiator_sizes(product)}
 
 
 def contradicts_colour(found, name):
@@ -108,14 +121,19 @@ def contradicts_colour(found, name):
 
 def contradicts_type(others, product):
     """`others` are the words of the title that the name does not have."""
-    if product.cooler.cooler_type == "air":
-        return bool(others & {"liquid", "aio", "water", "hydro"})
-    return bool(others & {"air", "tower"})
+    kind = product.cooler.cooler_type
+    return (kind == CoolerType.AIR and bool(others & {"liquid", "aio", "water", "hydro"})) or (
+        kind == CoolerType.LIQUID and bool(others & {"air", "tower"})
+    )
 
 
 def contradicts_radiator(title, product):
-    sizes = {int(size) for size in RADIATOR.findall(title)}
-    return bool(sizes - {product.cooler.radiator_mm})
+    return bool(set(RADIATOR.findall(title)) - radiator_sizes(product))
+
+
+def radiator_sizes(product):
+    """A name can have the size when the spec is blank."""
+    return {str(product.cooler.radiator_mm), *words(product.name)}
 
 
 def contradicts_code(title, product):
