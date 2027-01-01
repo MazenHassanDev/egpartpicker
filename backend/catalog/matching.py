@@ -201,8 +201,6 @@ def names_same_model(title, product):
     """Whether the title has every word of the name, and nothing that suggests another model."""
     if product.category == Category.MOTHERBOARD:
         return names_same_board(title, product)
-    if product.category == Category.GRAPHICS_CARD:
-        return names_same_card(title, product)
     found = exact_words(title)
     name = [word for word in exact_words(product.name) if word not in PACKAGING]
     if not name or not set(name) <= set(found) or SEVERAL_THINGS.search(title):

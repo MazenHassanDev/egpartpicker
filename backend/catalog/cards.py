@@ -24,10 +24,14 @@ NOT_ONLY_A_CARD = re.compile(
 )
 # After the model, these still mean another version. "SFF" does not, because NVIDIA calls many
 # cards "SFF-Ready".
-OTHER_VERSION = re.compile(r"ti|super|xtx?|gre|plus|v2|evo|btf|lp|low|master|elite|launch")
+OTHER_VERSION = re.compile(
+    r"ti|super|xtx?|gre|plus|v\d|rev|lhr|pink|evo|btf|lp|low|master|elite|launch|dhahab"
+)
+# The same, but only as a phrase, because cards are often described as black.
+BLACK_EDITION = re.compile(r"\bblack (?:oc )?edition\b")
 
 
-def read(text):
+def read_card(text):
     """The words that name a card, its memory sizes, and whether it says OC and white."""
     text = text.lower().replace("™", " ").replace("®", " ").replace("-", " ")
     text = re.sub(r"\boverclocked\b", "oc", text)
@@ -49,21 +53,22 @@ def names_same_card(title, product):
     own = product.part_number.strip().lower()
     lowered = title.lower()
     if is_code(own):
-        lowered = re.sub(rf"(?<![\w-]){re.escape(own)}(?![\w-])", " ", lowered)
+        lowered = re.sub(code_pattern(own), " ", lowered)
     start = SEPARATOR.split(lowered, maxsplit=1)[0]
+    after_start = lowered[len(start) :]
     maker = words(product.manufacturer.replace("-", " "))
     if NOT_ONLY_A_CARD.search(lowered) or words(start)[: len(maker)] != maker:
         return False
     # "ZOTAC GAMING" is the brand, unlike the "GAMING" of other cards' names.
     start = re.sub(r"\bzotac gaming\b", "zotac", start)
 
-    def model(text):
-        return read(FILLER.sub(" ", text.replace("™", " ")))
+    def read_name(text):
+        return read_card(FILLER.sub(" ", text.replace("™", " ")))
 
-    name_words, name_memory, name_oc, name_white = model(product.name.lower())
-    title_words, _, title_oc, _ = model(start)
-    _, memory, any_oc, white = read(lowered)
-    rest = read(lowered[len(SEPARATOR.split(lowered, maxsplit=1)[0]) :])[0]
+    name_words, name_memory, name_oc, name_white = read_name(product.name.lower())
+    title_words, _, title_oc, _ = read_name(start)
+    _, memory, any_oc, white = read_card(lowered)
+    rest = read_card(after_start)[0]
     return (
         title_words - set(maker) == name_words
         and memory == name_memory
@@ -71,16 +76,24 @@ def names_same_card(title, product):
         # A title whose model leaves "OC" out may still say it later.
         and (name_oc or not any_oc)
         and white == name_white
+        and bool(BLACK_EDITION.search(lowered)) == ("black" in name_words)
+        # "LC" is how ASUS names its liquid-cooled cards.
+        and ("liquid" not in rest or bool(name_words & {"liquid", "lc"}))
+        and ("lc" not in rest or "lc" in name_words)
         and not any(OTHER_VERSION.fullmatch(word) for word in rest - name_words)
     )
 
 
 def mentions_another_card(title, product, others):
     """Whether the title gives the model number of another card."""
-    own = product.part_number.lower()
-    for other in others:
-        number = other.part_number.strip().lower()
-        if is_code(number) and number not in own:
-            if re.search(rf"(?<!\w){re.escape(number)}(?!\w)", title.lower()):
-                return True
-    return False
+    numbers = (other.part_number.strip().lower() for other in others)
+    return any(is_code(number) and has_code(title.lower(), number) for number in numbers)
+
+
+def has_code(text, number):
+    """A hyphen continues a model number, so "X" is not in "X-O"."""
+    return bool(re.search(code_pattern(number), text))
+
+
+def code_pattern(number):
+    return rf"(?<![\w-]){re.escape(number)}(?![\w-])"

@@ -101,7 +101,7 @@ docker compose exec backend python manage.py compare_matches motherboard
 
 #### Add a category
 
-To add a category, put its file's name, model and specs in `FILES` in `backend/catalog/management/commands/add_products.py`, and add the file. Numbers, choices and yes-or-no specs need nothing else; a link to something other than a socket or CPU generation needs a few lines in `read_spec`.
+To add a category, put its file's name, model and specs in `FILES` in `backend/catalog/management/commands/add_products.py`, and add the file. Numbers, choices and yes-or-no specs need nothing else; a link to something other than a socket, CPU generation or Chipset needs a few lines in `read_spec`.
 
 ## Compatibility
 

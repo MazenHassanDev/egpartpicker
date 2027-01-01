@@ -1037,6 +1037,13 @@ def test_a_graphics_card_is_matched_by_its_title(maintainer, manufacturer, name,
         (DUAL_TI, DUAL_TI_TITLE + " – Used"),
         (DUAL_TI, "Bracket for " + DUAL_TI_TITLE),
         (DUAL_TI, DUAL_TI_TITLE.replace("16GB ", "")),
+        (DUAL_TI, DUAL_TI_TITLE + " - V3"),
+        (DUAL_TI, DUAL_TI_TITLE + " (Rev 2.0)"),
+        (DUAL_TI, DUAL_TI_TITLE + " - LHR"),
+        (DUAL_TI, DUAL_TI_TITLE + ", Pink"),
+        (DUAL_TI, DUAL_TI_TITLE + " - Black Edition"),
+        (DUAL_TI, DUAL_TI_TITLE + " - Dhahab Edition"),
+        (DUAL_TI, DUAL_TI_TITLE + " - LC Liquid Cooled"),
     ],
 )
 def test_another_graphics_card_stays_in_the_queue(maintainer, part_number, name, title):
@@ -1050,6 +1057,14 @@ def test_a_graphics_card_title_with_another_model_number_stays_in_the_queue(main
     add_card(maintainer, "PNY", "RTX 5080 ARGB Triple Fan 16GB OC", "VCG508016TFXXPB1-O")
 
     title = "PNY GeForce RTX 5080 16GB OC Triple Fan VCG508016TFXXPB1-O"
+    assert not is_matched(new_listing(title, "graphics_card", ""))
+
+
+def test_the_plain_model_number_is_not_part_of_the_oc_one(maintainer):
+    add_card(maintainer, "PNY", "RTX 5080 Triple Fan 16GB", "VCG508016TFXPB1")
+    add_card(maintainer, "PNY", "RTX 5080 Triple Fan 16GB OC", "VCG508016TFXPB1-O")
+
+    title = "PNY GeForce RTX 5080 16GB OC Triple Fan (VCG508016TFXPB1)"
     assert not is_matched(new_listing(title, "graphics_card", ""))
 
 
