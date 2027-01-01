@@ -17,7 +17,6 @@ from .builds import PRODUCTS
 from .models import (
     BiosSupport,
     Case,
-    Category,
     Chipset,
     Cooler,
     Cpu,
@@ -251,9 +250,11 @@ class SeveralFilesField(forms.FileField):
 
 
 class UploadForm(forms.Form):
-    """Saved pages of one Retailer's category. Only those with a page reader can be chosen."""
+    """Saved pages of one Retailer. Only a Retailer with a page reader can be chosen."""
 
-    category = forms.ChoiceField(label="Retailer and category")
+    retailer = forms.ModelChoiceField(
+        Retailer.objects.filter(slug__in=READERS), to_field_name="slug"
+    )
     saved_on = forms.DateField(
         label="Date the pages were saved",
         initial=localdate,
@@ -264,31 +265,8 @@ class UploadForm(forms.Form):
         label="Saved pages",
         allow_empty_file=True,
         widget=SeveralFilesInput(attrs={"accept": ".html,.htm"}),
-        help_text="Every page of the category, in any order.",
+        help_text="The pages of one or more categories, in any order.",
     )
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.retailers = {
-            retailer.slug: retailer for retailer in Retailer.objects.filter(slug__in=READERS)
-        }
-        self.fields["category"].choices = [
-            ("", "---------"),
-            *(
-                (
-                    retailer.name,
-                    [
-                        (f"{slug}/{category}", f"{retailer}: {Category(category).label}")
-                        for category in READERS[slug].saved_categories
-                    ],
-                )
-                for slug, retailer in self.retailers.items()
-            ),
-        ]
-
-    def clean_category(self):
-        slug, category = self.cleaned_data["category"].split("/")
-        return self.retailers[slug], Category(category)
 
     def clean_saved_on(self):
         if self.cleaned_data["saved_on"] > localdate():
@@ -321,10 +299,7 @@ class ListingAdmin(ReadOnly, ListingScreen):
         form = UploadForm(request.POST or None, request.FILES or None)
         report = None
         if form.is_valid():
-            retailer, category = form.cleaned_data["category"]
-            report = import_pages(
-                retailer, category, form.cleaned_data["saved_on"], form.cleaned_data["files"]
-            )
+            report = import_pages(**form.cleaned_data)
         context = self.admin_site.each_context(request) | {
             "title": "Upload saved pages",
             "opts": self.opts,

@@ -41,11 +41,11 @@ A crawl of one Retailer that read every page of its categories in full. Only the
 _Avoid_: Complete crawl, partial crawl
 
 **Upload**:
-Pages of one Retailer's category that the maintainer saved in a browser and imported in the admin. Its Listings and price checks count as if a crawl had found them on the date the pages were saved.
+Pages of one or more of a Retailer's categories that the maintainer saved in a browser and imported in the admin together. Its Listings and price checks count as if a crawl had found them on the date the pages were saved.
 _Avoid_: Manual crawl, import
 
 **Complete upload**:
-An upload that had every page of its category, all read in full. Only then is a Listing of that category that was not found known to be missing. Any other upload is a partial one, and what it did read is still stored.
+An upload that had every page of a category, all read in full. Only then is a Listing of that category that was not found known to be missing. Each category is judged by itself, so one upload can be complete for some and partial for others. What a partial one did read is still stored.
 _Avoid_: Successful upload, full upload
 
 **Unavailable**:
@@ -57,7 +57,7 @@ A link stating that a Listing is selling a particular Product, made by the maint
 _Avoid_: Mapping, guess
 
 **Automatic Match**:
-A Match made without the maintainer, because the Listing has the part number and model of exactly one Product, nothing in its title contradicts the version, and nobody had decided about it. Once the maintainer changes or clears it, the Listing is never matched automatically again.
+A Match made without the maintainer, because the Listing's title names the exact model of only one Product, nothing in it suggests another version, any part number it has agrees, and nobody had decided about it. Once the maintainer changes or clears it, the Listing is never matched automatically again.
 _Avoid_: Suggestion, auto-approval
 
 **Suggestion**:
