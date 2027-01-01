@@ -22,7 +22,7 @@ Use the words in `CONTEXT.md`. Read "Add Products" and "Automatic Matches" in `R
 
 | File | What it holds |
 |---|---|
-| `backend/catalog/data/<category>s.csv`, or `memory.csv` | The Products, each with its sources |
+| `backend/catalog/data/<category>s.csv`, or `memory.csv` or `power_supplies.csv` | The Products, each with its sources |
 | The same name in `backend/catalog/data/research/` | One row for each researched Listing: its Product, or the reason there is none |
 
 The second file is the saved progress. Listings in it are not given out again, unless their title changes. To research one again, delete its row.
@@ -64,7 +64,7 @@ Commands are for the `backend` container: put `docker compose exec -T backend` b
 
 6. **Settle every disagreement.** `compare_matches` shows what the matcher picks even if matching by title is off for the category. For each row under "They disagree", find out which is wrong:
    - The research: correct it.
-   - The matcher: write a failing test with the real title in `backend/tests/test_match_automatically.py`, then tighten the rule in `backend/catalog/matching.py`, or in `kits.py` beside it for memory.
+   - The matcher: write a failing test with the real title in `backend/tests/test_match_automatically.py`, then tighten the rule in `backend/catalog/matching.py`, or in `kits.py` beside it for memory, and `power_supplies.py` for power supplies.
 
    Repeat until none are left. Do not loosen a rule only to match more. Read "The matcher picks nothing" too: a rule may be wrong there. Check every row of "Not researched, but would be matched", because merging will match those as well.
 

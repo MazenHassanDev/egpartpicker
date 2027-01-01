@@ -11,11 +11,17 @@ from django.db.models import Exists, OuterRef, Q
 
 from .kits import may_be_expo_version, names_same_kit
 from .models import Category, Listing, Product, ReviewDecision
+from .power_supplies import could_be_another, mentions_code, names_same_supply
 from .suggestions import add_suggestions, model_of, same_part_number, words
 
 # Where a Listing without a part number can be matched by its title. The maintainer agrees to each
 # category separately, after a trial on real titles.
-MATCHED_BY_TITLE = {Category.CPU, Category.MOTHERBOARD, Category.MEMORY}
+MATCHED_BY_TITLE = {
+    Category.CPU,
+    Category.MOTHERBOARD,
+    Category.MEMORY,
+    Category.POWER_SUPPLY,
+}
 
 # How one model is packaged. A Product whose name gives none of these is boxed.
 BOXED = "box"
@@ -127,6 +133,10 @@ def product_sold(listing, products):
         fitting = [product for product in products if same_part_number(listing, product)]
     else:
         fitting = [product for product in products if title_settles(listing.title, product)]
+        if listing.category == Category.POWER_SUPPLY:
+            # Several can be sold under one name, and a code in the title tells which.
+            coded = [product for product in fitting if mentions_code(listing.title, product)]
+            fitting = coded or fitting
     if len(fitting) != 1:
         return None
     [product] = fitting
@@ -142,6 +152,12 @@ def product_sold(listing, products):
         has_part_number = bool(listing.part_number.strip())
         if names_same_kit(listing.title, product, has_part_number) and not may_be_expo_version(
             listing.title, product, others, has_part_number
+        ):
+            return product
+        return None
+    if product.category == Category.POWER_SUPPLY:
+        if names_same_supply(listing.title, product) and not could_be_another(
+            listing.title, product, others
         ):
             return product
         return None
@@ -161,6 +177,8 @@ def title_settles(title, product):
     """Whether the title alone is enough to tell that this is the Product, and which version."""
     if product.category == Category.MEMORY:
         return names_same_kit(title, product)
+    if product.category == Category.POWER_SUPPLY:
+        return names_same_supply(title, product)
     if not names_same_model(title, product):
         return False
     if product.category == Category.MOTHERBOARD:

@@ -15,6 +15,7 @@ from catalog.models import (
     CpuGeneration,
     Memory,
     Motherboard,
+    PowerSupply,
     Product,
     Socket,
 )
@@ -74,6 +75,7 @@ FILES = {
     "memory.csv": ProductFile(
         Memory, ("memory_type", "modules", "capacity_gb", "speed_mts", "cas_latency")
     ),
+    "power_supplies.csv": ProductFile(PowerSupply, ("capacity_watts",)),
 }
 
 

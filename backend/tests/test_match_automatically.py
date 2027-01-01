@@ -290,7 +290,7 @@ def test_an_upload_never_matches_a_decided_cpu_by_its_title(maintainer, client, 
     assert "automatic" not in kinds(maintainer, listing)
 
 
-BY_TITLE = {Category.CPU, Category.MOTHERBOARD, Category.MEMORY}
+BY_TITLE = {Category.CPU, Category.MOTHERBOARD, Category.MEMORY, Category.POWER_SUPPLY}
 
 
 @pytest.mark.parametrize("category", sorted(set(Category.values) - BY_TITLE))
@@ -946,3 +946,132 @@ def test_the_latency_of_a_memory_kit_can_be_written_out(maintainer, latency):
     title = f"Corsair Vengeance RGB 32GB (2x16GB) DDR5 6000MHz {latency} Black"
 
     assert is_matched(new_listing(title, "memory", ""))
+
+
+def add_power_supply(maintainer, manufacturer, name, part_number="ANY", watts="850"):
+    maintainer.add_product(
+        "power_supply",
+        manufacturer=manufacturer,
+        name=name,
+        part_number=part_number,
+        capacity_watts=watts,
+    )
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "title"),
+    [
+        (
+            "Cooler Master",
+            "Elite Gold 850W Gold Fully Modular",
+            "Cooler Master Elite Gold 850 – 850W 80 PLUS Gold Fully Modular ATX 12V Ver. 3.1 PSU",
+        ),
+        (
+            "Antec",
+            "NeoECO NE850G M ATX3.0 850W Gold Fully Modular",
+            "ANTEC 850W NeoECO NE850G M — ATX3.0, Full Modular PSU, 80 Plus Gold, PCIE 5.0",
+        ),
+        (
+            "Antec",
+            "NeoECO NE850G M ATX3.0 850W Gold Fully Modular White",
+            "ANTEC 850W NeoECO NE850G M White — ATX3.0, Full Modular PSU, 80 Plus Gold",
+        ),
+        ("Corsair", "RM850x 850W Gold Fully Modular", "Corsair RM850x — 850 Watt 80 PLUS Gold"),
+        (
+            "darkFlash",
+            "PMT850 850W Gold Fully Modular White",
+            "DarkFlash PMT850W White 850W 80 PLUS Gold Full Modular ATX 3.0 Power Supply",
+        ),
+        (
+            "Gigabyte",
+            "AORUS Elite P850W 850W Platinum Fully Modular",
+            "AORUS ELITE P850W 80+ Platinum Full Modular PCIe 5.0 — ATX 3.0",
+        ),
+        (
+            "MSI",
+            "MAG A850BN PCIE5 850W Bronze Non-Modular",
+            "MSI MAG A850BN PCIE5 850W Power Supply — 80 PLUS Bronze, Non-Modular, 16-pin (300W)",
+        ),
+    ],
+)
+def test_a_power_supply_is_matched_by_its_title(maintainer, manufacturer, name, title):
+    add_power_supply(maintainer, manufacturer, name)
+
+    assert is_matched(new_listing(title, "power_supply", ""))
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        # Another wattage, efficiency rating, modularity, colour or version.
+        "Corsair RM850x 750W 80 PLUS Gold Fully Modular",
+        "Corsair RM750x 750 Watt 80 PLUS Gold Fully Modular",
+        "Corsair RM850x 850W 80 PLUS Platinum Fully Modular",
+        "Corsair RM850x 850W 80 PLUS Gold Semi-Modular",
+        "Corsair RM850x 850W 80 PLUS Gold Non Modular",
+        "Corsair RM850x White 850W 80 PLUS Gold",
+        "Corsair RM850x SHIFT 850W 80 PLUS Gold",
+        "Corsair RM850x 850W 80 PLUS Gold V2",
+        "Corsair RMx RM850x 850W 80 PLUS Gold",
+        "Corsair RM850x Cybenetics ATX Series 850W",
+        # More than one power supply, or not a new one.
+        "Corsair RM850x 850W + Cable Kit",
+        "Used Corsair RM850x 850W 80 PLUS Gold",
+        # Another part number.
+        "Corsair RM850x 850W 80 PLUS Gold CP-9020180-UK",
+    ],
+)
+def test_another_power_supply_stays_in_the_queue(maintainer, title):
+    add_power_supply(maintainer, "Corsair", "RM850x 850W Gold Fully Modular", "CP-9020200")
+
+    assert not is_matched(new_listing(title, "power_supply", ""))
+
+
+def test_a_power_supply_of_another_atx_version_stays_in_the_queue(maintainer):
+    add_power_supply(maintainer, "Antec", "NE850G M ATX3.1 850W Gold Fully Modular")
+
+    assert not is_matched(new_listing("Antec NE850G M ATX3.0 850W", "power_supply", ""))
+    assert not is_matched(new_listing("Antec NE850G M 850W", "power_supply", ""))
+    assert is_matched(new_listing("Antec NE850G M ATX 3.1 850W", "power_supply", ""))
+
+
+def test_a_longer_name_of_the_same_power_supply_leaves_doubt(maintainer):
+    add_power_supply(maintainer, "Antec", "GSK850 850W Gold Fully Modular", "GSK850")
+    add_power_supply(maintainer, "Antec", "GSK850 V2 850W Gold Fully Modular", "GSK850 V2")
+
+    assert not is_matched(new_listing("Antec GSK850 850W 80+ Gold", "power_supply", ""))
+    assert is_matched(new_listing("Antec GSK850 V2 850W 80+ Gold", "power_supply", ""))
+
+
+def test_a_part_number_in_the_title_tells_two_power_supplies_of_one_name_apart(maintainer):
+    for part_number in ("CP-9020200", "CP-9020270"):
+        add_power_supply(maintainer, "Corsair", "RM850x 850W Gold Fully Modular", part_number)
+
+    assert not is_matched(new_listing("Corsair RM850x 850W", "power_supply", ""))
+    assert is_matched(new_listing("Corsair RM850x 850W CP-9020270-UK", "power_supply", ""))
+
+
+def test_the_retailers_part_number_does_not_excuse_another_wattage(maintainer):
+    add_power_supply(maintainer, "Corsair", "RM850x 850W Gold Fully Modular", "SAME")
+
+    assert not is_matched(new_listing("Corsair RM850x 750W", "power_supply", "SAME"))
+    assert is_matched(new_listing("Corsair RM850x 850W", "power_supply", "SAME"))
+
+
+def test_another_manufacturers_longer_name_leaves_no_doubt(maintainer):
+    add_power_supply(maintainer, "Cooler Master", "Elite 850W Gold Fully Modular", "MPW-8501")
+    add_power_supply(maintainer, "Gigabyte", "AORUS Elite 850W Platinum Fully Modular", "GP-AE850")
+
+    assert is_matched(new_listing("Cooler Master Elite Gold 850W", "power_supply", ""))
+
+
+def test_a_wattage_in_the_model_needs_no_w(maintainer):
+    add_power_supply(
+        maintainer,
+        "Cooler Master",
+        "MWE Bronze 850 V3 850W Bronze Non-Modular",
+        "MPE-8501-ACAAW-3B",
+    )
+    title = "Cooler Master MWE Bronze 850 V3 — 80 Plus Bronze, Non Modular - MPE-8501-ACAAW-3B"
+
+    assert is_matched(new_listing(title, "power_supply", ""))
