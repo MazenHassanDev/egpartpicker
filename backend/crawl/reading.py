@@ -38,8 +38,10 @@ class PageReader:
     """
 
     home: str
-    # Where each category starts.
+    # Where each category that is crawled starts.
     categories: dict[str, str]
+    # The categories whose saved pages can be uploaded, crawled or not.
+    saved_categories: list[str]
 
     def read_category(self, response, category):
         """Returns a CategoryPage, or raises Unreadable."""

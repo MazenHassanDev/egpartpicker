@@ -279,7 +279,7 @@ class UploadForm(forms.Form):
                     retailer.name,
                     [
                         (f"{slug}/{category}", f"{retailer}: {Category(category).label}")
-                        for category in READERS[slug].categories
+                        for category in READERS[slug].saved_categories
                     ],
                 )
                 for slug, retailer in self.retailers.items()

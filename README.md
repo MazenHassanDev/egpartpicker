@@ -126,14 +126,16 @@ An Offer becomes unavailable once enough successful crawls in a row have missed 
 
 ## Upload saved pages
 
-When a Retailer refuses the crawler, you can save its category pages in a browser and upload them instead. This works for El Badr's CPUs and motherboards, and never contacts the Retailer.
+When a Retailer refuses the crawler, you can save its category pages in a browser and upload them instead. This works for all eight of El Badr's categories, though only CPUs and motherboards are crawled so far, and never contacts the Retailer.
 
 1. In Chrome, open an Incognito window, so that you are logged out and the pages hold no personal details.
-2. Open the category: [CPUs](https://elbadrgroupeg.store/cpu) or [motherboards](https://elbadrgroupeg.store/?path=107_33). Under "Show", choose 100 to have fewer pages. Do not filter, and keep the same order and number on every page.
+2. Open the category: [CPUs](https://elbadrgroupeg.store/cpu), [motherboards](https://elbadrgroupeg.store/?path=33), [memory](https://elbadrgroupeg.store/?path=18), [graphics cards](https://elbadrgroupeg.store/?path=24), [storage](https://elbadrgroupeg.store/?path=108), [power supplies](https://elbadrgroupeg.store/?path=57), [cases](https://elbadrgroupeg.store/?path=25) or [coolers](https://elbadrgroupeg.store/?path=62). Under "Show", choose 100 to have fewer pages. Do not filter, and keep the same order and number on every page.
 3. Save every page with **Save Page As > Webpage, HTML Only**. The file names do not matter.
 4. In the admin, open Listings and choose **Upload saved pages**. Pick the Retailer and category, set the date you saved the pages, and choose all the files at once.
 
 The screen then says how many Listings were imported, which files could not be used and why, and which pages are missing. Everything that could be read is stored, and new Listings wait in the Review queue. The files themselves are not kept.
+
+El Badr's categories are wider than ours: Cooling also has case fans and thermal paste, and RAM has some laptop memory. Ignore those in the Review queue.
 
 To add a missing page, upload the whole category again with it, not that page alone. Listings count as missing only when one upload has every page of the category, all read in full, and only within that category. Uploading the same pages again is harmless.
 
