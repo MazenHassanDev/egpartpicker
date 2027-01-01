@@ -111,7 +111,7 @@ def test_motherboards_can_be_uploaded(maintainer):
         ("cooler", "ASUS ROG Ryuo", 21299),
     ],
 )
-def test_categories_that_are_not_crawled_can_be_uploaded(maintainer, category, title, price_egp):
+def test_the_other_categories_can_be_uploaded(maintainer, category, title, price_egp):
     page = f"{category.replace('_', '-')}-1"
 
     report = maintainer.upload(saved(page))

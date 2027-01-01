@@ -21,6 +21,16 @@ class Migration(migrations.Migration):
         ),
         migrations.AddField(
             model_name="retailer",
+            name="last_crawl_started_at",
+            field=models.DateTimeField(
+                blank=True,
+                editable=False,
+                help_text="When the latest crawl started, even if it failed. The next has to wait.",
+                null=True,
+            ),
+        ),
+        migrations.AddField(
+            model_name="retailer",
             name="last_successful_crawl_took",
             field=models.DurationField(
                 blank=True,

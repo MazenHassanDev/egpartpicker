@@ -1,5 +1,7 @@
 """El Badr's website, as saved pages."""
 
+import re
+
 from .retailer_site import PAGES, RetailerSite
 
 HOME = "https://elbadrgroupeg.store/"
@@ -25,6 +27,32 @@ def el_badr_site(slug="el-badr", home=HOME):
     for motherboard in [ASUS_B850M, GIGABYTE_B760M]:
         site.serve_saved(motherboard, "el_badr/listing-asus-b850m-plus-w.html")
     return site
+
+
+def serve_other_categories(site):
+    """Adds two Listings in each of the six categories that `el_badr_site` leaves out.
+
+    Three of the addresses for storage show the same two drives.
+    """
+    for address, page in [
+        ("?path=18", "memory"),
+        ("?path=24", "graphics-card"),
+        ("?path=108", "storage"),
+        ("?path=108_34", "storage"),
+        ("?path=108_34_78", "storage"),
+        ("?path=108_34_76", "storage"),
+        ("?path=57", "power-supply"),
+        ("?path=25", "case"),
+        ("?path=62", "cooler"),
+    ]:
+        file = f"el_badr/{page}-1.html"
+        site.serve_saved(address, file)
+        for listing in re.findall(rf'class="name"><a href="{HOME}([^"?]+)', saved_text(file)):
+            site.serve_saved(listing, "el_badr/listing-asus-b850m-plus-w.html")
+
+
+def saved_text(file):
+    return (PAGES / file).read_text()
 
 
 def remove_msi_h610m(site, shown="1 to 2 of 2"):

@@ -38,8 +38,8 @@ class PageReader:
     """
 
     home: str
-    # Where each category that is crawled starts.
-    categories: dict[str, str]
+    # Where each category that is crawled starts. One that is split up starts in several places.
+    categories: dict[str, list[str]]
 
     def read_category(self, response, category):
         """Returns a CategoryPage, or raises Unreadable."""

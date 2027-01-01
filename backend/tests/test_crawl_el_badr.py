@@ -1,10 +1,13 @@
 """Saved El Badr pages go in; Listings, price checks and failures come out in the admin."""
 
+from collections import Counter
 from datetime import timedelta
 
 import pytest
 from django.core.management import call_command
 from django.utils import timezone
+
+from crawl.runner import SETTINGS
 
 from .el_badr_site import (
     ASUS_B850M,
@@ -332,3 +335,71 @@ def test_a_busy_retailer_is_left_alone(el_badr, maintainer):
     assert len(el_badr.requested) == 2  # robots.txt and one page
     [failure] = maintainer.crawl_failures()
     assert "503" in failure.reason
+
+
+EVERY_CATEGORY = {
+    "cpu": 5,
+    "motherboard": 3,
+    "memory": 2,
+    "graphics_card": 2,
+    "storage": 2,
+    "power_supply": 2,
+    "case": 2,
+    "cooler": 2,
+}
+
+
+def test_every_category_reaches_the_review_queue(whole_el_badr, maintainer):
+    report = whole_el_badr.crawl()
+
+    assert report.failures == []
+    assert report.successful
+    waiting = Counter(listing.category for listing in maintainer.review_queue())
+    assert waiting == EVERY_CATEGORY
+
+
+def test_a_drive_that_only_a_subcategory_shows_is_found(whole_el_badr, maintainer):
+    drive = "wd-black-sn7100-1tb-nvme-ssd-m2-2280-pcie-gen4-x4-wds100t4x0e-00cja0"
+    whole_el_badr.serve_saved(
+        "?path=108_34_78", "el_badr/storage-1.html", replace={drive: "only-under-ssd"}
+    )
+    whole_el_badr.serve_saved("only-under-ssd", "el_badr/listing-asus-b850m-plus-w.html")
+
+    whole_el_badr.crawl()
+
+    assert by_address(maintainer.listings())["only-under-ssd"].category == "storage"
+
+
+def test_every_page_of_a_subcategory_is_read(whole_el_badr):
+    whole_el_badr.serve_saved(
+        "?path=108_34", "el_badr/storage-1.html", replace={"1 to 2 of 2 (1": "1 to 2 of 4 (2"}
+    )
+    whole_el_badr.serve_saved(
+        "?path=108_34&page=2",
+        "el_badr/storage-1.html",
+        replace={"1 to 2 of 2 (1": "3 to 4 of 4 (2"},
+    )
+
+    assert whole_el_badr.crawl().successful
+    assert "?path=108_34&page=2" in whole_el_badr.requested
+
+
+def test_a_subcategory_that_cannot_be_read_fails_the_crawl(whole_el_badr):
+    """Otherwise the drives that only it shows would count as missing."""
+    whole_el_badr.serve("?path=108_34_76", "Bad gateway", status=502)
+
+    assert not whole_el_badr.crawl().successful
+
+
+def test_categories_of_things_we_leave_out_are_not_requested(whole_el_badr):
+    whole_el_badr.crawl()
+
+    # Laptops, monitors, accessories, bundles and external drives.
+    left_out = {f"?path={number}" for number in ["61", "66", "60", "69", "108_34_77"]}
+    assert left_out.isdisjoint(whole_el_badr.requested)
+
+
+def test_pages_are_requested_ten_seconds_apart():
+    """The maintainer chose this on #13. El Badr's robots.txt asks for at least 5."""
+    assert SETTINGS["DOWNLOAD_DELAY"] == 10
+    assert SETTINGS["CONCURRENT_REQUESTS"] == 1

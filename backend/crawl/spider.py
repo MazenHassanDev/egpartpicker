@@ -18,15 +18,15 @@ class RetailerSpider(Spider):
 
     Category pages give the price and stock. A Listing's own page is opened only until its
     part number has been looked for once, which keeps the daily crawl short. Only so many are
-    opened a day, so new ones may have to wait.
+    opened by each crawl, so new ones may have to wait.
     """
 
     def read_requested(self, response, category):
         """Returns the CategoryPage that was requested, or raises Unreadable."""
         raise NotImplementedError
 
-    def page_addresses(self, category, page_count):
-        """The address of every page of a category."""
+    def page_addresses(self, start, page_count):
+        """The address of every page of the category, or part of one, that starts there."""
         raise NotImplementedError
 
     def read_part_number(self, response, category):
@@ -41,7 +41,7 @@ class RetailerSpider(Spider):
         self.checked = set()
         # Category pages still to be read in full. While there are any, a Listing that was not
         # found may be on one of them.
-        self.known_pages = set(self.categories.values())
+        self.known_pages = {url for starts in self.categories.values() for url in starts}
         self.unread_pages = set(self.known_pages)
 
     @property
@@ -70,15 +70,16 @@ class RetailerSpider(Spider):
                 await self._record_failure(response.url, "A web page was served instead.")
                 raise CloseSpider("robots_unreadable")
             await self._follow_crawl_delay(response)
-        for category, url in self.categories.items():
-            yield self._category_request(url, category)
+        for category, starts in self.categories.items():
+            for start in starts:
+                yield self._category_request(start, category, start)
 
     async def robots_failed(self, failure):
         await self._record_failure(failure.request.url, describe(failure))
         await self._remember_if_busy(failure)
         raise CloseSpider("robots_unreadable")
 
-    async def parse_category(self, response, category, page_url):
+    async def parse_category(self, response, category, start, page_url):
         try:
             page = self.read_requested(response, category)
         except Exception as problem:
@@ -87,12 +88,12 @@ class RetailerSpider(Spider):
         understood = not page.problems
         for problem in page.problems:
             await self._record_failure(response.url, problem)
-        for url in self.page_addresses(category, page.page_count):
+        for url in self.page_addresses(start, page.page_count):
             if url in self.known_pages:
                 continue
             self.known_pages.add(url)
             self.unread_pages.add(url)
-            yield self._category_request(url, category)
+            yield self._category_request(url, category, start)
         for found in page.listings:
             # Listings can move to a later page while we crawl, and so be seen twice.
             if found.url in self.checked:
@@ -140,12 +141,12 @@ class RetailerSpider(Spider):
             await sync_to_async(storage.store_busy_until)(self.retailer, busy_until)
         return True
 
-    def _category_request(self, url, category):
+    def _category_request(self, url, category, start):
         return Request(
             url,
             self.parse_category,
             errback=self.page_failed,
-            cb_kwargs={"category": category, "page_url": url},
+            cb_kwargs={"category": category, "start": start, "page_url": url},
         )
 
     async def _follow_crawl_delay(self, response):

@@ -1,11 +1,13 @@
 """Stores what a crawl or an upload finds. Shared by every Retailer."""
 
+from datetime import timedelta
+
 from django.conf import settings
 from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
-from catalog.models import CrawlFailure, Listing, PriceCheck
+from catalog.models import CrawlFailure, Listing, PriceCheck, Retailer
 
 
 @transaction.atomic
@@ -71,12 +73,17 @@ def _count_missing(listings, found_urls, at):
     ).update(missed_crawls=F("missed_crawls") + 1, missed_at=at)
 
 
-def listings_left_to_open(retailer):
-    """How many more Listings may be opened for a part number today."""
-    opened = Listing.objects.filter(
-        retailer=retailer, details_read_at__date=timezone.localdate()
-    ).count()
-    return max(0, settings.LISTINGS_OPENED_PER_DAY - opened)
+def store_crawl_started(retailer):
+    """Returns False, and stores nothing, if the last crawl started too recently.
+
+    In one step, so that two crawls started together cannot both go ahead.
+    """
+    now = timezone.now()
+    latest = now - timedelta(hours=settings.HOURS_BETWEEN_CRAWLS)
+    long_enough = Q(last_crawl_started_at=None) | Q(last_crawl_started_at__lte=latest)
+    return bool(
+        Retailer.objects.filter(long_enough, pk=retailer.pk).update(last_crawl_started_at=now)
+    )
 
 
 def store_busy_until(retailer, busy_until):
