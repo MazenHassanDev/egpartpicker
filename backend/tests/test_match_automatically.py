@@ -851,3 +851,98 @@ def test_a_memory_name_without_a_model_needs_a_part_number(maintainer):
 
     assert not is_matched(new_listing(f"{title} – THOR", "memory", ""))
     assert is_matched(new_listing(f"{title} LD4AU016G-B3200GSST", "memory", ""))
+
+
+KINGSTON_KIT = "FURY Beast RGB 64GB (2x32GB) DDR5-6000 CL36 Black AMD EXPO"
+DELTA_MODULE = "T-Force Delta RGB 16GB (1x16GB) DDR4-3200 CL16 Black"
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "part_number", "title"),
+    [
+        (
+            "TEAMGROUP",
+            DELTA_MODULE,
+            "TF3D416G3200HC16C01",
+            "TEAMGROUP T-Force Delta RGB 16GB (2x8) DDR4 3200MHz CL16 Black TF3D416G3200HC16C01",
+        ),
+        (
+            "TEAMGROUP",
+            DELTA_MODULE,
+            "TF3D416G3200HC16C01",
+            "TEAMGROUP T-Force Delta RGB 16GB Dual Channel Kit DDR4 3200MHz TF3D416G3200HC16C01",
+        ),
+        (
+            "Corsair",
+            "Vengeance RGB 48GB (2x24GB) DDR5-6000 CL36 Black",
+            "CMH48GX5M2E6000C36",
+            "Corsair Vengeance RGB 48GB DDR5 CAS Latency 30 Black CMH48GX5M2E6000C36",
+        ),
+        (
+            "Acer",
+            "UD200 16GB (1x16GB) DDR5-5600 CL46",
+            "BL.9BWWA.422",
+            "Acer UD200 16GB (1x16GB) DDR5-5600 CL46, Part No. BL.9BWWA.419",
+        ),
+        (
+            "Kingston",
+            KINGSTON_KIT,
+            "KF560C36BBEAK2-64",
+            "RAM heatsink for Kingston KF560C36BBEAK2-64",
+        ),
+        (
+            "Kingston",
+            KINGSTON_KIT,
+            "KF560C36BBEAK2-64",
+            "Crucial 64GB DDR5 6000MT/s CL36, replaces KF560C36BBEAK2-64",
+        ),
+        (
+            "Lexar",
+            "16GB (1x16GB) DDR4-3200 CL22",
+            "LD4AU016G-B3200GSST",
+            "Lexar THOR 16GB DDR4 3200 CL22 LD4AU016G-B3200GSST",
+        ),
+    ],
+)
+def test_a_part_number_in_a_memory_title_does_not_excuse_a_contradiction(
+    maintainer, manufacturer, name, part_number, title
+):
+    maintainer.add_product("memory", manufacturer=manufacturer, name=name, part_number=part_number)
+
+    assert not is_matched(new_listing(title, "memory", ""))
+
+
+@pytest.mark.parametrize(
+    "description",
+    [
+        "SO DIMM Memory",
+        "for Laptops",
+        "for Servers",
+        "262-pin",
+        "Gen2",
+        "Refurb",
+        "pack of 2",
+        "with Gigabyte B850M motherboard",
+    ],
+)
+def test_a_doubt_in_the_description_of_a_memory_kit_leaves_it_in_the_queue(maintainer, description):
+    maintainer.add_product("memory", manufacturer="Corsair", name=RGB_KIT, part_number="ANY")
+
+    assert not is_matched(new_listing(f"{RGB_TITLE} {description}", "memory", ""))
+
+
+def test_a_memory_title_without_expo_is_a_doubt_when_the_same_kit_has_an_expo_version(maintainer):
+    name = "FURY Beast RGB 16GB (1x16GB) DDR5-6000 CL30 Black"
+    for version, number in ((name, "KF560C30BBA-16"), (f"{name} AMD EXPO", "KF560C30BBEA-16")):
+        maintainer.add_product("memory", manufacturer="Kingston", name=version, part_number=number)
+
+    assert not is_matched(new_listing(f"Kingston {name}", "memory", ""))
+    assert is_matched(new_listing(f"Kingston {name} KF560C30BBA-16", "memory", ""))
+
+
+@pytest.mark.parametrize("latency", ["CAS Latency 36", "CAS 36", "CAS Latency: CL36-44-44-96"])
+def test_the_latency_of_a_memory_kit_can_be_written_out(maintainer, latency):
+    maintainer.add_product("memory", manufacturer="Corsair", name=RGB_KIT, part_number="ANY")
+    title = f"Corsair Vengeance RGB 32GB (2x16GB) DDR5 6000MHz {latency} Black"
+
+    assert is_matched(new_listing(title, "memory", ""))

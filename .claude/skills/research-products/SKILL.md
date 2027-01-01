@@ -64,7 +64,7 @@ Commands are for the `backend` container: put `docker compose exec -T backend` b
 
 6. **Settle every disagreement.** `compare_matches` shows what the matcher picks even if matching by title is off for the category. For each row under "They disagree", find out which is wrong:
    - The research: correct it.
-   - The matcher: write a failing test with the real title in `backend/tests/test_match_automatically.py`, then tighten the rule in `backend/catalog/matching.py`.
+   - The matcher: write a failing test with the real title in `backend/tests/test_match_automatically.py`, then tighten the rule in `backend/catalog/matching.py`, or in `kits.py` beside it for memory.
 
    Repeat until none are left. Do not loosen a rule only to match more. Read "The matcher picks nothing" too: a rule may be wrong there. Check every row of "Not researched, but would be matched", because merging will match those as well.
 

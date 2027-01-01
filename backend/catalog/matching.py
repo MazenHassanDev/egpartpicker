@@ -132,21 +132,21 @@ def product_sold(listing, products):
     [product] = fitting
     amd_numbers = AMD_PART_NUMBER.findall(listing.title)
     name = set(words(product.name))
+    others = [other for other in products if other != product]
     if product.category == Category.MOTHERBOARD and describes_another_wifi(
-        listing.title, product, [other for other in products if other != product]
+        listing.title, product, others
     ):
         return None
     if product.category == Category.MEMORY:
         # Its own rules settle everything except what depends on the other Products.
-        others = [other for other in products if other != product]
-        same = names_same_kit(listing.title, product, bool(listing.part_number.strip()))
-        return product if same and not may_be_expo_version(listing.title, product, others) else None
-    others = (
-        other
-        for other in products
-        # Gigabyte's part numbers are names, so "B550M DS3H" is also in that of a "B550M DS3H AC".
-        if other != product and not set(words(other.part_number)) <= name
-    )
+        has_part_number = bool(listing.part_number.strip())
+        if names_same_kit(listing.title, product, has_part_number) and not may_be_expo_version(
+            listing.title, product, others, has_part_number
+        ):
+            return product
+        return None
+    # Gigabyte's part numbers are names, so "B550M DS3H" is also in that of a "B550M DS3H AC".
+    others = [other for other in others if not set(words(other.part_number)) <= name]
     if (
         names_same_model(listing.title, product)
         and not contradicts_packaging(listing.title, product)
