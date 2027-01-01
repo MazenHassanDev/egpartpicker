@@ -45,19 +45,35 @@ A case has two radiator sizes, one for 120 mm fans (120, 240, 360, 480) and one 
 
 Link each graphics card to its Chipset (create them under Chipsets), so that visitors can see every card that shares it. A graphics card's power draw is that of the whole card, not the power supply its manufacturer recommends.
 
-### Add many CPUs at once
+### Add many Products at once
 
-`backend/catalog/data/cpus.csv` lists Ryzen AM4 and AM5 CPUs with their specs and where each came from. To add them:
+`backend/catalog/data/` has one file for each category that can be added this way, so far `cpus.csv` (Ryzen AM4 and AM5 CPUs) and `motherboards.csv`. To add the Products in all of them:
 
 ```sh
-docker compose exec backend python manage.py add_cpus
+docker compose exec backend python manage.py add_products
 ```
 
-A CPU whose part number you already have is left as it is, so the command can be run again after the file grows. To correct one that was already added, edit it in the admin. If the file has a mistake, nothing is added and the command says what is wrong.
-
-A blank spec is one that could not be confirmed. CPU generations are always left blank, so BIOS support stays Unknown until you set them. Box, Tray and MPK (multipack) versions are separate Products. Whether a Tray version comes with a cooler is left blank, because it can depend on the Retailer.
+Run it again whenever a file changes. A Product whose part number you already have only gets its blank specs filled in. What is already there is never changed, whether you or an earlier run entered it, so correct a wrong value in the admin as well as in the file. If any file has a mistake, nothing is added and the command says which line is wrong.
 
 Listings that clearly sell one of your Products are then [matched automatically](#automatic-matches). The others still wait in the Review queue.
+
+#### The files
+
+- Leave a spec blank unless the manufacturer states it, or two independent sources agree. `sources` holds the links, separated by spaces.
+- `socket` must already exist in the admin. Choices, such as `Micro-ATX`, are written as in the admin. Yes-or-no specs are `yes` or `no`.
+- Box, Tray and MPK (multipack) versions of a CPU are separate Products. Whether a Tray version comes with a cooler is left blank, because it can depend on the Retailer.
+- `generation` in `cpus.csv` creates the CPU generations. CPUs share one only if they were launched together and ASUS lists the same BIOS version for them on each of the 33 boards that were compared. When in doubt, give a CPU its own: a generation is easy to split in the file, but not in a database that already has it.
+- `bios_support` in `motherboards.csv` comes only from the manufacturer's support page for that exact board. Separate the generations with semicolons: `Ryzen 7000X3D = newer 1409; Ryzen 5 7500F = any`.
+
+| BIOS support | Meaning |
+|---|---|
+| `any` | Works with every version. Also used when the page asks for the board's first version |
+| `newer 1409` | Needs version 1409 or newer |
+| `newer` | Needs a newer version, but which one is not known |
+| `never` | The manufacturer says it does not work |
+| Not listed | Unknown. A CPU missing from the page is left out, because that does not say it never works |
+
+To add a category, put its file's name, model and columns in `FILES` in `backend/catalog/management/commands/add_products.py`, and add the file.
 
 ## Compatibility
 
@@ -168,7 +184,7 @@ A Listing is matched without you only when all of these are true:
 
 Everything else stays in the Review queue, including every Listing without a part number. `backend/catalog/matching.py` holds the rules. When in doubt, they leave a Listing to you.
 
-This runs after every crawl and upload, and after `add_cpus`. A Product you add by hand is compared after the next crawl or upload.
+This runs after every crawl and upload, and after `add_products`. A Product you add by hand is compared after the next crawl or upload.
 
 To check them, set the queue's Review filter to "Matched automatically". Change or clear one like any other Match, and that Listing is never matched automatically again.
 

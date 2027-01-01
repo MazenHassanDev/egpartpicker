@@ -3,7 +3,7 @@
 import pytest
 from django.core.management import call_command
 
-from catalog.management.commands.add_cpus import COLUMNS
+from catalog.management.commands.add_products import FILES
 from catalog.matching import match_automatically
 from catalog.models import Listing, Retailer
 
@@ -71,17 +71,19 @@ def test_an_upload_matches_listings_whose_part_number_is_known(el_badr, maintain
     assert len(offers(client)[PART_NUMBER]) == 1
 
 
-def test_adding_cpus_from_a_file_matches_their_listings(tmp_path, maintainer, client):
+def test_adding_products_from_files_matches_their_listings(tmp_path, maintainer, client):
     listing = new_listing("AMD Ryzen 5 7600 Processor", "cpu", "100-100001015BOX")
-    row = dict.fromkeys(COLUMNS, "") | {
+    for name, file in FILES.items():
+        (tmp_path / name).write_text(f"{','.join(file.columns)}\n")
+    row = dict.fromkeys(FILES["cpus.csv"].columns, "") | {
         "manufacturer": "AMD",
         "name": "Ryzen 5 7600",
         "part_number": "100-100001015BOX",
     }
-    file = tmp_path / "cpus.csv"
-    file.write_text(f"{','.join(COLUMNS)}\n{','.join(row.values())}\n")
+    with (tmp_path / "cpus.csv").open("a") as file:
+        file.write(f"{','.join(row.values())}\n")
 
-    call_command("add_cpus", file)
+    call_command("add_products", tmp_path)
 
     assert kinds(maintainer, listing) == ["automatic"]
 
