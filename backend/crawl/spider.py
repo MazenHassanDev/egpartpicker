@@ -11,6 +11,8 @@ from .reading import Unreadable
 
 # In seconds. Following a longer one would hold up the Retailers crawled next.
 LONGEST_CRAWL_DELAY = 60
+# A Retailer can also refuse us with pages that look ordinary, such as a challenge.
+MOST_FAILED_PAGES_IN_A_ROW = 5
 
 
 class RetailerSpider(Spider):
@@ -25,8 +27,8 @@ class RetailerSpider(Spider):
         """Returns the CategoryPage that was requested, or raises Unreadable."""
         raise NotImplementedError
 
-    def page_addresses(self, start, page_count):
-        """The address of every page of the category, or part of one, that starts there."""
+    def page_addresses(self, first_page, page_count):
+        """The address of every page of a category, or part of one, given its first."""
         raise NotImplementedError
 
     def read_part_number(self, response, category):
@@ -39,6 +41,7 @@ class RetailerSpider(Spider):
         self.report = report
         self.listings_to_open = listings_to_open
         self.checked = set()
+        self.failed_pages_in_a_row = 0
         # Category pages still to be read in full. While there are any, a Listing that was not
         # found may be on one of them.
         self.known_pages = {url for starts in self.categories.values() for url in starts}
@@ -79,21 +82,22 @@ class RetailerSpider(Spider):
         await self._remember_if_busy(failure)
         raise CloseSpider("robots_unreadable")
 
-    async def parse_category(self, response, category, start, page_url):
+    async def parse_category(self, response, category, first_page, page_url):
         try:
             page = self.read_requested(response, category)
         except Exception as problem:
             await self._not_understood(response, problem)
             return
+        self.failed_pages_in_a_row = 0
         understood = not page.problems
         for problem in page.problems:
             await self._record_failure(response.url, problem)
-        for url in self.page_addresses(start, page.page_count):
+        for url in self.page_addresses(first_page, page.page_count):
             if url in self.known_pages:
                 continue
             self.known_pages.add(url)
             self.unread_pages.add(url)
-            yield self._category_request(url, category, start)
+            yield self._category_request(url, category, first_page)
         for found in page.listings:
             # Listings can move to a later page while we crawl, and so be seen twice.
             if found.url in self.checked:
@@ -114,7 +118,8 @@ class RetailerSpider(Spider):
                     errback=self.page_failed,
                     cb_kwargs={"listing": listing},
                     # Prices first: they matter more if the crawl is cut short.
-                    priority=-1,
+                    # Each retry lowers a category page's priority by 1, so this is far below.
+                    priority=-100,
                 )
         if understood:
             self.unread_pages.discard(page_url)
@@ -125,6 +130,8 @@ class RetailerSpider(Spider):
             await sync_to_async(storage.store_part_number)(listing, part_number)
         except Exception as problem:
             await self._not_understood(response, problem)
+        else:
+            self.failed_pages_in_a_row = 0
 
     async def page_failed(self, failure):
         if failure.check(RetailerBusy):
@@ -132,6 +139,7 @@ class RetailerSpider(Spider):
         await self._record_failure(failure.request.url, describe(failure))
         if await self._remember_if_busy(failure):
             raise CloseSpider("retailer_busy")
+        self._count_failed_page()
 
     async def _remember_if_busy(self, failure):
         """Returns whether the Retailer is busy, and stores when it asks us to come back."""
@@ -141,12 +149,12 @@ class RetailerSpider(Spider):
             await sync_to_async(storage.store_busy_until)(self.retailer, busy_until)
         return True
 
-    def _category_request(self, url, category, start):
+    def _category_request(self, url, category, first_page):
         return Request(
             url,
             self.parse_category,
             errback=self.page_failed,
-            cb_kwargs={"category": category, "start": start, "page_url": url},
+            cb_kwargs={"category": category, "first_page": first_page, "page_url": url},
         )
 
     async def _follow_crawl_delay(self, response):
@@ -168,6 +176,12 @@ class RetailerSpider(Spider):
             self.logger.error("Could not read %s", response.url, exc_info=problem)
             reason = f"The page could not be understood: {type(problem).__name__}: {problem}"
         await self._record_failure(response.url, reason)
+        self._count_failed_page()
+
+    def _count_failed_page(self):
+        self.failed_pages_in_a_row += 1
+        if self.failed_pages_in_a_row >= MOST_FAILED_PAGES_IN_A_ROW:
+            raise CloseSpider("too_many_failures")
 
     async def _record_failure(self, url, reason):
         self.report.failures.append(f"{url}\n{reason}")

@@ -4,8 +4,8 @@ from email.utils import parsedate_to_datetime
 from django.utils import timezone
 from scrapy.exceptions import IgnoreRequest
 
-# How a Retailer asks us to come back later.
-BUSY = {429, 503}
+# How a Retailer asks us to come back later, or refuses us.
+BUSY = {403, 429, 503}
 # A longer wait is more likely a mistake than a request.
 LONGEST_WAIT = timedelta(days=30)
 

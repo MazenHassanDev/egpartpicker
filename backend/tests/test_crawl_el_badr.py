@@ -399,6 +399,61 @@ def test_categories_of_things_we_leave_out_are_not_requested(whole_el_badr):
     assert left_out.isdisjoint(whole_el_badr.requested)
 
 
+@pytest.mark.parametrize("page", ["cpu", MSI_H610M])
+def test_a_retailer_that_forbids_a_page_is_left_alone(el_badr, maintainer, page):
+    el_badr.serve(page, "Forbidden", status=403)
+
+    el_badr.crawl()
+
+    assert el_badr.requested[-1] == page
+    [failure] = maintainer.crawl_failures()
+    assert "403" in failure.reason
+
+
+def test_a_crawl_stops_after_several_failed_pages_in_a_row(whole_el_badr, maintainer):
+    """Such as when every page is a challenge, which a Retailer serves as if all were well."""
+    for path in list(whole_el_badr.pages):
+        if not path.endswith("robots.txt"):
+            whole_el_badr.serve(path.removeprefix(HOME), "<html><h1>Are you human?</h1></html>")
+
+    # Without a wait, more requests are sent before the first answers are read.
+    assert not whole_el_badr.crawl(minimum_delay=0.1).successful
+
+    # Of 11 category pages. One more may already have been on its way.
+    assert len(maintainer.crawl_failures()) in (5, 6)
+    assert len(whole_el_badr.requested) <= 7
+
+
+def test_failed_pages_that_are_not_in_a_row_do_not_stop_a_crawl(whole_el_badr):
+    for path in ["?path=18", "?path=24", "?path=57", "?path=62"]:
+        whole_el_badr.serve(path, "<html><h1>Our new shop</h1></html>")
+
+    whole_el_badr.crawl()
+
+    assert {"?path=25", "cpu?page=2", MSI_H610M} < set(whole_el_badr.requested)
+
+
+def test_a_page_of_another_category_is_a_failure(whole_el_badr, maintainer):
+    whole_el_badr.serve_saved("?path=18", "el_badr/case-1.html")
+
+    assert not whole_el_badr.crawl().successful
+
+    [failure] = maintainer.crawl_failures()
+    assert failure.url == HOME + "?path=18"
+    assert "Memory" in failure.reason
+
+
+def test_a_retried_category_page_still_comes_before_new_listings(el_badr):
+    el_badr.serve("?path=107_33", "Gateway timeout", status=504)
+
+    el_badr.crawl()
+
+    tries = [n for n, path in enumerate(el_badr.requested) if path == "?path=107_33"]
+    listings = [n for n, path in enumerate(el_badr.requested) if path in (THREADRIPPER, RYZEN_3600)]
+    assert len(tries) == 3
+    assert max(tries) < min(listings)
+
+
 def test_pages_are_requested_ten_seconds_apart():
     """The maintainer chose this on #13. El Badr's robots.txt asks for at least 5."""
     assert SETTINGS["DOWNLOAD_DELAY"] == 10

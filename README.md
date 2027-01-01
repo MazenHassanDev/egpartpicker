@@ -146,12 +146,13 @@ Because of that, once any visitor has shared a Build with a Product in it, that 
 docker compose exec backend python manage.py crawl el-badr
 ```
 
-This collects El Badr's Listings in all eight categories. In the admin, Listings shows each one with its latest price and stock, and Crawl failures shows what could not be read. Its laptops, monitors, accessories, bundles and external drives have categories of their own, which are left out.
+This collects El Badr's Listings in all eight categories. In the admin, Listings shows each one with its latest price and stock, and Crawl failures shows what could not be read. Its laptops, monitors, accessories, bundles and external drives have categories of their own, which are left out. Some external drives are also under Storage; ignore those in the Review queue.
 
 The crawler is careful not to get blocked:
 
 - It follows `robots.txt`, and waits at least 10 seconds between pages. El Badr asks for 5.
 - Each crawl opens at most 300 new Listings, once each, to look for their part numbers. All prices are still read every time; the part numbers that are left follow in later crawls.
+- A crawl stops when the Retailer refuses a page (HTTP 403, 429 or 503), or after 5 failed pages in a row.
 - A Retailer is not crawled again within 20 hours of the last start, even if that crawl failed. Running the command sooner counts as a failed crawl and does not contact the Retailer. Do not get around this to try something out; the tests use saved pages instead.
 
 El Badr has about 250 category pages, so a crawl should take about 45 minutes, and up to 50 minutes more while there are new Listings to open. Retailers in the admin shows how long the last successful one took.

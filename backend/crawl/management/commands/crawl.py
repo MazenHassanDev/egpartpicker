@@ -6,7 +6,7 @@ from crawl.runner import SPIDERS
 
 
 class Command(BaseCommand):
-    help = "Collects Retailers' Listings, with their prices and stock. Run it once a day."
+    help = "Collects Retailers' Listings, with their prices and stock. Run it once a night."
 
     def add_arguments(self, parser):
         parser.add_argument(

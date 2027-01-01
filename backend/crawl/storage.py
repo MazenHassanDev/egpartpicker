@@ -73,8 +73,8 @@ def _count_missing(listings, found_urls, at):
     ).update(missed_crawls=F("missed_crawls") + 1, missed_at=at)
 
 
-def store_crawl_started(retailer):
-    """Returns False, and stores nothing, if the last crawl started too recently.
+def claim_crawl(retailer):
+    """Records that a crawl starts now. Returns False if the last one started too recently.
 
     In one step, so that two crawls started together cannot both go ahead.
     """

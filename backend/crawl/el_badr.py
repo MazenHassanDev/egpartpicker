@@ -152,6 +152,9 @@ class ElBadrSpider(ElBadrReader, RetailerSpider):
     allowed_domains = ["elbadrgroupeg.store"]
 
     def read_requested(self, response, category):
+        classes = response.css("html").attrib.get("class", "").split()
+        if not set(classes) & set(self._parts(category).values()):
+            raise Unreadable(f"It is not a page of the {category.label} category.")
         page = self.read_category(response, category)
         # A page can answer for another, such as from a stale cache.
         requested = response.meta.get("redirect_urls", [response.url])[0]
@@ -160,9 +163,9 @@ class ElBadrSpider(ElBadrReader, RetailerSpider):
             raise Unreadable(f"Page {number} was requested, but it shows page {page.number}.")
         return page
 
-    def page_addresses(self, start, page_count):
-        separator = "&" if "?" in start else "?"
-        return [start, *(f"{start}{separator}page={n}" for n in range(2, page_count + 1))]
+    def page_addresses(self, first_page, page_count):
+        separator = "&" if "?" in first_page else "?"
+        return [first_page, *(f"{first_page}{separator}page={n}" for n in range(2, page_count + 1))]
 
     def read_part_number(self, response, category):
         details = response.css(".product-details .product-stats")

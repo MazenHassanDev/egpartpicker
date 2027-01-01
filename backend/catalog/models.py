@@ -406,7 +406,7 @@ class Retailer(models.Model):
         null=True,
         blank=True,
         editable=False,
-        help_text="When the Retailer last asked us to come back. It is not crawled before then.",
+        help_text="The time the Retailer asked us to come back at. It is not crawled before then.",
     )
 
     class Meta:

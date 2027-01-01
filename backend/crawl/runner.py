@@ -60,7 +60,7 @@ def crawl(slug, **overrides):
         until = date_format(timezone.localtime(retailer.busy_until), "DATETIME_FORMAT")
         reason = f"Not crawled: the Retailer was busy, and asked us to come back after {until}."
         return _not_crawled(retailer, report, reason)
-    if not storage.store_crawl_started(retailer):
+    if not storage.claim_crawl(retailer):
         hours = settings.HOURS_BETWEEN_CRAWLS
         reason = f"Not crawled: too soon, as the last crawl started less than {hours} hours ago."
         return _not_crawled(retailer, report, reason)
