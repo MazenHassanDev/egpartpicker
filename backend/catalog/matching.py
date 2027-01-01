@@ -13,7 +13,14 @@ from .cards import mentions_another_card, names_same_card
 from .drives import names_same_drive
 from .kits import may_be_expo_version, names_same_kit
 from .models import Category, Listing, Product, ReviewDecision
-from .suggestions import add_suggestions, model_of, same_part_number, words
+from .power_supplies import could_be_another, has_code, names_same_supply
+from .suggestions import (
+    add_suggestions,
+    mentions_part_number,
+    model_of,
+    same_part_number,
+    words,
+)
 
 # Where a Listing without a part number can be matched by its title. The maintainer agrees to each
 # category separately, after a trial on real titles.
@@ -23,6 +30,7 @@ MATCHED_BY_TITLE = {
     Category.MEMORY,
     Category.GRAPHICS_CARD,
     Category.STORAGE,
+    Category.POWER_SUPPLY,
 }
 
 # How one model is packaged. A Product whose name gives none of these is boxed.
@@ -137,6 +145,10 @@ def product_sold(listing, products):
         fitting = [product for product in products if same_part_number(listing, product)]
     else:
         fitting = [product for product in products if title_settles(listing.title, product)]
+        if listing.category == Category.POWER_SUPPLY:
+            # Several can be sold under one name, and a code in the title tells which.
+            coded = [product for product in fitting if has_code(listing.title, product)]
+            fitting = coded or fitting
     if len(fitting) != 1:
         return None
     [product] = fitting
@@ -164,6 +176,12 @@ def product_sold(listing, products):
     if product.category == Category.STORAGE:
         # Its own rules settle everything. The Retailer's part number does not excuse anything.
         return product if names_same_drive(listing.title, product.storage) else None
+    if product.category == Category.POWER_SUPPLY:
+        if names_same_supply(listing.title, product) and not could_be_another(
+            listing.title, product, others
+        ):
+            return product
+        return None
     # Gigabyte's part numbers are names, so "B550M DS3H" is also in that of a "B550M DS3H AC".
     others = [other for other in others if not set(words(other.part_number)) <= name]
     if (
@@ -184,6 +202,8 @@ def title_settles(title, product):
         return names_same_card(title, product)
     if product.category == Category.STORAGE:
         return names_same_drive(title, product.storage)
+    if product.category == Category.POWER_SUPPLY:
+        return names_same_supply(title, product)
     if not names_same_model(title, product):
         return False
     if product.category == Category.MOTHERBOARD:
@@ -329,11 +349,6 @@ def contradicts_packaging(title, product):
 def packaging(text):
     text = WITHOUT_BOX.sub("tray", text)
     return {PACKAGING[word] for word in words(text) if word in PACKAGING}
-
-
-def mentions_part_number(title, product):
-    part_number = re.escape(product.part_number.strip())
-    return bool(re.search(rf"(?<!\w){part_number}(?!\w)", title, re.IGNORECASE))
 
 
 def exact_words(text):

@@ -83,13 +83,22 @@ NS100 = {
 def add_products(tmp_path):
     """Writes the files, and adds what is in them."""
 
-    def add(cpus=(), motherboards=(), memory=(), graphics_cards=(), storage=(), leave_out=None):
+    def add(
+        cpus=(),
+        motherboards=(),
+        memory=(),
+        graphics_cards=(),
+        storage=(),
+        power_supplies=(),
+        leave_out=None,
+    ):
         for file, rows in (
             ("cpus.csv", cpus),
             ("motherboards.csv", motherboards),
             ("memory.csv", memory),
             ("graphics_cards.csv", graphics_cards),
             ("storage.csv", storage),
+            ("power_supplies.csv", power_supplies),
         ):
             columns = [column for column in FILES[file].columns if column != leave_out]
             with (tmp_path / file).open("w", encoding="utf-8", newline="") as lines:
@@ -380,6 +389,23 @@ def test_a_part_number_of_another_category_is_refused(add_products):
         add_products([RYZEN_7600 | {"manufacturer": "MSI", "part_number": "7D77-001R"}], [B650M])
 
 
+def test_a_power_supply_is_added_with_its_wattage(add_products, client):
+    add_products(
+        power_supplies=[
+            {
+                "manufacturer": "Corsair",
+                "name": "RM850x 850W Gold Fully Modular",
+                "part_number": "CP-9020200",
+                "capacity_watts": "850",
+                "sources": "https://example.com/supply",
+            }
+        ]
+    )
+
+    [supply] = products(client, "power_supply")
+    assert supply["specs"]["capacity_watts"] == 850
+
+
 def test_a_missing_column_is_refused(add_products):
     with pytest.raises(CommandError, match="motherboards.csv: The columns must be"):
         add_products([RYZEN_7600], leave_out="bios_support")
@@ -427,6 +453,7 @@ def test_the_projects_own_files_can_be_added_twice(client):
         ("memory", "memory.csv"),
         ("graphics_card", "graphics_cards.csv"),
         ("storage", "storage.csv"),
+        ("power_supply", "power_supplies.csv"),
     ):
         rows = in_file(file)
         added = products(client, category)
