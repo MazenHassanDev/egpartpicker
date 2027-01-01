@@ -24,6 +24,10 @@ _Avoid_: Shop, vendor, seller
 One Retailer's price and stock status for one Product, as observed at a known time.
 _Avoid_: Deal, price entry
 
+**Old price**:
+An Offer's price that was last checked more than a set number of days ago, so it may be outdated. It is labelled, but counts like any other.
+_Avoid_: Stale price, expired price
+
 **Listing**:
 A Retailer's page for something it sells, exactly as found, whether or not we know which Product it is.
 _Avoid_: Offer, product page

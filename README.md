@@ -70,6 +70,8 @@ A Product with a missing spec is left out when that spec is filtered, and can be
 
 `backend/catalog/pricing.py` adds up the cheapest in-stock Offer for each part, counting every storage drive. A part without one stays in the Build and is left out of the total, and the website says so. Delivery is not included.
 
+A price last checked more than 7 days ago is labelled "May be outdated", whether it came from a crawl or an upload, and the total lists the parts it applies to. It still counts, and can still be the cheapest. To change the number of days, set the environment variable `OLD_PRICE_DAYS`, which must be at least 1.
+
 ## Shared Builds
 
 A visitor can create a link to their Build, such as `/builds/aB3dE6gH9jK2`. It keeps the Build's Products, not their prices, so whoever opens it sees current ones. A shared Build is never changed: a visitor copies it to make changes.

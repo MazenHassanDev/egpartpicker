@@ -18,7 +18,7 @@ from .builds import (
     reminders,
 )
 from .models import Category, Product, SharedBuild
-from .pricing import price
+from .pricing import is_old, price
 from .sharing import CannotShare, share, shared_parts
 
 router = Router()
@@ -124,16 +124,22 @@ class CompatibilityOut(Schema):
 class OfferOut(Schema):
     """One Retailer's price and stock, as they were at `checked_at`.
 
-    `price_egp` is null when an out-of-stock Listing shows no real price. When `available` is
+    `price_egp` is null when an out-of-stock Listing shows no real price. `price_is_old` means that
+    it was checked too long ago to rely on, but it still counts. When `available` is
     false, recent crawls did not find its Listing: `in_stock` is false too, and `url` may be dead.
     """
 
     retailer: str = Field(alias="retailer.name")
     price_egp: Decimal | None
+    price_is_old: bool
     available: bool
     in_stock: bool
     checked_at: datetime = Field(alias="last_checked_at")
     url: str
+
+    @staticmethod
+    def resolve_price_is_old(listing):
+        return is_old(listing)
 
 
 class ProductBase(Schema):

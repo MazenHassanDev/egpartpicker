@@ -43,6 +43,7 @@
     "retailer": "Retailer",
     "price": "Price",
     "no_price": "No price shown",
+    "old_price": "May be outdated",
     "stock": "Stock",
     "in_stock": "In stock",
     "out_of_stock": "Out of stock",
@@ -153,6 +154,7 @@
       "nothing_to_price": "Add a part to see what your Build costs.",
       "no_part_priced": "None of the parts has a price.",
       "some_parts_unpriced": "Some parts have no price and are not counted.",
+      "old_prices": "The total includes prices that may be outdated, for:",
       "without_delivery": "Delivery is not included."
     },
     "add": "Add to Build",

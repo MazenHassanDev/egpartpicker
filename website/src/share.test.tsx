@@ -7,6 +7,7 @@ import { b650, publicApiReturns, ryzen, ssd, visit } from './test/website'
 const offer: Offer = {
   retailer: 'El Badr',
   price_egp: '3999.00',
+  price_is_old: false,
   available: true,
   in_stock: true,
   checked_at: '2026-12-30T02:00:00Z',
@@ -117,6 +118,19 @@ describe('opening a shared Build', () => {
     expect((await part('Compatibility')).getByText(/there is nothing to compare/)).toBeVisible()
     expect(screen.queryByRole('button', { name: /Remove/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Replace|Choose|Add another/ })).not.toBeInTheDocument()
+  })
+
+  test('it says which prices may be outdated', async () => {
+    const old = { ...offer, price_is_old: true }
+    publicApiReturns({
+      '/api/shared-builds/aB3dE6gH9jK2': build({ motherboard: b650 }, { motherboard: old }, '3999.00'),
+    })
+    visit('/builds/aB3dE6gH9jK2')
+
+    expect((await part('Motherboard')).getByText('May be outdated')).toBeVisible()
+    const total = await part('Total price')
+    expect(total.getByText(/includes prices that may be outdated/)).toBeVisible()
+    expect(total.getByRole('listitem')).toHaveTextContent('MSI PRO B650M-A WIFI')
   })
 
   test('copying it gives the visitor a Build of their own to change', async () => {

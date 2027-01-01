@@ -134,6 +134,10 @@ button {
   margin-block: 0.25rem 0;
 }
 
+.old-price {
+  color: light-dark(#8a5300, #f0be6a);
+}
+
 .total {
   margin-block: 0;
   font-size: 1.5rem;
