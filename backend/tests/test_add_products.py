@@ -90,6 +90,7 @@ def add_products(tmp_path):
         graphics_cards=(),
         storage=(),
         power_supplies=(),
+        cases=(),
         leave_out=None,
     ):
         for file, rows in (
@@ -99,6 +100,7 @@ def add_products(tmp_path):
             ("graphics_cards.csv", graphics_cards),
             ("storage.csv", storage),
             ("power_supplies.csv", power_supplies),
+            ("cases.csv", cases),
         ):
             columns = [column for column in FILES[file].columns if column != leave_out]
             with (tmp_path / file).open("w", encoding="utf-8", newline="") as lines:
@@ -406,6 +408,36 @@ def test_a_power_supply_is_added_with_its_wattage(add_products, client):
     assert supply["specs"]["capacity_watts"] == 850
 
 
+def test_a_case_is_added_with_what_fits_in_it(add_products, client):
+    specs = {
+        "largest_motherboard": "ATX",
+        "max_cooler_height_mm": "165",
+        "max_graphics_card_mm": "360",
+        "max_radiator_120_mm": "360",
+        "max_radiator_140_mm": "",
+    }
+    add_products(
+        cases=[
+            {
+                "manufacturer": "ASUS",
+                "name": "Prime AP303 Mesh Black",
+                "part_number": "90DC00V0-B38000",
+                "sources": "https://example.com/case",
+                **specs,
+            }
+        ]
+    )
+
+    [case] = products(client, "case")
+    assert case["specs"] == {
+        "largest_motherboard": "ATX",
+        "max_cooler_height_mm": 165,
+        "max_graphics_card_mm": 360,
+        "max_radiator_120_mm": 360,
+        "max_radiator_140_mm": None,
+    }
+
+
 def test_a_missing_column_is_refused(add_products):
     with pytest.raises(CommandError, match="motherboards.csv: The columns must be"):
         add_products([RYZEN_7600], leave_out="bios_support")
@@ -454,6 +486,7 @@ def test_the_projects_own_files_can_be_added_twice(client):
         ("graphics_card", "graphics_cards.csv"),
         ("storage", "storage.csv"),
         ("power_supply", "power_supplies.csv"),
+        ("case", "cases.csv"),
     ):
         rows = in_file(file)
         added = products(client, category)

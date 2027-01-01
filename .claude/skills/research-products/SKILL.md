@@ -22,7 +22,7 @@ Use the words in `CONTEXT.md`. Read "Add Products" and "Automatic Matches" in `R
 
 | File | What it holds |
 |---|---|
-| `backend/catalog/data/<category>s.csv`, or `memory.csv`, `storage.csv` or `power_supplies.csv` | The Products, each with its sources |
+| `backend/catalog/data/<category>s.csv`, or `memory.csv`, `storage.csv`, `power_supplies.csv` or `cases.csv` | The Products, each with its sources |
 | The same name in `backend/catalog/data/research/` | One row for each researched Listing: its Product, or the reason there is none |
 
 The second file is the saved progress. Listings in it are not given out again, unless their title changes. To research one again, delete its row.
@@ -50,6 +50,7 @@ Commands are for the `backend` container: put `docker compose exec -T backend` b
    - If sources contradict the manufacturer, or its own pages contradict each other, leave it blank and mention it in the pull request.
    - Leave out a close version whose part number you cannot confirm, and mention it.
    - For graphics cards: `length_mm` is that of the card, rounded up. `power_watts` is the whole card's (board power, TGP or TBP) for that exact model, never the recommended power supply, and not the reference value of its Chipset unless a source gives it for this card. Reuse a Chipset already in the file, spelled the same. Close versions are those that differ in Chipset suffix (such as "Ti"), memory, "OC", colour or revision (such as "V2").
+   - For cases: close versions are those in another colour, with a mesh or glass front, with or without RGB, and the "Lite", "Plus" or "Pro" ones. A case sold together with a power supply is not the case alone: write that as the reason. The specs are described in `README.md` under "The files".
    - A manufacturer can sell one board with several part numbers. Use the one in the Listing.
    - The same goes for memory. If the title fits several part numbers, it does not settle the version: write the reason, and add at least two of them, so that the matcher sees the doubt too.
    - BIOS support comes only from the manufacturer's support page for that exact board. Make sure you have the whole list, because some pages show only the first 20 CPUs.
@@ -65,7 +66,7 @@ Commands are for the `backend` container: put `docker compose exec -T backend` b
 
 6. **Settle every disagreement.** `compare_matches` shows what the matcher picks even if matching by title is off for the category. For each row under "They disagree", find out which is wrong:
    - The research: correct it.
-   - The matcher: write a failing test with the real title in `backend/tests/test_match_automatically.py`, then tighten the rule in `backend/catalog/matching.py`, or in the file beside it: `kits.py` for memory, `cards.py` for graphics cards, `drives.py` for storage, `power_supplies.py` for power supplies.
+   - The matcher: write a failing test with the real title in `backend/tests/test_match_automatically.py`, then tighten the rule in `backend/catalog/matching.py`, or in the file beside it: `kits.py` for memory, `cards.py` for graphics cards, `drives.py` for storage, `power_supplies.py` for power supplies, `cases.py` for cases.
 
    Repeat until none are left. Do not loosen a rule only to match more. Read "The matcher picks nothing" too: a rule may be wrong there. Check every row of "Not researched, but would be matched", because merging will match those as well.
 

@@ -10,6 +10,7 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 
 from .cards import describes_another_version, mentions_another_card, names_same_card
+from .cases import names_same_case
 from .drives import names_same_drive
 from .kits import may_be_expo_version, names_same_kit
 from .models import Category, Listing, Product, ReviewDecision
@@ -31,6 +32,7 @@ MATCHED_BY_TITLE = {
     Category.GRAPHICS_CARD,
     Category.STORAGE,
     Category.POWER_SUPPLY,
+    Category.CASE,
 }
 
 # How one model is packaged. A Product whose name gives none of these is boxed.
@@ -178,6 +180,9 @@ def product_sold(listing, products):
     if product.category == Category.STORAGE:
         # Its own rules settle everything. The Retailer's part number does not excuse anything.
         return product if names_same_drive(listing.title, product.storage) else None
+    if product.category == Category.CASE:
+        # Its own rules settle everything, with or without a part number.
+        return product if names_same_case(listing.title, product) else None
     if product.category == Category.POWER_SUPPLY:
         if names_same_supply(listing.title, product) and not could_be_another(
             listing.title, product, others
@@ -204,6 +209,8 @@ def title_settles(title, product):
         return names_same_card(title, product)
     if product.category == Category.STORAGE:
         return names_same_drive(title, product.storage)
+    if product.category == Category.CASE:
+        return names_same_case(title, product)
     if product.category == Category.POWER_SUPPLY:
         return names_same_supply(title, product)
     if not names_same_model(title, product):
