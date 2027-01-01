@@ -71,11 +71,11 @@ def left_to_research(category, findings, out_of_stock=False):
 
 
 def picks(listing, products):
-    """What the matcher picks for a Listing as it is, and when only its title is known.
+    """What the matcher picks for a Listing as it is, and when its part number is not known.
 
     An upload does not know the part number, so both must be right.
     """
-    by_title = Listing(title=listing.title, category=listing.category)
+    by_title = Listing(url=listing.url, title=listing.title, category=listing.category)
     return [product_sold(listing, products), product_sold(by_title, products)]
 
 
@@ -89,7 +89,10 @@ def compare(findings, category):
         if row["part_number"] and not found:
             raise ValueError(f"There is no Product {row['part_number']}, for “{row['title']}”.")
         listing = Listing(
-            title=row["title"], category=category, part_number=row["listing_part_number"]
+            url=row["url"],
+            title=row["title"],
+            category=category,
+            part_number=row["listing_part_number"],
         )
         picked = [one for one in picks(listing, products) if one]
         wrong = [one for one in picked if one != found]
