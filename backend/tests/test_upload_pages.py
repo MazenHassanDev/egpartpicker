@@ -87,6 +87,30 @@ def test_motherboards_can_be_uploaded(maintainer):
     assert by_address(maintainer.listings())[MSI_H610M].category == "motherboard"
 
 
+@pytest.mark.parametrize(
+    ("category", "title", "price_egp"),
+    [
+        ("memory", "XPG Lancer Blade RGB", 34999),
+        ("graphics_card", "MSI GeForce RTX", 19499),
+        ("storage", "Seagate IronWolf 10TB", 34999),
+        ("power_supply", "ASUS Pro WS", 24499),
+        ("case", "ASUS Prime AP303 TG", 5650),
+        ("cooler", "ASUS ROG Ryuo", 21299),
+    ],
+)
+def test_categories_that_are_not_crawled_can_be_uploaded(maintainer, category, title, price_egp):
+    page = f"{category.replace('_', '-')}-1"
+
+    report = maintainer.upload(saved(page), category=f"el-badr/{category}")
+
+    assert (report.imported, report.problems) == (2, [])
+    assert report.complete
+    assert {listing.category for listing in maintainer.review_queue()} == {category}
+    [listing] = [found for found in maintainer.listings() if found.title.startswith(title)]
+    assert listing.price_egp == price_egp
+    assert listing.in_stock is True
+
+
 def test_a_page_saved_in_chrome_reads_like_a_crawled_one(maintainer, el_badr):
     """It also shows 100 Listings, where the crawler only gets 12."""
     report = maintainer.upload(saved("cpu-saved-in-chrome"))
@@ -145,7 +169,7 @@ def test_only_a_logged_in_maintainer_can_upload(maintainer, client):
     assert maintainer.listings() == []
 
 
-@pytest.mark.parametrize("category", ["", "el-badr/memory", "unknown/cpu", "el-badr"])
+@pytest.mark.parametrize("category", ["", "el-badr/laptop", "unknown/cpu", "el-badr"])
 def test_only_categories_with_a_page_reader_can_be_chosen(maintainer, category):
     response = maintainer.submit_upload(saved("cpu-1"), category=category)
 

@@ -24,8 +24,19 @@ class ElBadrReader(PageReader):
         Category.CPU: f"{home}cpu",
         Category.MOTHERBOARD: f"{home}?path=107_33",
     }
-    # How a page names its own category.
-    category_classes = {Category.CPU: "category-20", Category.MOTHERBOARD: "category-33"}
+    # How a page names its own category. Saved pages of all of these can be uploaded, but only
+    # those in `categories` are crawled so far.
+    category_classes = {
+        Category.CPU: "category-20",
+        Category.MOTHERBOARD: "category-33",
+        Category.MEMORY: "category-18",
+        Category.GRAPHICS_CARD: "category-24",
+        Category.STORAGE: "category-108",
+        Category.POWER_SUPPLY: "category-57",
+        Category.CASE: "category-25",
+        Category.COOLER: "category-62",
+    }
+    saved_categories = list(category_classes)
 
     def read_category(self, response, category):
         showing = SHOWING.search(" ".join(response.css(".pagination-results ::text").getall()))
