@@ -1,4 +1,7 @@
-"""Suggests which Products a Listing may be selling. Only the maintainer turns one into a Match."""
+"""Suggests which Products a Listing may be selling. None has any effect by itself.
+
+`matching.py` decides which Listings are matched without the maintainer.
+"""
 
 import re
 from collections import defaultdict

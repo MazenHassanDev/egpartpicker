@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from catalog.matching import match_automatically
 from catalog.models import Cpu, Product, Socket
 
 CPUS = Path(__file__).resolve().parents[2] / "data" / "cpus.csv"
@@ -16,7 +17,7 @@ COLUMNS = ["manufacturer", "name", "part_number", "socket", *NUMBERS, *YES_OR_NO
 class Command(BaseCommand):
     help = (
         "Adds the CPUs in a file as Products. Those that already exist are left as they are, "
-        "so it can be run again."
+        "so it can be run again. Listings that clearly sell one are matched."
     )
 
     def add_arguments(self, parser):
@@ -60,6 +61,7 @@ class Command(BaseCommand):
         if problems:
             raise CommandError("\n".join(["Nothing was added.", *problems]))
         self.stdout.write(f"Added {added} CPUs. {len(rows) - added} already existed.")
+        self.stdout.write(f"Matched {match_automatically()} Listings automatically.")
 
 
 def identity(manufacturer, part_number):

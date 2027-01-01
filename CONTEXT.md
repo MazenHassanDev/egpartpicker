@@ -53,15 +53,19 @@ What an Offer is once several successful crawls or complete uploads in a row hav
 _Avoid_: Removed, expired, deleted
 
 **Match**:
-A human-approved link stating that a Listing is selling a particular Product. A Listing without one never produces an Offer.
+A link stating that a Listing is selling a particular Product, made by the maintainer or automatically. A Listing without one never produces an Offer.
 _Avoid_: Mapping, guess
 
+**Automatic Match**:
+A Match made without the maintainer, because the Listing has the part number and model of exactly one Product, nothing in its title contradicts the version, and nobody had decided about it. Once the maintainer changes or clears it, the Listing is never matched automatically again.
+_Avoid_: Suggestion, auto-approval
+
 **Suggestion**:
-A Product that a Listing is probably selling, offered to the maintainer in the review queue. It has no effect until the maintainer approves it as a Match.
-_Avoid_: Automatic match, candidate
+A Product that a Listing is probably selling, offered to the maintainer in the review queue. It has no effect until the maintainer makes it a Match.
+_Avoid_: Automatic Match (which takes effect by itself), candidate
 
 **Review decision**:
-The maintainer's choice to match a Listing, ignore it, or return it to the review queue. Every one is kept with its time and the Suggestions shown, and the latest applies.
+A choice to match a Listing, ignore it, or return it to the review queue. The maintainer makes every one except an automatic Match, which is labelled as such. Every one is kept with its time and the Suggestions shown, and the latest applies.
 _Avoid_: Approval, moderation
 
 **Build**:

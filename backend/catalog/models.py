@@ -413,6 +413,13 @@ class ListingQuerySet(models.QuerySet):
     def awaiting_review(self):
         return self.filter(product__isnull=True, ignored=False)
 
+    def matched_automatically(self):
+        """Leaves out those that the maintainer has changed since."""
+        latest = ReviewDecision.objects.filter(listing=models.OuterRef("pk"))
+        return self.alias(latest_decision=models.Subquery(latest.values("decision")[:1])).filter(
+            latest_decision=ReviewDecision.Decision.AUTOMATIC
+        )
+
     def offers(self):
         """Matched Listings as Offers: in stock first, then the cheapest, then unavailable ones."""
         available = models.Q(missed_crawls__lt=settings.MISSED_CRAWLS_BEFORE_UNAVAILABLE)
@@ -493,16 +500,27 @@ class Listing(models.Model):
         return self.title
 
     @transaction.atomic
-    def decide(self, *, product=None, ignored=False, suggestions, product_is_new=False):
+    def decide(
+        self,
+        *,
+        product=None,
+        ignored=False,
+        suggestions,
+        product_is_new=False,
+        automatic=False,
+    ):
         """Matches the Listing or ignores it. With neither, it awaits review again.
 
         `suggestions` are the Products that were suggested for it, best first.
+        `automatic` is for a Match that nobody made.
         """
         self.product = product
         self.ignored = ignored
         # Only these, so that a crawl running at the same time is not undone.
         self.save(update_fields=["product", "ignored"])
-        if product:
+        if product and automatic:
+            decision = ReviewDecision.Decision.AUTOMATIC
+        elif product:
             decision = ReviewDecision.Decision.MATCHED
         elif ignored:
             decision = ReviewDecision.Decision.IGNORED
@@ -533,10 +551,14 @@ class ListingReview(Listing):
 
 
 class ReviewDecision(models.Model):
-    """What the maintainer decided about a Listing at one time. The latest one applies."""
+    """What was decided about a Listing at one time. The latest one applies.
+
+    The maintainer made every decision except the automatic ones.
+    """
 
     class Decision(models.TextChoices):
         MATCHED = "matched", "Matched"
+        AUTOMATIC = "automatic", "Matched automatically"
         IGNORED = "ignored", "Ignored"
         RETURNED = "returned", "Returned to the review queue"
 

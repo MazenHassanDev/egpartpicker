@@ -9,6 +9,8 @@ from django.db import DataError, transaction
 from django.utils import timezone
 from scrapy.http import HtmlResponse
 
+from catalog.matching import match_automatically
+
 from . import storage
 from .el_badr import ElBadrReader
 from .reading import Unreadable
@@ -87,6 +89,7 @@ def import_pages(retailer, category, saved_on, files):
         )
     if report.complete:
         storage.store_complete_upload(retailer, category, found_urls, saved_at)
+    match_automatically()
     return report
 
 

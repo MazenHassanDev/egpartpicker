@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from asgiref.sync import async_to_sync
 from scrapy.crawler import AsyncCrawlerRunner
 
+from catalog.matching import match_automatically
 from catalog.models import Retailer
 
 from . import storage
@@ -51,6 +52,8 @@ def crawl(slug, **settings):
     runner = AsyncCrawlerRunner(SETTINGS | settings)
     crawler = runner.create_crawler(SPIDERS[slug])
     async_to_sync(_run)(runner, crawler, retailer=retailer, report=report)
+    # Even if the crawl failed, because what it did read is stored.
+    match_automatically()
     if errors := crawler.stats.get_value("spider_exceptions/count"):
         raise RuntimeError(f"The {retailer} crawler itself failed {errors} times; see the log.")
     report.successful = crawler.spider.read_everything

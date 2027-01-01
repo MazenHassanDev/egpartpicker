@@ -341,7 +341,12 @@ class ReviewFilter(admin.SimpleListFilter):
     parameter_name = "review"
 
     def lookups(self, request, model_admin):
-        return [("matched", "Matched"), ("ignored", "Ignored"), ("all", "All")]
+        return [
+            ("matched", "Matched"),
+            ("automatic", "Matched automatically"),
+            ("ignored", "Ignored"),
+            ("all", "All"),
+        ]
 
     def choices(self, changelist):
         unfiltered, *others = super().choices(changelist)
@@ -351,6 +356,8 @@ class ReviewFilter(admin.SimpleListFilter):
         match self.value():
             case "matched":
                 return queryset.filter(product__isnull=False)
+            case "automatic":
+                return queryset.matched_automatically()
             case "ignored":
                 return queryset.filter(ignored=True)
             case "all":
