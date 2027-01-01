@@ -1,4 +1,4 @@
-"""What a Retailer's crawler finds on a page, before any of it is stored."""
+"""What is found on a Retailer's page, crawled or uploaded, before any of it is stored."""
 
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -19,8 +19,35 @@ class FoundListing:
 
 @dataclass
 class CategoryPage:
+    # As the page itself says, because a saved one does not tell its address.
+    number: int
+    page_count: int
+    # How many Listings each page shows. The last one may have fewer.
+    page_size: int
+    # How many Listings the category has on all its pages.
+    total: int
     listings: list[FoundListing] = field(default_factory=list)
     # Why some of the page's Listings could not be read.
     problems: list[str] = field(default_factory=list)
-    # Other pages of the same category. Repeats are fine.
-    other_pages: list[str] = field(default_factory=list)
+
+
+class PageReader:
+    """Reads one Retailer's pages, however they were obtained. Subclasses say how.
+
+    It knows nothing about crawling, so that uploads do not need a crawler.
+    """
+
+    home: str
+    # Where each category starts.
+    categories: dict[str, str]
+
+    def read_category(self, response, category):
+        """Returns a CategoryPage, or raises Unreadable."""
+        raise NotImplementedError
+
+    def check_saved(self, response, category):
+        """Raises Unreadable unless a saved page shows this category, and all of it.
+
+        A crawler knows that from the address it requested.
+        """
+        raise NotImplementedError

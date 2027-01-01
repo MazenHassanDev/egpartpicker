@@ -98,7 +98,7 @@ One Retailer's failure does not stop the others, and a crawl is stopped after 6 
 
 The maintainer is emailed about anything that could not be read. In local development, emails appear in the terminal until you set `SMTP_HOST`. Docker Compose reads the variables below from your shell or a `.env` file next to `compose.yaml`. Retailers in the admin shows when each was last crawled successfully; look there too, because a schedule that stops running sends no email.
 
-An Offer becomes unavailable once enough successful crawls in a row have missed its Listing, and available again as soon as a crawl finds it.
+An Offer becomes unavailable once enough successful crawls in a row have missed its Listing, and available again as soon as a crawl finds it. [Complete uploads](#upload-saved-pages) count as well.
 
 | Environment variable | Meaning | Default |
 |---|---|---|
@@ -106,7 +106,26 @@ An Offer becomes unavailable once enough successful crawls in a row have missed 
 | `SERVER_EMAIL` | The sender | `crawler@localhost` |
 | `SMTP_HOST`, `SMTP_PORT` | The mail server, which must support STARTTLS | `localhost`, `587` |
 | `SMTP_USER`, `SMTP_PASSWORD` | Its login | None |
-| `MISSED_CRAWLS_BEFORE_UNAVAILABLE` | How many successful crawls must miss a Listing, at least 1 | `3` |
+| `MISSED_CRAWLS_BEFORE_UNAVAILABLE` | How many successful crawls or complete uploads must miss a Listing, at least 1 | `3` |
+
+## Upload saved pages
+
+When a Retailer refuses the crawler, you can save its category pages in a browser and upload them instead. This works for El Badr's CPUs and motherboards, and never contacts the Retailer.
+
+1. In Chrome, open an Incognito window, so that you are logged out and the pages hold no personal details.
+2. Open the category: [CPUs](https://elbadrgroupeg.store/cpu) or [motherboards](https://elbadrgroupeg.store/?path=107_33). Under "Show", choose 100 to have fewer pages. Do not filter, and keep the same order and number on every page.
+3. Save every page with **Save Page As > Webpage, HTML Only**. The file names do not matter.
+4. In the admin, open Listings and choose **Upload saved pages**. Pick the Retailer and category, set the date you saved the pages, and choose all the files at once.
+
+The screen then says how many Listings were imported, which files could not be used and why, and which pages are missing. Everything that could be read is stored, and new Listings wait in the Review queue. The files themselves are not kept.
+
+To add a missing page, upload the whole category again with it, not that page alone. Listings count as missing only when one upload has every page of the category, all read in full, and only within that category. Uploading the same pages again is harmless.
+
+An upload counts as the start of the day the pages were saved. It never replaces a newer price, and a crawl on the same day is newer.
+
+An upload does not open each Listing, so new ones have no part number and their Suggestions rely on the title. A crawl adds it later, if there is one.
+
+To support another Retailer, write a `PageReader` like the one in `backend/crawl/el_badr.py` and add it to `READERS` in `backend/crawl/uploads.py`. It does not need a crawler.
 
 ## Review Listings
 

@@ -1,18 +1,23 @@
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.admin.views.main import ChangeList
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import models
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse
+from django.template.response import TemplateResponse
+from django.urls import path, reverse
 from django.utils.formats import date_format
 from django.utils.html import format_html, format_html_join
-from django.utils.timezone import localtime
+from django.utils.timezone import localdate, localtime
+
+from crawl.uploads import READERS, import_pages
 
 from .builds import PRODUCTS
 from .models import (
     BiosSupport,
     Case,
+    Category,
     Chipset,
     Cooler,
     Cpu,
@@ -234,9 +239,99 @@ class ListingScreen(admin.ModelAdmin):
         return date_format(localtime(listing.last_checked_at), "DATETIME_FORMAT")
 
 
+class SeveralFilesInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class SeveralFilesField(forms.FileField):
+    def clean(self, data, initial=None):
+        if not data:
+            return super().clean(data, initial)  # Says that there must be one.
+        return [super(SeveralFilesField, self).clean(file, initial) for file in data]
+
+
+class UploadForm(forms.Form):
+    """Saved pages of one Retailer's category. Only those with a page reader can be chosen."""
+
+    category = forms.ChoiceField(label="Retailer and category")
+    saved_on = forms.DateField(
+        label="Date the pages were saved",
+        initial=localdate,
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
+    # An empty file is reported by name with the others, instead of refusing them all.
+    files = SeveralFilesField(
+        label="Saved pages",
+        allow_empty_file=True,
+        widget=SeveralFilesInput(attrs={"accept": ".html,.htm"}),
+        help_text="Every page of the category, in any order.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.retailers = {
+            retailer.slug: retailer for retailer in Retailer.objects.filter(slug__in=READERS)
+        }
+        self.fields["category"].choices = [
+            ("", "---------"),
+            *(
+                (
+                    retailer.name,
+                    [
+                        (f"{slug}/{category}", f"{retailer}: {Category(category).label}")
+                        for category in READERS[slug].categories
+                    ],
+                )
+                for slug, retailer in self.retailers.items()
+            ),
+        ]
+
+    def clean_category(self):
+        slug, category = self.cleaned_data["category"].split("/")
+        return self.retailers[slug], Category(category)
+
+    def clean_saved_on(self):
+        if self.cleaned_data["saved_on"] > localdate():
+            raise ValidationError("This date is in the future.")
+        return self.cleaned_data["saved_on"]
+
+
 @admin.register(Listing)
 class ListingAdmin(ReadOnly, ListingScreen):
     inlines = [PriceCheckInline]
+    change_list_template = "admin/catalog/listing/change_list.html"
+
+    def get_urls(self):
+        upload = path(
+            "upload/", self.admin_site.admin_view(self.upload), name="catalog_listing_upload"
+        )
+        return [upload, *super().get_urls()]
+
+    def changelist_view(self, request, extra_context=None):
+        can_upload = {"can_upload": self.can_upload(request)}
+        return super().changelist_view(request, (extra_context or {}) | can_upload)
+
+    def can_upload(self, request):
+        return request.user.has_perm("catalog.add_listing")
+
+    def upload(self, request):
+        """Imports category pages that the maintainer saved in a browser."""
+        if not self.can_upload(request):
+            raise PermissionDenied
+        form = UploadForm(request.POST or None, request.FILES or None)
+        report = None
+        if form.is_valid():
+            retailer, category = form.cleaned_data["category"]
+            report = import_pages(
+                retailer, category, form.cleaned_data["saved_on"], form.cleaned_data["files"]
+            )
+        context = self.admin_site.each_context(request) | {
+            "title": "Upload saved pages",
+            "opts": self.opts,
+            "form": form,
+            "report": report,
+        }
+        return TemplateResponse(request, "admin/catalog/listing/upload.html", context)
 
 
 class ReviewFilter(admin.SimpleListFilter):

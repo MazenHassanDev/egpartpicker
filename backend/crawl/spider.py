@@ -14,17 +14,18 @@ LONGEST_CRAWL_DELAY = 60
 
 
 class RetailerSpider(Spider):
-    """Crawls one Retailer's categories. Subclasses say where they are and how to read them.
+    """Crawls one Retailer's categories. Subclasses are also its PageReader.
 
     Category pages give the price and stock. A Listing's own page is opened only until its
     part number has been looked for once, which keeps the daily crawl short.
     """
 
-    home: str
-    categories: dict[str, str]
+    def read_requested(self, response, category):
+        """Returns the CategoryPage that was requested, or raises Unreadable."""
+        raise NotImplementedError
 
-    def read_category(self, response, category):
-        """Returns a CategoryPage, or raises Unreadable."""
+    def page_addresses(self, category, page_count):
+        """The address of every page of a category."""
         raise NotImplementedError
 
     def read_part_number(self, response, category):
@@ -76,14 +77,14 @@ class RetailerSpider(Spider):
 
     async def parse_category(self, response, category, page_url):
         try:
-            page = self.read_category(response, category)
+            page = self.read_requested(response, category)
         except Exception as problem:
             await self._not_understood(response, problem)
             return
         understood = not page.problems
         for problem in page.problems:
             await self._record_failure(response.url, problem)
-        for url in page.other_pages:
+        for url in self.page_addresses(category, page.page_count):
             if url in self.known_pages:
                 continue
             self.known_pages.add(url)

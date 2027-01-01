@@ -458,8 +458,14 @@ class Listing(models.Model):
     first_seen_at = models.DateTimeField(auto_now_add=True)
     missed_crawls = models.PositiveIntegerField(
         default=0,
-        help_text="Successful crawls in a row that did not find the Listing. "
-        "After enough of them, its Offer is unavailable.",
+        help_text="Successful crawls and complete uploads in a row that did not find the "
+        "Listing. After enough of them, its Offer is unavailable.",
+    )
+    missed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        editable=False,
+        help_text="The time of the latest crawl or upload that did not find the Listing.",
     )
     # The Match, if there is one. Change it and `ignored` only through decide().
     product = models.ForeignKey(

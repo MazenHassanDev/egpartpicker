@@ -1,10 +1,10 @@
 import re
 from decimal import Decimal
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from catalog.models import Category
 
-from .reading import CategoryPage, FoundListing, Unreadable
+from .reading import CategoryPage, FoundListing, PageReader, Unreadable
 from .spider import RetailerSpider
 
 # Shown instead of a price on some Listings that are out of stock.
@@ -14,33 +14,29 @@ PAGE_NUMBER = re.compile(r"[?&]page=(\d+)")
 PRICE = re.compile(r"(\d{1,3}(?:,\d{3})*|\d+)(\.\d+)?\s*EGP")
 # How AMD and Intel part numbers start, unlike model names such as "i5-14400".
 CPU_PART_NUMBER = re.compile(r"(100-\d|YD|BX|CM\d)\S+")
+# What the address of a whole category can have. Anything else in it is a filter.
+UNFILTERED = {"route", "path", "language", "sort", "order", "limit", "page"}
 
 
-class ElBadrSpider(RetailerSpider):
-    name = "el-badr"
+class ElBadrReader(PageReader):
     home = "https://elbadrgroupeg.store/"
-    allowed_domains = ["elbadrgroupeg.store"]
     categories = {
         Category.CPU: f"{home}cpu",
         Category.MOTHERBOARD: f"{home}?path=107_33",
     }
+    # How a page names its own category.
+    category_classes = {Category.CPU: "category-20", Category.MOTHERBOARD: "category-33"}
 
     def read_category(self, response, category):
         showing = SHOWING.search(" ".join(response.css(".pagination-results ::text").getall()))
         if not showing:
             raise Unreadable("The page does not say which Listings it shows.")
         first, last, total, page_count = map(int, showing.groups())
-        # A page can answer for another, such as from a stale cache. The last one may be shorter.
-        requested = response.meta.get("redirect_urls", [response.url])[0]
-        number = int(match[1]) if (match := PAGE_NUMBER.search(requested)) else 1
-        if number == page_count:
-            is_requested_page = last == total and (first == 1) == (number == 1)
-        else:
-            is_requested_page = first == (number - 1) * (last - first + 1) + 1
-        if not is_requested_page:
-            raise Unreadable(f"Page {number} was requested, but it shows {showing[0]}.")
+        number, page_size = place(first, last, total, page_count)
+        if not number:
+            raise Unreadable(f"It is not clear which page this is. It shows {showing[0]}.")
 
-        page = CategoryPage()
+        page = CategoryPage(number, page_count, page_size, total)
         # Other parts of the page advertise Listings from any category.
         cards = response.css(".main-products .product-layout")
         if len(cards) != last - first + 1:
@@ -54,22 +50,20 @@ class ElBadrSpider(RetailerSpider):
             except Unreadable as problem:
                 page.problems.append(f"{title or 'A Listing without a title'}: {problem}")
 
-        start = self.categories[category]
-        separator = "&" if "?" in start else "?"
-        page.other_pages = [f"{start}{separator}page={n}" for n in range(2, page_count + 1)]
         return page
 
-    def read_part_number(self, response, category):
-        details = response.css(".product-details .product-stats")
-        if not details:
-            raise Unreadable("The page does not have a Listing's details.")
-        if part_number := text_of(details, ".product-mpn span"):
-            return part_number
-        # Without an MPN, CPUs may have it as the model. Motherboards have the model's name there.
-        model = text_of(details, ".product-model span")
-        if category == Category.CPU and CPU_PART_NUMBER.fullmatch(model):
-            return model
-        return ""
+    def check_saved(self, response, category):
+        classes = response.css("html").attrib.get("class", "").split()
+        if self.category_classes[category] not in classes:
+            raise Unreadable(f"It is not a page of the {Category(category).label} category.")
+        # The links to other pages, sizes and orders repeat the filters in use.
+        links = response.css(
+            ".pagination a::attr(href), #input-sort option::attr(value), "
+            "#input-limit option::attr(value)"
+        ).getall()
+        in_links = {name for link in links for name in parse_qs(urlsplit(link).query)}
+        if in_links - UNFILTERED or response.css(".module-filter input[checked]"):
+            raise Unreadable("It is filtered, so it does not show the whole category.")
 
     def _read_card(self, card, title):
         if not title:
@@ -101,6 +95,53 @@ class ElBadrSpider(RetailerSpider):
         return FoundListing(
             url=f"{self.home}{slug}", title=title, price_egp=price_egp, in_stock=in_stock
         )
+
+
+class ElBadrSpider(ElBadrReader, RetailerSpider):
+    name = "el-badr"
+    allowed_domains = ["elbadrgroupeg.store"]
+
+    def read_requested(self, response, category):
+        page = self.read_category(response, category)
+        # A page can answer for another, such as from a stale cache.
+        requested = response.meta.get("redirect_urls", [response.url])[0]
+        number = int(match[1]) if (match := PAGE_NUMBER.search(requested)) else 1
+        if page.number != number:
+            raise Unreadable(f"Page {number} was requested, but it shows page {page.number}.")
+        return page
+
+    def page_addresses(self, category, page_count):
+        start = self.categories[category]
+        separator = "&" if "?" in start else "?"
+        return [start, *(f"{start}{separator}page={n}" for n in range(2, page_count + 1))]
+
+    def read_part_number(self, response, category):
+        details = response.css(".product-details .product-stats")
+        if not details:
+            raise Unreadable("The page does not have a Listing's details.")
+        if part_number := text_of(details, ".product-mpn span"):
+            return part_number
+        # Without an MPN, CPUs may have it as the model. Motherboards have the model's name there.
+        model = text_of(details, ".product-model span")
+        if category == Category.CPU and CPU_PART_NUMBER.fullmatch(model):
+            return model
+        return ""
+
+
+def place(first, last, total, page_count):
+    """Which page shows these Listings, and how many each page shows. (None, None) if unclear."""
+    if not 1 <= first <= last <= total:
+        return None, None
+    if last < total:
+        size = last - first + 1
+    elif page_count > 1:
+        # The last page may be shorter, so the ones before it tell.
+        size = (first - 1) // (page_count - 1)
+    else:
+        size = total
+    if not size or (first - 1) % size or -(-total // size) != page_count:
+        return None, None
+    return (first - 1) // size + 1, size
 
 
 def text_of(selector, css):
