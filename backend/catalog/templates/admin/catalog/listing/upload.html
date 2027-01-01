@@ -21,15 +21,15 @@
 <h3>Files that could not be used, or not in full</h3>
 <ul>{% for name, reason in report.problems %}<li><strong>{{ name }}</strong>: {{ reason }}</li>{% endfor %}</ul>
 {% endif %}
-{% for found in report.categories %}
-<h3>{{ found.category.label }}</h3>
-<p>Listings imported: {{ found.imported }}, of which new: {{ found.new }}.</p>
-{% if found.missing_pages %}
-<p>Missing pages, of {{ found.page_count }} with {{ found.page_size }} Listings each: {{ found.missing_pages|join:", " }}.</p>
+{% for category_report in report.categories %}
+<h3>{{ category_report.category.label }}</h3>
+<p>Listings imported: {{ category_report.imported }}, of which new: {{ category_report.new }}.</p>
+{% if category_report.missing_pages %}
+<p>Missing pages, of {{ category_report.page_count }} with {{ category_report.page_size }} Listings each: {{ category_report.missing_pages|join:", " }}.</p>
 {% endif %}
-{% if found.complete %}
+{% if category_report.complete %}
 <p>The whole category was read, so Listings that were not in it count as missing.</p>
-{% elif found.read_in_full and not found.missing_pages %}
+{% elif category_report.read_in_full and not category_report.missing_pages %}
 <p>No page is missing, but the pages do not add up to the whole category. It may have changed while you saved them, or they may be sorted differently. No Listing was counted as missing.</p>
 {% else %}
 <p>The category was not read in full, so no Listing was counted as missing.</p>

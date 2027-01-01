@@ -250,7 +250,7 @@ class SeveralFilesField(forms.FileField):
 
 
 class UploadForm(forms.Form):
-    """Saved pages of one Retailer. Only those with a page reader can be chosen."""
+    """Saved pages of one Retailer. Only a Retailer with a page reader can be chosen."""
 
     retailer = forms.ModelChoiceField(
         Retailer.objects.filter(slug__in=READERS), to_field_name="slug"

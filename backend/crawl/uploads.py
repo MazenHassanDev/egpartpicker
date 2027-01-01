@@ -59,11 +59,11 @@ def import_pages(retailer, saved_on, files):
     for category in Category:
         if category not in pages:
             continue
-        found, found_urls = _store_category(
+        category_report, found_urls = _store_category(
             retailer, category, pages[category], saved_at, known_urls, report.problems
         )
-        report.categories.append(found)
-        if found.complete:
+        report.categories.append(category_report)
+        if category_report.complete:
             complete.append((category, found_urls))
     # Only now, because a Listing missing from one category may have moved to another.
     for category, found_urls in complete:
@@ -124,6 +124,8 @@ def _store_category(retailer, category, named_pages, saved_at, known_urls, probl
                 continue
             report.imported += 1
             report.new += found.url not in known_urls
+            # So that a Listing in several categories is new only once.
+            known_urls.add(found.url)
 
     _find_missing_pages(report, pages)
     report.complete = (

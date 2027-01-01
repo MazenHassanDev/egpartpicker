@@ -69,12 +69,12 @@ def reasons(report):
 
 def only_category(report):
     """What the report says about the category, when the files were all of one."""
-    [category] = report.categories
-    return category
+    [category_report] = report.categories
+    return category_report
 
 
 def by_category(report):
-    return {category.category: category for category in report.categories}
+    return {each.category: each for each in report.categories}
 
 
 def test_the_pages_of_a_category_are_imported_in_any_order(maintainer):
@@ -184,8 +184,8 @@ def test_larger_pages_can_make_up_a_whole_category(maintainer):
     assert only_category(report).complete
 
 
-def test_as_many_pages_as_all_categories_have_can_be_uploaded(maintainer):
-    """28 pages of 100 Listings each, 4 of each category."""
+def test_28_pages_of_100_listings_can_be_uploaded(maintainer):
+    """About as many as El Badr has in total, here as 4 pages of each of 7 categories."""
     page = (PAGES / "el_badr/cpu-saved-in-chrome.html").read_text()
     classes = list(ElBadrReader.category_classes.values())[:7]
     files = [
@@ -443,6 +443,16 @@ def test_each_category_is_judged_complete_by_itself(all_crawled, maintainer):
     assert not found["motherboard"].complete
     assert (found["motherboard"].new, found["motherboard"].missing_pages) == (1, [2])
     assert missed(maintainer) == {RYZEN_3600: 1}
+
+
+def test_a_listing_in_two_categories_is_new_only_once(maintainer):
+    motherboards = saved("motherboard-1", replace={f"/{MSI_H610M}": f"/{RYZEN_3600}"})
+
+    found = by_category(maintainer.upload(motherboards, *whole_cpu_category()))
+
+    assert (found["cpu"].imported, found["cpu"].new) == (5, 5)
+    assert (found["motherboard"].imported, found["motherboard"].new) == (3, 2)
+    assert len(maintainer.listings()) == 7
 
 
 @pytest.mark.parametrize("motherboards_first", [True, False])
