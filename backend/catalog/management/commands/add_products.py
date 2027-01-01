@@ -13,6 +13,7 @@ from catalog.models import (
     BiosSupportLevel,
     Case,
     Chipset,
+    Cooler,
     Cpu,
     CpuGeneration,
     GraphicsCard,
@@ -39,11 +40,13 @@ class ProductFile:
     # Columns that are fields of the model. How one is read depends on the kind of field.
     specs: tuple[str, ...]
     has_bios_support: bool = False
+    has_sockets: bool = False  # Several, unlike the one socket of a CPU or motherboard.
 
     @property
     def columns(self):
-        bios_support = ["bios_support"] if self.has_bios_support else []
-        return ["manufacturer", "name", "part_number", *self.specs, *bios_support, "sources"]
+        links = ["bios_support"] if self.has_bios_support else []
+        links += ["sockets"] if self.has_sockets else []
+        return ["manufacturer", "name", "part_number", *self.specs, *links, "sources"]
 
 
 # In this order, because a motherboard's BIOS support names the generations of the CPUs.
@@ -93,6 +96,9 @@ FILES = {
             "max_radiator_120_mm",
             "max_radiator_140_mm",
         ),
+    ),
+    "coolers.csv": ProductFile(
+        Cooler, ("cooler_type", "height_mm", "radiator_mm"), has_sockets=True
     ),
 }
 # Kinds that the files define, so a new name in one is created, and reported.
@@ -161,12 +167,15 @@ def add_row(row, file, existing, seen):
     # Checked even when it exists, so that a mistake never goes unnoticed.
     product.full_clean(validate_constraints=key not in existing)
     support = read_bios_support(row["bios_support"]) if file.has_bios_support else []
+    sockets = read_sockets(row["sockets"]) if file.has_sockets else []
     if key not in existing:
         product.save()
         add_bios_support(product, support)
+        add_sockets(product, sockets)
         return ADDED
     filled_in = fill_in_blanks(existing[key], product, file.specs)
     filled_in |= add_bios_support(existing[key], support)
+    filled_in |= add_sockets(existing[key], sockets)
     if not filled_in:
         return UNCHANGED
     add_sources(existing[key], product.spec_sources)
@@ -260,6 +269,14 @@ def read_bios_support(text):
     return list(support.values())
 
 
+def read_sockets(text):
+    """Reads “AM4; AM5; LGA1700”."""
+    names = [name for name in map(str.strip, text.split(";")) if name]
+    if len(set(names)) != len(names):
+        raise ValueError("It has a socket twice.")
+    return [named(Socket, name, "socket") for name in names]
+
+
 def fill_in_blanks(product, from_file, specs):
     """Returns whether anything was blank. What is already there is never changed."""
     blank = [
@@ -303,3 +320,11 @@ def add_bios_support(motherboard, support):
             already.save(update_fields=["minimum_version"])
             changed = True
     return changed
+
+
+def add_sockets(cooler, sockets):
+    """Sets them only if it has none, because any that are there count as the whole list."""
+    if not sockets or cooler.sockets.exists():
+        return False
+    cooler.sockets.set(sockets)
+    return True

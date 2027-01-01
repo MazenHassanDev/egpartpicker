@@ -47,7 +47,7 @@ Link each graphics card to its Chipset (create them under Chipsets), so that vis
 
 ### Add many Products at once
 
-`backend/catalog/data/` has one file for each category that can be added this way, so far `cpus.csv` (Ryzen, Threadripper and Intel CPUs), `motherboards.csv`, `memory.csv`, `graphics_cards.csv`, `storage.csv` (internal drives), `power_supplies.csv` and `cases.csv`. To add the Products in all of them:
+`backend/catalog/data/` has one file for each category that can be added this way, so far `cpus.csv` (Ryzen, Threadripper and Intel CPUs), `motherboards.csv`, `memory.csv`, `graphics_cards.csv`, `storage.csv` (internal drives), `power_supplies.csv`, `cases.csv` and `coolers.csv`. To add the Products in all of them:
 
 ```sh
 docker compose exec backend python manage.py add_products
@@ -68,6 +68,7 @@ Listings that clearly sell one of your Products are then [matched automatically]
 - The `name` in `storage.csv` has everything that tells one drive from another: the model, the capacity and, if it has one, `with Heatsink`, such as `Black SN850X 1TB with Heatsink`. `storage_type` is `SSD` or `HDD`, and `connection` is `M.2`, `M.2 SATA` or `SATA`.
 - The `name` in `power_supplies.csv` is the model, then the wattage, efficiency rating, modularity, ATX version and `White`, as far as each is known: `Elite Gold 850W Gold Fully Modular ATX3.1`, or `NeoECO NE1000G M ATX3.0 1000W Gold Fully Modular White`. Put the ATX version in the model instead if the manufacturer's name has it there, or if it tells two versions apart. A title then has to state it.
 - The `name` in `cases.csv` has everything that tells one case from another, ending with the colour: `Prime AP303 Mesh Black`. Write `TG` for tempered glass. Leave the colour out if the manufacturer does, as Antec does for its black cases. If two versions share a name, add the year, as in `H5 Flow RGB (2024) Black`. Where the manufacturer's part number is not confirmed, `part_number` is its name for the model. `largest_motherboard` is `E-ATX` only if a board of 305 x 277 mm fits. Leave it blank if the manufacturer supports E-ATX only under conditions. Lengths and heights are rounded down. Leave a radiator size blank if the manufacturer does not mention that kind of fan. `0` means that it says none fits.
+- The `name` in `coolers.csv` has everything that tells one cooler from another: the model, radiator size, lighting, display and colour, as far as the manufacturer's name has them: `MasterLiquid ATMOS II LCD 360 Black`, without "Edition". Leave the colour out if the manufacturer does. `cooler_type` is `air` or `liquid`, `height_mm` is for air coolers, rounded up, and `radiator_mm` for liquid ones, such as `360`. `sockets` is the whole list, separated by semicolons: `AM4; AM5; LGA1200; LGA1700; LGA1851`. Sockets that are missing from it count as not supported, so leave it blank unless the source is clear about AM4, AM5 and the current Intel sockets. A list from before LGA1851 is not enough.
 - Box, Tray and MPK (multipack) versions of a CPU are separate Products. Whether a Tray version comes with a cooler is left blank, because it can depend on the Retailer.
 - `generation` in `cpus.csv` creates the CPU generations. CPUs share one only if motherboards start supporting them with the same BIOS version. That counts as confirmed when they were launched together and ASUS lists the same version for them on each of the 33 boards that were compared. When in doubt, give a CPU its own: a generation is easy to split in the file, but not in a database that already has it. The command lists the ones it creates, so that you can notice a typing mistake. An Intel or Threadripper CPU has one only if an ASUS page in `motherboards.csv` lists it. The others are blank, so their BIOS support is Unknown. ASUS's pages for LGA1700 boards often list only a few CPUs, so most 12th and 14th Gen ones are among them.
 - `bios_support` in `motherboards.csv` comes only from the manufacturer's support page for that exact board. Separate the generations with semicolons: `Ryzen 7000X3D = newer 1409; Ryzen 5 7500F = any`.
@@ -104,7 +105,7 @@ docker compose exec backend python manage.py compare_matches motherboard
 
 #### Add a category
 
-To add a category, put its file's name, model and specs in `FILES` in `backend/catalog/management/commands/add_products.py`, and add the file. Numbers, choices and yes-or-no specs need nothing else; a link to something other than a socket, CPU generation or Chipset needs a few lines in `read_spec`.
+To add a category, put its file's name, model and specs in `FILES` in `backend/catalog/management/commands/add_products.py`, and add the file. Numbers, choices and yes-or-no specs need nothing else; a link to something other than a socket, CPU generation or Chipset needs a few lines in `read_spec`. `has_sockets` adds the `sockets` of a cooler.
 
 ## Compatibility
 
@@ -188,7 +189,7 @@ To add a missing page, upload the whole category again with it, not that page al
 
 An upload counts as the start of the day the pages were saved. It never replaces a newer price, and a crawl on the same day is newer.
 
-An upload does not open each Listing, so new ones have no part number. Their Suggestions rely on the title, and only CPUs, motherboards, memory, graphics cards, storage drives, power supplies and cases can be matched automatically. A crawl adds the part number later, if there is one.
+An upload does not open each Listing, so new ones have no part number. Their Suggestions and automatic Matches rely on the title. A crawl adds the part number later, if there is one.
 
 To support another Retailer, write a `PageReader` like the one in `backend/crawl/el_badr.py` and add it to `READERS` in `backend/crawl/uploads.py`. It does not need a crawler.
 
@@ -209,15 +210,15 @@ To correct a decision, use the queue's Review filter to find the Listing and cha
 A Listing is matched without you only when all of these are true:
 
 - Its part number is the same as exactly one Product's of its category. If it has no part number, its title must fit exactly one Product instead, and [matching by title](#without-a-part-number) must be turned on for its category.
-- Its title names the same model as that Product ([motherboards, memory, graphics cards, storage drives, power supplies and cases](#without-a-part-number) have their own rules): it has every word of the Product's name, and nothing that suggests another model, such as "OC", or an unfamiliar word right after the model, such as "D4". A title that seems to name a second part also waits.
+- Its title names the same model as that Product ([motherboards, memory, graphics cards, storage drives, power supplies, cases and coolers](#without-a-part-number) have their own rules): it has every word of the Product's name, and nothing that suggests another model, such as "OC", or an unfamiliar word right after the model, such as "D4". A title that seems to name a second part also waits.
 - Its title does not contradict the version. One that says "Tray" is not matched to a boxed CPU. So add "(Tray)" or "(MPK)" to the name of a CPU that is not boxed.
 - Nobody has ever decided about it.
 
-Everything else stays in the Review queue. `backend/catalog/matching.py` holds the rules, `kits.py` those of memory, `cards.py` those of graphics cards, `drives.py` those of storage drives, `power_supplies.py` those of power supplies and `cases.py` those of cases. When in doubt, they leave a Listing to you.
+Everything else stays in the Review queue. `backend/catalog/matching.py` holds the rules, `kits.py` those of memory, `cards.py` those of graphics cards, `drives.py` those of storage drives, `power_supplies.py` those of power supplies, `cases.py` those of cases and `coolers.py` those of coolers. When in doubt, they leave a Listing to you.
 
 #### Without a part number
 
-Only CPUs, motherboards, memory, graphics cards, storage drives, power supplies and cases are matched by title so far. Every other category waits in the Review queue until it is added to `MATCHED_BY_TITLE` in `matching.py`, after a trial on real titles. A new category needs its own rules, and [the research skill](#research-products-with-claude-code) does that trial.
+All eight categories can be matched by title. Each was added to `MATCHED_BY_TITLE` in `matching.py` after a trial on real titles, and one that is taken out waits in the Review queue instead. A new category needs its own rules, and [the research skill](#research-products-with-claude-code) does that trial.
 
 With no part number to confirm the model, the title of a CPU has to settle more:
 
@@ -236,6 +237,8 @@ Storage drives have their own rules as well. The title has to start with the man
 Power supplies have their own rules too, with or without a part number. The title has to start with the model, with or without the manufacturer before it. Any wattage, efficiency rating, modularity, colour or ATX version that it states must agree with the Product's name, and one that the name does not record leaves doubt. An ATX version that the name does not record is accepted only if the title also has the part number. One in the name before the wattage must be in the title. A part number that goes on after the Product's, such as `MPE-A501-AFCAG-3`, is another one, unless only a region such as `-UK` follows. A word that can mean another model, such as "V2" or "SHIFT", has to be in the Product's name. If the manufacturer also has a model with a longer name, such as "GSK850 V2" beside "GSK850", a title with the shorter one waits, unless it has the part number.
 
 Cases have their own rules as well, with or without a part number. The title has to start with the manufacturer and exactly the words of the name, colour included, apart from ones such as "ATX" or "Mid-Tower Case". The colour can also come right after them, as in "Case – White". So cases that differ only in colour, or in "Mesh" or "TG", are never matched to each other, and a title without the colour waits if the name has one. The rest of the title must not mention another colour, or a glass front for a mesh case or the other way round. A case sold together with a power supply or another part waits, because its price is not that of the case alone. Included fans are fine. So does a title with another part number, or with a board size that is not the largest that fits, and one whose description has the words of a longer name, such as "RGB Fans" for the `H6 Flow Black` beside the `H6 Flow RGB Black`.
+
+Coolers have their own rules as well, with or without a part number. The title has to start with the manufacturer, or with AORUS, and its start, up to the first dash, comma, bracket or a word such as "with", must have every word of the name. Any other word there, such as "LCD", "ARGB" or "V2", leaves doubt unless it only describes a cooler, as "Dual Tower" does. The colour may come later. A name without one fits a title without one, or in black unless there is another Product for that, but never one in white. A title without a colour does not fit a name that has one. Any other colour, such as grey, leaves doubt. The radiator size and any printed part number must agree, and a part number that the Product does not have leaves doubt. If a longer name of the same manufacturer fits the whole title too, such as "120 SE ARGB" beside "120 SE", the shorter one is not matched. Nor is it if the description mentions the ARGB, LCD or digital display that only the longer one has. Case fans and thermal paste are never Products here, so they wait until you ignore them.
 
 A Retailer that leaves a distinguishing word out of a title can still cause a wrong Match, so check these now and then.
 

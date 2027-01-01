@@ -9,6 +9,7 @@ from collections import defaultdict
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 
+from . import coolers
 from .cards import describes_another_version, mentions_another_card, names_same_card
 from .cases import describes_another_case, names_same_case
 from .drives import names_same_drive
@@ -33,6 +34,7 @@ MATCHED_BY_TITLE = {
     Category.STORAGE,
     Category.POWER_SUPPLY,
     Category.CASE,
+    Category.COOLER,
 }
 
 # How one model is packaged. A Product whose name gives none of these is boxed.
@@ -123,7 +125,7 @@ def match_automatically():
     products = defaultdict(list)
     for product in Product.objects.filter(
         category__in={listing.category for listing in listings}
-    ).select_related("storage", "case"):
+    ).select_related("storage", "case", "cooler"):
         products[product.category].append(product)
 
     matches = [
@@ -151,6 +153,13 @@ def product_sold(listing, products):
             # Several can be sold under one name, and a code in the title tells which.
             coded = [product for product in fitting if has_code(listing.title, product)]
             fitting = coded or fitting
+        if listing.category == Category.COOLER:
+            # A title in black can fit both the model named so and the one without a colour.
+            fitting = [
+                product
+                for product in fitting
+                if not coolers.could_be_another(listing.title, product, products)
+            ]
     if len(fitting) != 1:
         return None
     [product] = fitting
@@ -192,6 +201,12 @@ def product_sold(listing, products):
         ):
             return product
         return None
+    if product.category == Category.COOLER:
+        if coolers.names_same_cooler(listing.title, product) and not coolers.could_be_another(
+            listing.title, product, others
+        ):
+            return product
+        return None
     # Gigabyte's part numbers are names, so "B550M DS3H" is also in that of a "B550M DS3H AC".
     others = [other for other in others if not set(words(other.part_number)) <= name]
     if (
@@ -216,6 +231,8 @@ def title_settles(title, product):
         return names_same_case(title, product.case)
     if product.category == Category.POWER_SUPPLY:
         return names_same_supply(title, product)
+    if product.category == Category.COOLER:
+        return coolers.names_same_cooler(title, product)
     if not names_same_model(title, product):
         return False
     if product.category == Category.MOTHERBOARD:

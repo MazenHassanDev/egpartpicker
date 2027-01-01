@@ -56,6 +56,7 @@ def folder(tmp_path):
             ("storage.csv", FILES["storage.csv"].columns, ()),
             ("power_supplies.csv", FILES["power_supplies.csv"].columns, ()),
             ("cases.csv", FILES["cases.csv"].columns, ()),
+            ("coolers.csv", FILES["coolers.csv"].columns, ()),
         ):
             with (tmp_path / path).open("w", encoding="utf-8", newline="") as lines:
                 writer = csv.DictWriter(lines, columns, restval="")
