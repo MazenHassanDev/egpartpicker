@@ -53,6 +53,7 @@ def folder(tmp_path):
             ("cpus.csv", FILES["cpus.csv"].columns, ()),
             ("memory.csv", FILES["memory.csv"].columns, ()),
             ("graphics_cards.csv", FILES["graphics_cards.csv"].columns, ()),
+            ("storage.csv", FILES["storage.csv"].columns, ()),
         ):
             with (tmp_path / path).open("w", encoding="utf-8", newline="") as lines:
                 writer = csv.DictWriter(lines, columns, restval="")
