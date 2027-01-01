@@ -2,6 +2,7 @@ from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
 from django.db.models.functions import Lower
+from django.utils.crypto import get_random_string
 
 from compatibility import BiosSupportLevel as EngineLevel
 from compatibility import CoolerType as EngineCoolerType
@@ -498,8 +499,11 @@ class Listing(models.Model):
         return self.title
 
     @transaction.atomic
-    def decide(self, *, product=None, ignored=False):
-        """Matches the Listing or ignores it. With neither, it awaits review again."""
+    def decide(self, *, product=None, ignored=False, suggestions, product_is_new=False):
+        """Matches the Listing or ignores it. With neither, it awaits review again.
+
+        `suggestions` are the Products that were suggested for it, best first.
+        """
         self.product = product
         self.ignored = ignored
         # Only these, so that a crawl running at the same time is not undone.
@@ -510,7 +514,19 @@ class Listing(models.Model):
             decision = ReviewDecision.Decision.IGNORED
         else:
             decision = ReviewDecision.Decision.RETURNED
-        self.decisions.create(decision=decision, product=product)
+        self.decisions.create(
+            decision=decision,
+            product=product,
+            product_is_new=product_is_new,
+            suggestions=[
+                {
+                    "product": suggestion.pk,
+                    "part_number": suggestion.part_number,
+                    "label": str(suggestion),
+                }
+                for suggestion in suggestions
+            ],
+        )
 
 
 class ListingReview(Listing):
@@ -539,6 +555,18 @@ class ReviewDecision(models.Model):
         on_delete=models.SET_NULL,
         related_name="+",
         help_text="The Product it was matched to, unless that was deleted since.",
+    )
+    product_is_new = models.BooleanField(
+        default=False,
+        editable=False,
+        help_text="The Product was created from the Listing, so it could not have been suggested.",
+    )
+    # A copy, so that it stays true after a Product is renamed or deleted.
+    suggestions = models.JSONField(
+        null=True,
+        editable=False,
+        help_text="The Products suggested at the time, best first. "
+        "Missing for decisions made before there were suggestions.",
     )
     decided_at = models.DateTimeField(auto_now_add=True)
 
@@ -585,3 +613,36 @@ class CrawlFailure(models.Model):
 
     def __str__(self):
         return f"{self.url}: {self.reason}"
+
+
+def new_share_id():
+    """Short enough to send, with too many possibilities (62 to the 12th) to guess."""
+    return get_random_string(12)
+
+
+class SharedBuild(models.Model):
+    """A Build as it was when someone shared it. Never changed afterwards.
+
+    It holds no prices, because whoever opens it sees the current ones.
+    """
+
+    id = models.CharField(max_length=12, primary_key=True, default=new_share_id, editable=False)
+    shared_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.id
+
+
+class SharedPart(models.Model):
+    """One Product in a shared Build. The same storage drive can be there twice."""
+
+    build = models.ForeignKey(SharedBuild, on_delete=models.CASCADE, related_name="parts")
+    # Protected, because a shared Build would change if one of its Products were deleted.
+    product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        # Storage drives stay in the order they were chosen.
+        ordering = ["pk"]
+
+    def __str__(self):
+        return str(self.product)

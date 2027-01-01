@@ -14,11 +14,23 @@
     "case": "Cases",
     "cooler": "Coolers",
     "with_chipset": "{{chipset}} graphics cards",
-    "every_chipset": "See graphics cards with any Chipset",
     "empty": "No Products here yet.",
     "product": "Product",
     "show_incompatible": "Show Incompatible Products ({{amount}})",
     "nothing_works": "Nothing here works with your Build."
+  },
+  "finding": {
+    "search": "Search by name",
+    "any": "Any",
+    "at_least": "{{value}} or more",
+    "at_least_size": "{{value}} or larger",
+    "at_most": "{{value}} or less",
+    "sort": "Sort by",
+    "by_name": "Name",
+    "by_price": "Price, lowest first",
+    "clear": "Clear search and filters",
+    "nothing_matches": "No Products match your search and filters.",
+    "nothing_matching_works": "Every Product that matches your search and filters is Incompatible with your Build."
   },
   "product": {
     "specs": "Specs",
@@ -36,6 +48,8 @@
     "out_of_stock": "Out of stock",
     "unavailable": "No longer listed",
     "last_checked": "Last checked",
+    "last_checked_at": "Last checked: <time/>",
+    "not_in_stock": "Not in stock at any Retailer we track.",
     "link": "Retailer’s page",
     "view": "View at {{retailer}}"
   },
@@ -109,7 +123,7 @@
     "compatibility": "Compatibility",
     "reminders": "Reminders",
     "missing": "Still missing",
-    "nothing_missing": "Nothing. You have chosen every part this Build needs.",
+    "nothing_missing": "Nothing. This Build has every part it needs.",
     "not_checked": "What we do not check",
     "check_yourself": "Look into these yourself before you buy:",
     "nothing_to_check": "Nothing to compare yet. Add parts that have to fit each other, such as a CPU and a motherboard.",
@@ -137,10 +151,8 @@
     "price": {
       "title": "Total price",
       "nothing_to_price": "Add a part to see what your Build costs.",
-      "no_part_priced": "None of your parts has a price.",
+      "no_part_priced": "None of the parts has a price.",
       "some_parts_unpriced": "Some parts have no price and are not counted.",
-      "not_in_stock": "Not in stock at any Retailer we track.",
-      "last_checked": "Last checked: <time/>",
       "without_delivery": "Delivery is not included."
     },
     "add": "Add to Build",
@@ -148,6 +160,23 @@
     "replace_with": "Replace in Build",
     "remove": "Remove from Build",
     "action_on": "{{action}}: {{name}}"
+  },
+  "share": {
+    "title": "Share",
+    "intro": "Anyone with the link can see this Build as it is now, at current prices. Nobody can change it.",
+    "create": "Create a link",
+    "failed": "The link could not be created. Reload the page and try again.",
+    "lost_part": "Remove the parts that are no longer listed to share your Build.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "copy_failed": "Your browser did not allow copying. Copy it yourself from above."
+  },
+  "shared": {
+    "title": "Shared Build",
+    "intro": "Someone shared this Build with you. Prices are current. Copy it to make changes; the shared one stays as it is.",
+    "nothing_to_check": "None of these parts have to fit each other, so there is nothing to compare.",
+    "copy": "Copy and change this Build",
+    "loses_own": "This replaces the Build you have now. To keep that one, create a link to it first."
   },
   "outcome": {
     "compatible": "Compatible",

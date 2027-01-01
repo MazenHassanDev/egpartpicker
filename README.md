@@ -60,9 +60,21 @@ Two Rules depend on judgement, so where their Warnings start can be set with env
 
 The estimated need is the CPU's TDP, the graphics card's power draw, and 75 W for everything else. A CPU can draw more than its TDP for a while, which the margin has to cover too.
 
+## Search, filter and sort
+
+The API returns a whole category at once, and the website narrows it down. `website/src/catalog.ts` lists the filters of each category. What a visitor is looking for is kept in the page's address, so it survives a refresh and can be sent to someone else.
+
+A Product with a missing spec is left out when that spec is filtered, and can be found with "Not known". Sorting by price uses the cheapest in-stock Offer, and Products without one come last.
+
 ## The Build's price
 
 `backend/catalog/pricing.py` adds up the cheapest in-stock Offer for each part, counting every storage drive. A part without one stays in the Build and is left out of the total, and the website says so. Delivery is not included.
+
+## Shared Builds
+
+A visitor can create a link to their Build, such as `/builds/aB3dE6gH9jK2`. It keeps the Build's Products, not their prices, so whoever opens it sees current ones. A shared Build is never changed: a visitor copies it to make changes.
+
+Because of that, once any visitor has shared a Build with a Product in it, that Product cannot be deleted from the admin. If one was entered wrongly, correct it instead.
 
 ## Crawl Retailers
 
@@ -103,11 +115,13 @@ An Offer becomes unavailable once enough successful crawls in a row have missed 
 
 New Listings wait in the admin's Review queue, and stay off the website until you decide:
 
-- **Match** one by opening it and choosing its Product. Its price then appears on that Product as an Offer.
+- **Match** one by opening it, choosing its Product and saving. Its price then appears on that Product as an Offer.
 - **Create a Product** with the link on the same screen. The form starts with what the Listing says, and saving it also makes the Match.
 - **Ignore** one by ticking Ignored, or several at once with the action above the list, which leaves matched Listings alone. Later crawls do not bring them back.
 
-To correct a decision, use the queue's Review filter to find the Listing and change it. Clearing both choices returns it to the queue. A matched Product cannot be deleted until its Matches are changed. Every decision is kept, with its time, at the bottom of the Listing's review screen.
+The queue suggests likely Products for each Listing, best first, and they are at the top of the Product menu. One with the Listing's part number comes first, then those whose names are most like its title. A Suggestion is never a Match until you choose it and save, so compare models that differ by a word, such as "OC". `backend/catalog/suggestions.py` decides what is suggested.
+
+To correct a decision, use the queue's Review filter to find the Listing and change it. Clearing both choices returns it to the queue. A matched Product cannot be deleted until its Matches are changed. Every decision is kept, with its time and what was suggested, at the bottom of the Listing's review screen.
 
 ## Tests
 
@@ -119,6 +133,17 @@ docker compose exec backend ruff check .
 docker compose exec website npm test
 docker compose exec website npm run typecheck
 ```
+
+One browser test covers the main journey, from picking parts to opening the shared link. It starts its own copy of the website and backend, and only uses the database server from Docker Compose, in a separate test database. It runs outside Docker, so it needs [uv](https://docs.astral.sh/uv/) and Node.js 24:
+
+```sh
+(cd website && npm ci)
+cd backend
+uv run --group browser playwright install chromium
+DJANGO_SECRET_KEY=test POSTGRES_PORT=5433 POSTGRES_PASSWORD=egpartpicker uv run --group browser pytest browser_tests
+```
+
+To use an installed Chrome instead of downloading Chromium, skip the `playwright install` line and set `BROWSER_CHANNEL=chrome`.
 
 GitHub runs the same checks on every pull request.
 

@@ -10,6 +10,9 @@ services:
       POSTGRES_PASSWORD: egpartpicker
     volumes:
       - db-data:/var/lib/postgresql
+    ports:
+      # For the browser test. Not 5432, which an installed PostgreSQL may be using.
+      - "127.0.0.1:5433:5432"
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "egpartpicker"]
       interval: 2s

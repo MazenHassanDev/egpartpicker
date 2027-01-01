@@ -55,3 +55,38 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_USER: egpartpicker
+          POSTGRES_PASSWORD: egpartpicker
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U egpartpicker"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DJANGO_SECRET_KEY: ci-only
+      POSTGRES_PASSWORD: egpartpicker
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+        working-directory: website
+      - run: uv sync --locked --group browser
+      - run: uv run --group browser playwright install --with-deps chromium
+      - run: uv run --group browser pytest browser_tests

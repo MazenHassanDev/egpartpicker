@@ -44,13 +44,21 @@ _Avoid_: Removed, expired, deleted
 A human-approved link stating that a Listing is selling a particular Product. A Listing without one never produces an Offer.
 _Avoid_: Mapping, guess
 
+**Suggestion**:
+A Product that a Listing is probably selling, offered to the maintainer in the review queue. It has no effect until the maintainer approves it as a Match.
+_Avoid_: Automatic match, candidate
+
 **Review decision**:
-The maintainer's choice to match a Listing, ignore it, or return it to the review queue. Every one is kept with its time, and the latest applies.
+The maintainer's choice to match a Listing, ignore it, or return it to the review queue. Every one is kept with its time and the Suggestions shown, and the latest applies.
 _Avoid_: Approval, moderation
 
 **Build**:
 A user's selection of Products intended to form one PC. It may be incomplete or have compatibility problems.
 _Avoid_: Configuration, rig, prebuilt
+
+**Shared Build**:
+A copy of a Build that anyone with its link can open. Its Products never change, but its prices are always current. Changing one means copying it into a Build of your own.
+_Avoid_: Saved Build, published Build
 
 **Missing category**:
 A category that a Build still needs a Product from. A cooler or graphics card is not missing when the CPU is known to come with a cooler or integrated graphics.

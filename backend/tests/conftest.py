@@ -3,8 +3,9 @@ import re
 import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
+from django.utils.choices import flatten_choices
 
-from .el_badr_site import el_badr_site
+from .el_badr_site import by_address, el_badr_site
 
 REQUIRED = {
     "cpu": {"manufacturer": "AMD", "name": "Ryzen 5 7600", "part_number": "100-100001015BOX"},
@@ -147,7 +148,24 @@ class Maintainer:
     def products_to_match(self, listing):
         """The Products offered as a Match for this Listing."""
         form = self.browser.get(self._review_url(listing)).context["adminform"].form
-        return [str(label) for value, label in form.fields["product"].choices if value]
+        choices = flatten_choices(form.fields["product"].choices)
+        return [str(label) for value, label in choices if value]
+
+    def suggestions(self, listing):
+        """The part numbers of the Products suggested on the review screen, best first."""
+        return self._suggested_in(self.browser.get(self._review_url(listing)).content.decode())
+
+    def suggestions_in_queue(self, listing):
+        """The same, as the review queue's own list shows them."""
+        page = self.browser.get("/admin/catalog/listingreview/").content.decode()
+        [row] = [row for row in page.split("<tr>") if self._review_url(listing) in row]
+        return self._suggested_in(row)
+
+    def _suggested_in(self, html):
+        shown = re.findall(r'<ol class="likely-products">(.*?)</ol>', html)
+        assert len(shown) <= 1
+        # A Product's label ends with its part number in brackets.
+        return re.findall(r"\(([^()]*)\)</li>", "".join(shown))
 
     def _review_url(self, listing):
         return f"/admin/catalog/listingreview/{listing.pk}/change/"
@@ -211,7 +229,7 @@ class Maintainer:
         choices = form.fields[field].choices
         values = {
             str(value)
-            for value, text in choices
+            for value, text in flatten_choices(choices)
             if label in (text, str(value)) or str(text).endswith(f"({label})")
         }
         assert len(values) == 1, f"{label!r} is not one option of {field}"
@@ -226,3 +244,19 @@ def maintainer(db):
 @pytest.fixture
 def el_badr():
     return el_badr_site()
+
+
+@pytest.fixture
+def sold_as(el_badr, maintainer, client):
+    """Adds a Product, matches crawled Listings to it, and returns its id."""
+    el_badr.crawl()
+    listings = by_address(maintainer.listings())
+
+    def add(category, *addresses, **specs):
+        maintainer.add_product(category, part_number="SOLD", **specs)
+        for address in addresses:
+            maintainer.review(listings[address], product="SOLD")
+        [product] = client.get(f"/api/products?category={category}").json()
+        return product["id"]
+
+    return add

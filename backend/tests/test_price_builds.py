@@ -15,27 +15,10 @@ from .el_badr_site import (
     MSI_H610M,
     RYZEN_3600,
     RYZEN_9850X3D,
-    by_address,
     remove_msi_h610m,
 )
 
 pytestmark = pytest.mark.django_db
-
-
-@pytest.fixture
-def sold_as(el_badr, maintainer, client):
-    """Adds a Product, matches crawled Listings to it, and returns its id."""
-    el_badr.crawl()
-    listings = by_address(maintainer.listings())
-
-    def add(category, *addresses):
-        maintainer.add_product(category, part_number="SOLD")
-        for address in addresses:
-            maintainer.review(listings[address], product="SOLD")
-        [product] = client.get(f"/api/products?category={category}").json()
-        return product["id"]
-
-    return add
 
 
 def test_the_total_is_the_cheapest_in_stock_offer_for_each_part(client, sold_as):
