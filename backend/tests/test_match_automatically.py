@@ -1276,6 +1276,14 @@ def test_a_drive_is_not_matched_to_another_capacity_by_the_retailers_part_number
         "(Pulled)",
         "OEM",
         "2 Pack",
+        "Heatsink sold separately",
+        "Optional Heatsink",
+        "Heatsink: N/A",
+        "Heatsink is available",
+        "Pre-owned",
+        "Like New",
+        "Second-hand",
+        "Open-box",
     ],
 )
 @pytest.mark.parametrize("name", ["NS100 128GB", "NS100 128GB with Heatsink"])
@@ -1287,7 +1295,19 @@ def test_a_doubt_about_a_storage_drive_leaves_it_in_the_queue(maintainer, name, 
 
 @pytest.mark.parametrize(
     "ending",
-    ["Heatsink not included", "(Non Heatsink)", "Non-Heatsink", "Heatsink: No", "No Heat-sink"],
+    [
+        "Heatsink not included",
+        "(Non Heatsink)",
+        "Non-Heatsink",
+        "Heatsink: No",
+        "No Heat-sink",
+        "w/o Heatsink",
+        "Without any Heatsink",
+        "Excluding Heatsink",
+        "Does not include a Heatsink",
+        "Heatsink-less",
+        "Heatsinkless",
+    ],
 )
 def test_the_ways_a_title_says_a_drive_has_no_heatsink(maintainer, ending):
     add_drive(maintainer, "Lexar", "NS100 128GB with Heatsink", "", "A")
