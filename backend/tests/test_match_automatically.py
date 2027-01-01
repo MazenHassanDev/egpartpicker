@@ -359,6 +359,17 @@ CLEAR_TITLES = [
         "100-000000719",
         "100-000000719",
     ),
+    ("Intel Core i3-10105F 3.7 GHz LGA 1200", "BX8070110105F"),
+    (
+        "Intel Core Ultra 5 225F Desktop Processor Tray – Core Ultra Series 2, 10 Cores/10 "
+        "Threads, 4.9GHz Turbo, 20MB Cache, 65W",
+        "AT8076806416",
+    ),
+    (
+        "Intel Core Ultra 7 265KF - Core Ultra 7 (Series 2) Arrow Lake 20-Core (8P+12E), LGA "
+        "1851, 125W Desktop Processor - AT8076806410 - TRAY",
+        "AT8076806410",
+    ),
 ]
 
 
@@ -388,12 +399,11 @@ def test_clear_el_badr_titles_are_matched_to_what_the_maintainer_chose(db):
         "TRAY",  # MPK
         "AMD Ryzen 7 9850X3D 8-Core AM5 Desktop Processor MPK – Zen 5, 96MB 3D V-Cache, 5.7GHz "
         "Boost, DDR5-5600, 120W TDP - 100-100001973WOF",  # Boxed
+        "Intel Core i7-14700 MPK Processor",  # Only the boxed and Tray ones are Products.
         # Is it that CPU, or a series of them?
         "AMD Ryzen 7 5700X Series 8-Core Socket AM4 65W Desktop Processor",
         # No Product has this model.
         "AMD Ryzen 7 7700 - 8-Core 4.5 GHz - Socket AM5 - 105W Desktop Processor",
-        "Intel Core i3-10105F 3.7 GHz LGA 1200",
-        "Intel Core i7-14700 MPK Processor",
         "Thermalright LGA1700-BCF Black 12/13 Generation Intel Anti-Bending Fastener, Bending "
         "Type Pressure Plate, CPU Fixed Fastener, Full-Fitting Fixed Non-Marking Installation, "
         "Standard for Coolers",

@@ -33,7 +33,7 @@ Code changes appear without a restart. After changing dependencies, run `docker 
 
 ## Add Products
 
-In the admin, add a CPU, motherboard, memory kit, graphics card, storage drive, power supply, case or cooler. Leave a spec blank if you cannot confirm it: it is stored as missing, and the website shows "Not known". AM4 and AM5 are already there; add other sockets under Sockets.
+In the admin, add a CPU, motherboard, memory kit, graphics card, storage drive, power supply, case or cooler. Leave a spec blank if you cannot confirm it: it is stored as missing, and the website shows "Not known". AM4, AM5, LGA1200, LGA1700, LGA1851, sTR5 and sWRX8 are already there; add other sockets under Sockets.
 
 To check BIOS support, give each CPU a generation (create them under CPU generations), then list the generations a motherboard supports, and those it never will, at the bottom of its page. A generation that is not listed is Unknown.
 
@@ -47,7 +47,7 @@ Link each graphics card to its Chipset (create them under Chipsets), so that vis
 
 ### Add many Products at once
 
-`backend/catalog/data/` has one file for each category that can be added this way, so far `cpus.csv` (Ryzen AM4 and AM5 CPUs) and `motherboards.csv`. To add the Products in all of them:
+`backend/catalog/data/` has one file for each category that can be added this way, so far `cpus.csv` (Ryzen, Threadripper and Intel CPUs) and `motherboards.csv`. To add the Products in all of them:
 
 ```sh
 docker compose exec backend python manage.py add_products
@@ -61,8 +61,10 @@ Listings that clearly sell one of your Products are then [matched automatically]
 
 - Leave a spec blank unless the manufacturer states it, or two independent sources agree. `sources` holds the links, separated by spaces.
 - `socket` must already exist in the admin. Choices, such as `Micro-ATX`, are written as in the admin. Yes-or-no specs are `yes` or `no`.
+- `boost_clock_mhz` is the highest the manufacturer advertises, such as 6000 for the Core i9-14900K.
+- `part_number` is the manufacturer's own, without what a Retailer adds to it, such as the `SRN47` in `BX8071514400FSRN47`. That Listing then waits in the Review queue.
 - Box, Tray and MPK (multipack) versions of a CPU are separate Products. Whether a Tray version comes with a cooler is left blank, because it can depend on the Retailer.
-- `generation` in `cpus.csv` creates the CPU generations. CPUs share one only if motherboards start supporting them with the same BIOS version. That counts as confirmed when they were launched together and ASUS lists the same version for them on each of the 33 boards that were compared. When in doubt, give a CPU its own: a generation is easy to split in the file, but not in a database that already has it. The command lists the ones it creates, so that you can notice a typing mistake.
+- `generation` in `cpus.csv` creates the CPU generations. CPUs share one only if motherboards start supporting them with the same BIOS version. That counts as confirmed when they were launched together and ASUS lists the same version for them on each of the 33 boards that were compared. When in doubt, give a CPU its own: a generation is easy to split in the file, but not in a database that already has it. The command lists the ones it creates, so that you can notice a typing mistake. Intel and Threadripper CPUs have none yet, because nobody has compared their BIOS versions, so their BIOS support is Unknown.
 - `bios_support` in `motherboards.csv` comes only from the manufacturer's support page for that exact board. Separate the generations with semicolons: `Ryzen 7000X3D = newer 1409; Ryzen 5 7500F = any`.
 
 | BIOS support | Meaning |
