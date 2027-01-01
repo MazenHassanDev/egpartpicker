@@ -1,0 +1,350 @@
+"""The maintainer adds many Products at once from reviewed files, one for each category."""
+
+import csv
+
+import pytest
+from django.core.management import CommandError, call_command
+
+from catalog.management.commands.add_products import DATA, FILES
+
+pytestmark = pytest.mark.django_db
+
+RYZEN_7600 = {
+    "manufacturer": "AMD",
+    "name": "Ryzen 5 7600",
+    "part_number": "100-100001015BOX",
+    "socket": "AM5",
+    "generation": "Ryzen 7000",
+    "cores": "6",
+    "threads": "12",
+    "base_clock_mhz": "3800",
+    "boost_clock_mhz": "5100",
+    "tdp_watts": "65",
+    "integrated_graphics": "yes",
+    "cooler_included": "no",
+    "sources": "https://example.com/one https://example.com/two",
+}
+RYZEN_9700X = RYZEN_7600 | {
+    "name": "Ryzen 7 9700X",
+    "part_number": "100-100001404WOF",
+    "generation": "Ryzen 9000",
+}
+B650M = {
+    "manufacturer": "MSI",
+    "name": "PRO B650M-A WIFI",
+    "part_number": "7D77-001R",
+    "socket": "AM5",
+    "motherboard_chipset": "B650",
+    "form_factor": "Micro-ATX",
+    "memory_type": "DDR5",
+    "memory_slots": "4",
+    "max_memory_gb": "256",
+    "m2_slots": "2",
+    "sata_ports": "4",
+    "bios_support": "Ryzen 7000 = any; Ryzen 9000 = newer 7D77v1D",
+    "sources": "https://example.com/board",
+}
+
+
+@pytest.fixture
+def add_products(tmp_path):
+    """Writes the files, and adds what is in them."""
+
+    def add(cpus=(), motherboards=(), leave_out=None):
+        for file, rows in (("cpus.csv", cpus), ("motherboards.csv", motherboards)):
+            columns = [column for column in FILES[file].columns if column != leave_out]
+            with (tmp_path / file).open("w", encoding="utf-8", newline="") as lines:
+                writer = csv.DictWriter(lines, columns, extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(rows)
+        call_command("add_products", tmp_path)
+
+    return add
+
+
+def products(client, category):
+    return client.get(f"/api/products?category={category}").json()
+
+
+def bios_verdict(client, cpu_name, board_name):
+    """The Outcome and reason that a visitor sees, and the BIOS version needed, if any."""
+    [cpu] = [one["id"] for one in products(client, "cpu") if one["name"] == cpu_name]
+    [board] = [one["id"] for one in products(client, "motherboard") if one["name"] == board_name]
+    build = client.get(f"/api/build?cpu={cpu}&motherboard={board}").json()
+    [verdict] = [one for one in build["compatibility"]["verdicts"] if one["rule"] == "bios_support"]
+    return verdict["outcome"], verdict["values"].get("minimum_version")
+
+
+def test_a_cpu_is_added_with_its_specs(add_products, maintainer, client):
+    add_products([RYZEN_7600])
+
+    [cpu] = products(client, "cpu")
+    assert (cpu["manufacturer"], cpu["name"]) == ("AMD", "Ryzen 5 7600")
+    form = maintainer.form_values("cpu", cpu["id"])
+    assert form["cores"] == 6
+    assert form["boost_clock_mhz"] == 5100
+    assert form["integrated_graphics"] is True
+    assert form["cooler_included"] is False
+    assert form["spec_sources"] == "https://example.com/one\nhttps://example.com/two"
+    assert cpu["specs"]["socket"] == "AM5"
+    assert cpu["specs"]["generation"] == "Ryzen 7000"
+
+
+def test_a_motherboard_is_added_with_its_specs(add_products, maintainer, client):
+    add_products([RYZEN_7600, RYZEN_9700X], [B650M])
+
+    [board] = products(client, "motherboard")
+    assert (board["manufacturer"], board["name"]) == ("MSI", "PRO B650M-A WIFI")
+    form = maintainer.form_values("motherboard", board["id"])
+    assert form["motherboard_chipset"] == "B650"
+    assert form["form_factor"] == "Micro-ATX"
+    assert form["memory_type"] == "DDR5"
+    assert form["memory_slots"] == 4
+    assert form["max_memory_gb"] == 256
+    assert form["m2_slots"] == 2
+    assert form["sata_ports"] == 4
+    assert form["spec_sources"] == "https://example.com/board"
+    assert board["specs"]["socket"] == "AM5"
+
+
+@pytest.mark.parametrize(
+    ("support", "verdict"),
+    [
+        ("Ryzen 7000 = any", ("compatible", None)),
+        ("Ryzen 7000 = newer 7D77v1D", ("warning", "7D77v1D")),
+        ("Ryzen 7000 = newer", ("warning", None)),
+        ("Ryzen 7000 = never", ("incompatible", None)),
+        ("Ryzen 9000 = any", ("unknown", None)),
+        ("", ("unknown", None)),
+    ],
+)
+def test_bios_support_gives_a_build_its_verdict(add_products, client, support, verdict):
+    add_products([RYZEN_7600, RYZEN_9700X], [B650M | {"bios_support": support}])
+
+    assert bios_verdict(client, "Ryzen 5 7600", "PRO B650M-A WIFI") == verdict
+
+
+def test_a_blank_spec_is_missing(add_products, maintainer, client):
+    add_products(
+        [RYZEN_7600 | {"socket": "", "generation": "", "tdp_watts": "", "cooler_included": ""}],
+        [B650M | {"form_factor": "", "m2_slots": "", "bios_support": ""}],
+    )
+
+    cpu = maintainer.form_values("cpu", products(client, "cpu")[0]["id"])
+    board = maintainer.form_values("motherboard", products(client, "motherboard")[0]["id"])
+    assert cpu["socket"] == cpu["generation"] == cpu["tdp_watts"] == cpu["cooler_included"] == ""
+    assert board["form_factor"] == board["m2_slots"] == ""
+
+
+def test_an_existing_product_has_only_its_blank_specs_filled_in(add_products, maintainer, client):
+    maintainer.add_cpu_generation("Mine")
+    maintainer.add_product(
+        "cpu", name="My name", part_number="100-100001015box", cores=4, generation="Mine"
+    )
+    maintainer.add_product(
+        "motherboard", name="My board", part_number="7D77-001R", m2_slots=0, spec_sources="Box"
+    )
+
+    add_products([RYZEN_7600, RYZEN_9700X], [B650M])
+
+    [cpu] = [one for one in products(client, "cpu") if one["name"] == "My name"]
+    form = maintainer.form_values("cpu", cpu["id"])
+    assert cpu["specs"]["generation"] == "Mine"
+    assert form["cores"] == 4
+    assert form["threads"] == 12
+    assert form["cooler_included"] is False
+    assert form["spec_sources"] == "https://example.com/one\nhttps://example.com/two"
+    [board] = products(client, "motherboard")
+    form = maintainer.form_values("motherboard", board["id"])
+    assert board["name"] == "My board"
+    assert form["m2_slots"] == 0
+    assert form["sata_ports"] == 4
+    # Filled-in specs bring their sources along, after what the maintainer wrote.
+    assert form["spec_sources"] == "Box\nhttps://example.com/board"
+
+
+def test_sources_are_kept_when_nothing_was_filled_in(add_products, maintainer, client):
+    add_products([RYZEN_7600])
+    [cpu] = products(client, "cpu")
+    maintainer.edit_product(
+        "cpu", cpu["id"], socket="AM5", generation="Ryzen 7000", spec_sources="Box"
+    )
+
+    add_products([RYZEN_7600])
+
+    assert maintainer.form_values("cpu", cpu["id"])["spec_sources"] == "Box"
+
+
+def test_new_cpu_generations_are_reported(add_products, maintainer, capsys):
+    maintainer.add_cpu_generation("Ryzen 7000")
+
+    add_products([RYZEN_7600, RYZEN_9700X])
+
+    # So that a typing mistake in one is noticed.
+    assert "New CPU generations: Ryzen 9000." in capsys.readouterr().out
+
+
+def test_a_mistake_in_the_cpus_does_not_blame_the_motherboards(add_products):
+    with pytest.raises(CommandError) as stopped:
+        add_products(
+            [RYZEN_7600 | {"socket": "AM6"}], [B650M | {"bios_support": "Ryzen 7000 = any"}]
+        )
+
+    assert "motherboards.csv" not in str(stopped.value)
+
+
+def test_bios_support_the_maintainer_entered_is_kept(add_products, maintainer, client):
+    for name in ("Ryzen 7000", "Ryzen 8000", "Ryzen 9000"):
+        maintainer.add_cpu_generation(name)
+    maintainer.add_product(
+        "motherboard",
+        name="My board",
+        part_number="7D77-001R",
+        bios_support=[
+            ("Ryzen 7000", "Never works", ""),
+            ("Ryzen 9000", "Needs a newer BIOS version", ""),
+        ],
+    )
+    ryzen_8600g = RYZEN_7600 | {
+        "name": "Ryzen 5 8600G",
+        "part_number": "100-100001237BOX",
+        "generation": "Ryzen 8000",
+    }
+
+    support = "Ryzen 7000 = any; Ryzen 8000 = newer 7D77v17; Ryzen 9000 = newer 7D77v1D"
+    add_products([RYZEN_7600, ryzen_8600g, RYZEN_9700X], [B650M | {"bios_support": support}])
+
+    assert bios_verdict(client, "Ryzen 5 7600", "My board") == ("incompatible", None)
+    # What was missing is added: a whole generation, or only the version.
+    assert bios_verdict(client, "Ryzen 5 8600G", "My board") == ("warning", "7D77v17")
+    assert bios_verdict(client, "Ryzen 7 9700X", "My board") == ("warning", "7D77v1D")
+
+
+CPU_MISTAKES = [
+    ({"socket": "AM6"}, "no socket “AM6”"),
+    ({"cores": "six"}, "must be an integer"),
+    ({"threads": "0"}, "greater than or equal to 1"),
+    ({"cooler_included": "maybe"}, "not yes, no or blank"),
+    ({"generation": "R" * 51}, "at most 50 characters"),
+    ({"name": ""}, "cannot be blank"),
+    ({"part_number": "100-100001015BOX"}, "twice"),
+]
+MOTHERBOARD_MISTAKES = [
+    ({"form_factor": "mATX"}, "not a valid choice"),
+    ({"socket": "AM6"}, "no socket “AM6”"),
+    ({"bios_support": "Ryzen 700 = any"}, "no CPU generation “Ryzen 700”"),
+    ({"bios_support": "Ryzen 7000 = maybe"}, "“maybe” is not"),
+    ({"bios_support": "Ryzen 7000 = any 1.0"}, "“any 1.0” is not"),
+    ({"bios_support": "Ryzen 7000"}, "“Ryzen 7000” is not"),
+    ({"bios_support": "Ryzen 7000 = any; Ryzen 7000 = never"}, "“Ryzen 7000” twice"),
+]
+
+
+@pytest.mark.parametrize(
+    ("file", "mistake", "message"),
+    [("cpus.csv", *one) for one in CPU_MISTAKES]
+    + [("motherboards.csv", *one) for one in MOTHERBOARD_MISTAKES],
+)
+def test_one_mistake_stops_everything(add_products, client, file, mistake, message):
+    cpus, boards = [RYZEN_7600], [B650M | {"bios_support": ""}]
+    if file == "cpus.csv":
+        cpus.append(RYZEN_7600 | {"part_number": "OTHER"} | mistake)
+    else:
+        boards.append(B650M | {"part_number": "OTHER", "bios_support": ""} | mistake)
+
+    with pytest.raises(CommandError, match=message) as stopped:
+        add_products(cpus, boards)
+
+    assert f"{file}, line 3" in str(stopped.value)
+    assert products(client, "cpu") == products(client, "motherboard") == []
+
+
+def test_a_mistake_leaves_existing_products_unchanged(add_products, maintainer, client):
+    maintainer.add_product("cpu", part_number=RYZEN_7600["part_number"])
+
+    with pytest.raises(CommandError, match="not a valid choice"):
+        add_products([RYZEN_7600], [B650M | {"memory_type": "DDR6"}])
+
+    [cpu] = products(client, "cpu")
+    assert maintainer.form_values("cpu", cpu["id"])["cores"] == ""
+
+
+def test_a_mistake_in_an_existing_product_is_reported_too(add_products):
+    add_products([RYZEN_7600])
+
+    with pytest.raises(CommandError, match="greater than or equal to 1"):
+        add_products([RYZEN_7600 | {"cores": "0"}])
+
+
+def test_a_part_number_of_another_category_is_refused(add_products):
+    with pytest.raises(CommandError, match="twice"):
+        add_products([RYZEN_7600 | {"manufacturer": "MSI", "part_number": "7D77-001R"}], [B650M])
+
+
+def test_a_missing_column_is_refused(add_products):
+    with pytest.raises(CommandError, match="motherboards.csv: The columns must be"):
+        add_products([RYZEN_7600], leave_out="bios_support")
+
+
+def test_a_missing_file_is_refused(tmp_path):
+    with pytest.raises(CommandError, match="cpus.csv: It cannot be read"):
+        call_command("add_products", tmp_path)
+
+
+def test_a_file_that_is_not_text_is_refused(tmp_path):
+    for file in FILES:
+        (tmp_path / file).write_bytes(b"\xff\xfe\x00")
+
+    with pytest.raises(CommandError, match="cpus.csv: It cannot be read"):
+        call_command("add_products", tmp_path)
+
+
+def test_a_listing_is_suggested_the_added_cpu(add_products, el_badr, maintainer):
+    el_badr.crawl()
+    [listing] = [one for one in maintainer.review_queue() if "7985WX" in one.title]
+    add_products(
+        [
+            RYZEN_7600,
+            RYZEN_7600 | {"name": "Ryzen Threadripper PRO 7985WX", "part_number": "ANOTHER"},
+        ]
+    )
+
+    assert maintainer.suggestions(listing)[0] == "ANOTHER"
+    assert listing in maintainer.review_queue()
+
+
+def in_file(name):
+    with (DATA / name).open(encoding="utf-8", newline="") as lines:
+        return list(csv.DictReader(lines))
+
+
+def test_the_projects_own_files_can_be_added_twice(client):
+    call_command("add_products")
+    call_command("add_products")
+
+    for category, file in (("cpu", "cpus.csv"), ("motherboard", "motherboards.csv")):
+        rows = in_file(file)
+        added = products(client, category)
+        assert {one["part_number"] for one in added} == {row["part_number"] for row in rows}
+        assert all(row["sources"] for row in rows)
+
+
+@pytest.mark.parametrize(
+    ("cpu", "board", "verdict"),
+    [
+        # As ASUS's support page for each board says.
+        ("Ryzen 5 3600", "PRIME B550M-K", ("compatible", None)),
+        ("Ryzen 7 5800X3D", "PRIME B550M-K", ("warning", "2603")),
+        ("Ryzen 3 3200G", "PRIME B550M-K", ("unknown", None)),  # Not on the page.
+        ("Ryzen 7 5800X3D", "PRIME A520M-R", ("compatible", None)),
+        ("Ryzen 5 7600", "TUF GAMING B650M-PLUS WIFI", ("warning", "0602")),
+        ("Ryzen 5 7500X3D", "TUF GAMING B650M-PLUS WIFI", ("unknown", None)),
+        ("Ryzen 7 9800X3D", "TUF GAMING B650M-PLUS WIFI", ("warning", "2613")),
+        ("Ryzen 7 9800X3D", "PRIME B850M-K", ("compatible", None)),
+        ("Ryzen 7 9850X3D", "PRIME B850M-K", ("warning", "1063")),
+    ],
+)
+def test_the_projects_own_files_give_real_verdicts(client, cpu, board, verdict):
+    call_command("add_products")
+
+    assert bios_verdict(client, cpu, board) == verdict
