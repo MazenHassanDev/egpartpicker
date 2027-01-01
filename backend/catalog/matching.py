@@ -9,12 +9,13 @@ from collections import defaultdict
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 
+from .kits import may_be_expo_version, names_same_kit
 from .models import Category, Listing, Product, ReviewDecision
 from .suggestions import add_suggestions, model_of, same_part_number, words
 
 # Where a Listing without a part number can be matched by its title. The maintainer agrees to each
 # category separately, after a trial on real titles.
-MATCHED_BY_TITLE = {Category.CPU, Category.MOTHERBOARD}
+MATCHED_BY_TITLE = {Category.CPU, Category.MOTHERBOARD, Category.MEMORY}
 
 # How one model is packaged. A Product whose name gives none of these is boxed.
 BOXED = "box"
@@ -131,16 +132,21 @@ def product_sold(listing, products):
     [product] = fitting
     amd_numbers = AMD_PART_NUMBER.findall(listing.title)
     name = set(words(product.name))
+    others = [other for other in products if other != product]
     if product.category == Category.MOTHERBOARD and describes_another_wifi(
-        listing.title, product, [other for other in products if other != product]
+        listing.title, product, others
     ):
         return None
-    others = (
-        other
-        for other in products
-        # Gigabyte's part numbers are names, so "B550M DS3H" is also in that of a "B550M DS3H AC".
-        if other != product and not set(words(other.part_number)) <= name
-    )
+    if product.category == Category.MEMORY:
+        # Its own rules settle everything except what depends on the other Products.
+        has_part_number = bool(listing.part_number.strip())
+        if names_same_kit(listing.title, product, has_part_number) and not may_be_expo_version(
+            listing.title, product, others, has_part_number
+        ):
+            return product
+        return None
+    # Gigabyte's part numbers are names, so "B550M DS3H" is also in that of a "B550M DS3H AC".
+    others = [other for other in others if not set(words(other.part_number)) <= name]
     if (
         names_same_model(listing.title, product)
         and not contradicts_packaging(listing.title, product)
@@ -153,6 +159,8 @@ def product_sold(listing, products):
 
 def title_settles(title, product):
     """Whether the title alone is enough to tell that this is the Product, and which version."""
+    if product.category == Category.MEMORY:
+        return names_same_kit(title, product)
     if not names_same_model(title, product):
         return False
     if product.category == Category.MOTHERBOARD:

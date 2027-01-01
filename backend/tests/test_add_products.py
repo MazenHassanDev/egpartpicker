@@ -44,14 +44,29 @@ B650M = {
     "bios_support": "Ryzen 7000 = any; Ryzen 9000 = newer 7D77v1D",
     "sources": "https://example.com/board",
 }
+VENGEANCE = {
+    "manufacturer": "Corsair",
+    "name": "Vengeance 32GB (2x16GB) DDR5-6000 CL36 Black",
+    "part_number": "CMK32GX5M2B6000C36",
+    "memory_type": "DDR5",
+    "modules": "2",
+    "capacity_gb": "32",
+    "speed_mts": "6000",
+    "cas_latency": "36",
+    "sources": "https://example.com/memory",
+}
 
 
 @pytest.fixture
 def add_products(tmp_path):
     """Writes the files, and adds what is in them."""
 
-    def add(cpus=(), motherboards=(), leave_out=None):
-        for file, rows in (("cpus.csv", cpus), ("motherboards.csv", motherboards)):
+    def add(cpus=(), motherboards=(), memory=(), leave_out=None):
+        for file, rows in (
+            ("cpus.csv", cpus),
+            ("motherboards.csv", motherboards),
+            ("memory.csv", memory),
+        ):
             columns = [column for column in FILES[file].columns if column != leave_out]
             with (tmp_path / file).open("w", encoding="utf-8", newline="") as lines:
                 writer = csv.DictWriter(lines, columns, extrasaction="ignore")
@@ -105,6 +120,20 @@ def test_a_motherboard_is_added_with_its_specs(add_products, maintainer, client)
     assert form["sata_ports"] == 4
     assert form["spec_sources"] == "https://example.com/board"
     assert board["specs"]["socket"] == "AM5"
+
+
+def test_a_memory_kit_is_added_with_its_specs(add_products, maintainer, client):
+    add_products(memory=[VENGEANCE, VENGEANCE | {"part_number": "OTHER", "cas_latency": ""}])
+
+    kit, unconfirmed = [
+        maintainer.form_values("memory", one["id"]) for one in products(client, "memory")
+    ]
+    assert kit["name"] == "Vengeance 32GB (2x16GB) DDR5-6000 CL36 Black"
+    assert kit["memory_type"] == "DDR5"
+    assert (kit["modules"], kit["capacity_gb"]) == (2, 32)
+    assert (kit["speed_mts"], kit["cas_latency"]) == (6000, 36)
+    assert kit["spec_sources"] == "https://example.com/memory"
+    assert unconfirmed["cas_latency"] == ""
 
 
 @pytest.mark.parametrize(
@@ -238,25 +267,33 @@ MOTHERBOARD_MISTAKES = [
     ({"bios_support": "Ryzen 7000"}, "“Ryzen 7000” is not"),
     ({"bios_support": "Ryzen 7000 = any; Ryzen 7000 = never"}, "“Ryzen 7000” twice"),
 ]
+MEMORY_MISTAKES = [
+    ({"memory_type": "DDR6"}, "not a valid choice"),
+    ({"modules": "0"}, "greater than or equal to 1"),
+    ({"speed_mts": "6000 MT/s"}, "must be an integer"),
+]
 
 
 @pytest.mark.parametrize(
     ("file", "mistake", "message"),
     [("cpus.csv", *one) for one in CPU_MISTAKES]
-    + [("motherboards.csv", *one) for one in MOTHERBOARD_MISTAKES],
+    + [("motherboards.csv", *one) for one in MOTHERBOARD_MISTAKES]
+    + [("memory.csv", *one) for one in MEMORY_MISTAKES],
 )
 def test_one_mistake_stops_everything(add_products, client, file, mistake, message):
-    cpus, boards = [RYZEN_7600], [B650M | {"bios_support": ""}]
-    if file == "cpus.csv":
-        cpus.append(RYZEN_7600 | {"part_number": "OTHER"} | mistake)
-    else:
-        boards.append(B650M | {"part_number": "OTHER", "bios_support": ""} | mistake)
+    rows = {
+        "cpus.csv": [RYZEN_7600],
+        "motherboards.csv": [B650M | {"bios_support": ""}],
+        "memory.csv": [VENGEANCE],
+    }
+    rows[file].append(rows[file][0] | {"part_number": "OTHER"} | mistake)
 
     with pytest.raises(CommandError, match=message) as stopped:
-        add_products(cpus, boards)
+        add_products(*rows.values())
 
     assert f"{file}, line 3" in str(stopped.value)
-    assert products(client, "cpu") == products(client, "motherboard") == []
+    for category in ("cpu", "motherboard", "memory"):
+        assert products(client, category) == []
 
 
 def test_a_mistake_leaves_existing_products_unchanged(add_products, maintainer, client):
@@ -322,7 +359,11 @@ def test_the_projects_own_files_can_be_added_twice(client):
     call_command("add_products")
     call_command("add_products")
 
-    for category, file in (("cpu", "cpus.csv"), ("motherboard", "motherboards.csv")):
+    for category, file in (
+        ("cpu", "cpus.csv"),
+        ("motherboard", "motherboards.csv"),
+        ("memory", "memory.csv"),
+    ):
         rows = in_file(file)
         added = products(client, category)
         assert {one["part_number"] for one in added} == {row["part_number"] for row in rows}
