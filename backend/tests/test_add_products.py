@@ -6,7 +6,7 @@ import pytest
 from django.core.management import CommandError, call_command
 
 from catalog.management.commands.add_products import DATA, FILES
-from catalog.models import Chipset
+from catalog.models import Chipset, Cooler
 
 pytestmark = pytest.mark.django_db
 
@@ -78,6 +78,26 @@ NS100 = {
     "sources": "https://example.com/drive",
 }
 
+AIR_COOLER = {
+    "manufacturer": "Noctua",
+    "name": "NH-U12S redux",
+    "part_number": "NH-U12S redux",
+    "cooler_type": "air",
+    "sockets": "AM4; AM5; LGA1700",
+    "height_mm": "158",
+    "radiator_mm": "",
+    "sources": "https://example.com/air",
+}
+LIQUID_COOLER = AIR_COOLER | {
+    "manufacturer": "Arctic",
+    "name": "Liquid Freezer III 280",
+    "part_number": "ACFRE00135A",
+    "cooler_type": "liquid",
+    "height_mm": "",
+    "radiator_mm": "280",
+    "sources": "https://example.com/liquid",
+}
+
 
 @pytest.fixture
 def add_products(tmp_path):
@@ -90,6 +110,7 @@ def add_products(tmp_path):
         graphics_cards=(),
         storage=(),
         power_supplies=(),
+        coolers=(),
         leave_out=None,
     ):
         for file, rows in (
@@ -99,6 +120,7 @@ def add_products(tmp_path):
             ("graphics_cards.csv", graphics_cards),
             ("storage.csv", storage),
             ("power_supplies.csv", power_supplies),
+            ("coolers.csv", coolers),
         ):
             columns = [column for column in FILES[file].columns if column != leave_out]
             with (tmp_path / file).open("w", encoding="utf-8", newline="") as lines:
@@ -406,6 +428,57 @@ def test_a_power_supply_is_added_with_its_wattage(add_products, client):
     assert supply["specs"]["capacity_watts"] == 850
 
 
+def test_coolers_are_added_with_their_sockets_and_size(add_products, client):
+    add_products(coolers=[AIR_COOLER, LIQUID_COOLER])
+
+    assert {one["part_number"]: one["specs"] for one in products(client, "cooler")} == {
+        "NH-U12S redux": {
+            "cooler_type": "air",
+            "sockets": ["AM4", "AM5", "LGA1700"],
+            "height_mm": 158,
+            "radiator_mm": None,
+        },
+        "ACFRE00135A": {
+            "cooler_type": "liquid",
+            "sockets": ["AM4", "AM5", "LGA1700"],
+            "height_mm": None,
+            "radiator_mm": 280,
+        },
+    }
+
+
+def test_blank_sockets_of_a_cooler_are_unknown_until_a_file_has_them(add_products, client):
+    add_products(coolers=[AIR_COOLER | {"sockets": ""}])
+    [cooler] = products(client, "cooler")
+    assert cooler["specs"]["sockets"] is None
+
+    add_products(coolers=[AIR_COOLER | {"sources": "https://example.com/sockets"}])
+    [cooler] = products(client, "cooler")
+    assert cooler["specs"]["sockets"] == ["AM4", "AM5", "LGA1700"]
+    sources = Cooler.objects.get().spec_sources
+    assert sources == "https://example.com/air\nhttps://example.com/sockets"
+
+
+def test_sockets_that_a_cooler_already_has_are_never_changed(add_products, client, maintainer):
+    maintainer.add_product(
+        "cooler", manufacturer="Noctua", part_number="NH-U12S redux", sockets=["AM4"]
+    )
+
+    add_products(coolers=[AIR_COOLER])
+
+    [cooler] = products(client, "cooler")
+    assert cooler["specs"]["sockets"] == ["AM4"]
+    assert cooler["specs"]["height_mm"] == 158
+
+
+@pytest.mark.parametrize("sockets", ["AM4; AM6", "AM4, AM5", "AM4; AM4"])
+def test_a_mistake_in_the_sockets_of_a_cooler_is_refused(add_products, client, sockets):
+    with pytest.raises(CommandError, match="coolers.csv, line 2"):
+        add_products(coolers=[AIR_COOLER | {"sockets": sockets}])
+
+    assert products(client, "cooler") == []
+
+
 def test_a_missing_column_is_refused(add_products):
     with pytest.raises(CommandError, match="motherboards.csv: The columns must be"):
         add_products([RYZEN_7600], leave_out="bios_support")
@@ -454,6 +527,7 @@ def test_the_projects_own_files_can_be_added_twice(client):
         ("graphics_card", "graphics_cards.csv"),
         ("storage", "storage.csv"),
         ("power_supply", "power_supplies.csv"),
+        ("cooler", "coolers.csv"),
     ):
         rows = in_file(file)
         added = products(client, category)
