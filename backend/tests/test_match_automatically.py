@@ -290,7 +290,7 @@ def test_an_upload_never_matches_a_decided_cpu_by_its_title(maintainer, client, 
     assert "automatic" not in kinds(maintainer, listing)
 
 
-BY_TITLE = {Category.CPU, Category.MOTHERBOARD}
+BY_TITLE = {Category.CPU, Category.MOTHERBOARD, Category.MEMORY}
 
 
 @pytest.mark.parametrize("category", sorted(set(Category.values) - BY_TITLE))
@@ -627,3 +627,227 @@ def test_the_wifi_that_another_version_is_named_after_leaves_doubt(maintainer):
         maintainer.add_product("motherboard", manufacturer="ASUS", name=name, part_number=name)
 
     assert not is_matched(new_listing(title, "motherboard", ""))
+
+
+RGB_KIT = "Vengeance RGB 32GB (2x16GB) DDR5-6000 CL36 Black"
+RGB_TITLE = "CORSAIR VENGEANCE RGB 32GB (2x16GB) DDR5 6000 MT/s CL36 Memory Kit – Black"
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "title"),
+    [
+        ("Corsair", RGB_KIT, RGB_TITLE),
+        (
+            "Corsair",
+            "Vengeance RGB 48GB (2x24GB) DDR5-6000 CL36 Black",
+            "Corsair Vengeance RGB DDR5-6000MHz 48GB (2x24GB) CL36-44-44-96 Dual-Channel Kit – "
+            "PC5-48000, Intel XMP 3.0, Black RGB Desktop Memory",
+        ),
+        (
+            "Corsair",
+            "Vengeance 96GB (2x48GB) DDR5-5600 CL40 Black",
+            "CORSAIR VENGEANCE 96GB (2x48GB) DDR5 5600 MT/s CL40 Low-Profile Non-RGB Memory Kit "
+            "– Black",
+        ),
+        (
+            "Corsair",
+            "Vengeance LPX 32GB (2x16GB) DDR4-3200 CL16 Black",
+            "Corsair VENGEANCE LPX 32GB (2 x 16GB) DDR4 3200MHz C16 Memory Kit - Black",
+        ),
+        (
+            "Corsair",
+            "Dominator Titanium RGB 96GB (2x48GB) DDR5-6600 CL32 White",
+            "CORSAIR DOMINATOR TITANIUM RGB 96GB (2x48GB) DDR5 DRAM 6600MT/s CL32 Intel XMP "
+            "Memory Kit — White",
+        ),
+        (
+            "G.Skill",
+            "Trident Z5 Royal RGB 48GB (2x24GB) DDR5-7200 CL36 Gold",
+            "G.Skill Trident Z5 Royal RGB 48GB (2x24GB) DDR5-7200 CL36-46-46-115 1.35V Dual "
+            "Channel Desktop Memory Kit, Intel XMP 3.0, Crystalline Light Bar, Electroplated Gold "
+            "Heatspreaders",
+        ),
+        (
+            "Kingston",
+            "FURY Renegade RGB 64GB (2x32GB) DDR5-6400 CL32 Silver/Black",
+            "Kingston FURY Renegade RGB Black 64GB (2x32GB) DDR5-6400 CL32 288-Pin DIMM Kit — Dual "
+            "Rank 2Rx8, RGB Lighting with Infrared Sync, Intel XMP 3.0, 1.4V, Silver/Black "
+            "Heatspreaders, High Performance Gaming Memory",
+        ),
+        (
+            "TwinMOS",
+            "VOLTX 16GB (1x16GB) DDR5-6000 CL36 Black",
+            "TwinMOS VOLTX DDR5-6000 CL36 16GB (1x16GB) Desktop RAM – XMP 3.0, EXPO Ready, "
+            "1.25V, Black Heatsink",
+        ),
+        (
+            "Team Group",
+            "T-Force Delta RGB 64GB (2x32GB) DDR5-6000 CL38 Black",
+            "TEAM T-FORCE DELTA RGB DDR5 64GB (2×32GB) Kit – 6000MHz CL38 Black",
+        ),
+    ],
+)
+def test_a_memory_kit_is_matched_by_its_title(maintainer, manufacturer, name, title):
+    maintainer.add_product("memory", manufacturer=manufacturer, name=name, part_number="ANY")
+
+    assert is_matched(new_listing(title, "memory", ""))
+
+
+@pytest.mark.parametrize("part_number", ["", "SAME"])
+@pytest.mark.parametrize(
+    ("name", "title"),
+    [
+        # One thing differs, and nothing else.
+        (RGB_KIT, RGB_TITLE.replace("2x16GB", "1x32GB")),
+        (RGB_KIT, RGB_TITLE.replace("32GB (2x16GB)", "64GB (4x16GB)")),
+        (RGB_KIT, RGB_TITLE.replace("32GB (2x16GB)", "64GB (2x32GB)")),
+        (RGB_KIT, RGB_TITLE.replace("6000", "6400")),
+        (RGB_KIT, RGB_TITLE.replace("CL36", "CL30")),
+        (RGB_KIT, RGB_TITLE.replace("CL36", "CL30-36-36-76")),
+        (RGB_KIT, RGB_TITLE.replace("DDR5", "DDR4")),
+        (RGB_KIT, RGB_TITLE.replace("Black", "White")),
+        (RGB_KIT, RGB_TITLE.replace("Black", "Cool Gray")),
+        (RGB_KIT, RGB_TITLE.replace("RGB", "")),
+        (RGB_KIT, RGB_TITLE.replace("RGB", "Non-RGB")),
+        (RGB_KIT, RGB_TITLE.replace("VENGEANCE RGB", "VENGEANCE RGB RS")),
+        (RGB_KIT, RGB_TITLE.replace("– Black", "– Cherry Blossom Black")),
+        (RGB_KIT.replace("RGB ", ""), RGB_TITLE),
+        (RGB_KIT.replace("RGB ", ""), RGB_TITLE.replace("RGB ", "") + ", RGB Lighting"),
+        (RGB_KIT + " AMD EXPO", RGB_TITLE),
+        # Laptop and server memory, and more than memory.
+        (RGB_KIT, RGB_TITLE.replace("Memory Kit", "SO-DIMM Laptop Memory")),
+        (RGB_KIT, RGB_TITLE.replace("Memory Kit", "ECC Registered DIMM Kit")),
+        (RGB_KIT, RGB_TITLE + " + Gigabyte B850M"),
+        (RGB_KIT, RGB_TITLE + " – Used"),
+        # It gives the part number of something else.
+        (RGB_KIT, RGB_TITLE + " (CMH32GX5M2E6000C36)"),
+        # Two latencies, so it is not clear which one is meant.
+        (RGB_KIT, RGB_TITLE + ", JEDEC CL40"),
+    ],
+)
+def test_another_memory_kit_stays_in_the_queue(maintainer, part_number, name, title):
+    maintainer.add_product("memory", manufacturer="Corsair", name=name, part_number="SAME")
+
+    assert not is_matched(new_listing(title, "memory", part_number))
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        RGB_TITLE.replace(" – Black", ""),
+        RGB_TITLE.replace(" (2x16GB)", ""),
+        RGB_TITLE.replace(" CL36", ""),
+        RGB_TITLE.replace(" 6000 MT/s", ""),
+        RGB_TITLE.replace("CORSAIR ", ""),
+        RGB_TITLE.replace("CORSAIR", "Lexar"),
+        "Case for " + RGB_TITLE,
+    ],
+)
+def test_a_memory_title_that_leaves_something_out_needs_a_part_number(maintainer, title):
+    maintainer.add_product("memory", manufacturer="Corsair", name=RGB_KIT, part_number="SAME")
+
+    assert not is_matched(new_listing(title, "memory", ""))
+
+
+KINGSTON_RGB = "FURY Beast RGB 16GB (1x16GB) DDR5-6000 CL30 Black"
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "part_number", "title"),
+    [
+        # Neither says that it has RGB, or how many modules there are.
+        (
+            "Kingston",
+            KINGSTON_RGB,
+            "KF560C30BBA-16",
+            "Kingston FURY Beast DDR5 6000MHz 16GB CL30 Desktop Memory – Intel XMP 3.0 & AMD EXPO "
+            "Ready (KF560C30BBA-16)",
+        ),
+        (
+            "Kingston",
+            "FURY Beast RGB 64GB (2x32GB) DDR4-3200 CL16 Black",
+            "KF432C16BB2AK2/64",
+            "Kingston FURY Beast RGB 64GB (2x32GB) DDR4 3200MT/s CL16 Desktop Memory - Intel XMP "
+            "- AMD Ryzen Compatible - Plug N Play - KF432C16BB2AK2/64",
+        ),
+        (
+            "ADATA",
+            "Premier 64GB (1x64GB) DDR5-5600 CL46",
+            "AD5U560064G-S",
+            "ADATA AD5U560064G-S 64GB DDR5 5600 MT/s CL46 U-DIMM Desktop Memory",
+        ),
+        (
+            "Team Group",
+            "T-Force Delta RGB 8GB (1x8GB) DDR4-3200 CL16 Black",
+            "TF3D48G3200HC16C01",
+            "TEAMGROUP 8GB (1X8GB) DDR4 3200MHZ —T-Force Delta RGB Series Black Gaming Desktop "
+            "Memory - TF3D48G3200HC16C01",
+        ),
+    ],
+)
+def test_a_part_number_in_a_memory_title_settles_what_it_leaves_out(
+    maintainer, manufacturer, name, part_number, title
+):
+    maintainer.add_product("memory", manufacturer=manufacturer, name=name, part_number=part_number)
+    # Otherwise the same, so without the part number it would not be clear.
+    maintainer.add_product(
+        "memory", manufacturer=manufacturer, name=name, part_number=f"{part_number}X"
+    )
+
+    assert is_matched(new_listing(title, "memory", ""))
+
+
+def test_a_part_number_in_a_memory_title_does_not_excuse_another_capacity(maintainer):
+    maintainer.add_product(
+        "memory",
+        manufacturer="Team Group",
+        name="T-Force Delta RGB 8GB (1x8GB) DDR4-3200 CL16 Black",
+        part_number="TF3D48G3200HC16C01",
+    )
+
+    title = (
+        "TEAMGROUP 16GB (1X16GB) DDR4 3200MHZ —T-Force Delta RGB Series Black Gaming Desktop "
+        "Memory - TF3D48G3200HC16C01"
+    )
+    assert not is_matched(new_listing(title, "memory", ""))
+
+
+def test_two_memory_kits_of_the_same_name_stay_in_the_queue(maintainer):
+    for part_number in ("CMH32GX5M2B6000C36", "CMH32GX5M2E6000C36K"):
+        maintainer.add_product(
+            "memory", manufacturer="Corsair", name=RGB_KIT, part_number=part_number
+        )
+
+    assert not is_matched(new_listing(RGB_TITLE, "memory", ""))
+
+
+def test_expo_in_a_memory_title_is_a_doubt_when_another_version_is_named_after_it(maintainer):
+    title = RGB_TITLE.replace("–", "– AMD EXPO,")
+    maintainer.add_product("memory", manufacturer="Corsair", name=RGB_KIT, part_number="XMP")
+    other = RGB_KIT.replace("Black", "Grey AMD EXPO")
+    maintainer.add_product("memory", manufacturer="Corsair", name=other, part_number="EXPO")
+
+    assert not is_matched(new_listing(title, "memory", ""))
+    assert is_matched(new_listing(RGB_TITLE, "memory", ""))
+
+
+def test_a_short_memory_name_is_matched_by_the_retailers_part_number(maintainer):
+    maintainer.add_product(
+        "memory", manufacturer="Kingston", name="FURY Beast 32GB", part_number="SAME"
+    )
+
+    assert is_matched(new_listing("Kingston FURY Beast 32GB DDR5 6000MHz CL30", "memory"))
+
+
+def test_a_memory_name_without_a_model_needs_a_part_number(maintainer):
+    """Lexar's plain modules have no name, so the numbers alone could be those of another series."""
+    maintainer.add_product(
+        "memory",
+        manufacturer="Lexar",
+        name="16GB (1x16GB) DDR4-3200 CL22",
+        part_number="LD4AU016G-B3200GSST",
+    )
+    title = "Lexar 16GB (1x16GB) DDR4 3200 MHz CL22 Desktop Memory"
+
+    assert not is_matched(new_listing(f"{title} – THOR", "memory", ""))
+    assert is_matched(new_listing(f"{title} LD4AU016G-B3200GSST", "memory", ""))

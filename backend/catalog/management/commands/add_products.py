@@ -13,6 +13,7 @@ from catalog.models import (
     BiosSupportLevel,
     Cpu,
     CpuGeneration,
+    Memory,
     Motherboard,
     Product,
     Socket,
@@ -69,6 +70,9 @@ FILES = {
             "sata_ports",
         ),
         has_bios_support=True,
+    ),
+    "memory.csv": ProductFile(
+        Memory, ("memory_type", "modules", "capacity_gb", "speed_mts", "cas_latency")
     ),
 }
 
