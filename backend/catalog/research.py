@@ -75,8 +75,8 @@ def picks(listing, products):
 
     An upload does not know the part number, so both must be right.
     """
-    by_title = Listing(url=listing.url, title=listing.title, category=listing.category)
-    return [product_sold(listing, products), product_sold(by_title, products)]
+    without_number = Listing(url=listing.url, title=listing.title, category=listing.category)
+    return [product_sold(listing, products), product_sold(without_number, products)]
 
 
 def compare(findings, category):

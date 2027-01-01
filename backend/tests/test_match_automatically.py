@@ -1090,6 +1090,12 @@ def test_the_plain_model_number_is_not_part_of_the_oc_one(maintainer):
             "MSI GeForce RTX 5070 12G VANGUARD SOC Graphics Card",
             "msi-geforce-rtx-5070-12g-vanguard-soc-launch-edition",
         ),
+        (
+            "ASUS",
+            "Dual RTX 5060 8GB OC",
+            "ASUS Dual GeForce RTX 5060 8GB GDDR7 OC Edition",
+            "asus-dual-geforce-rtx-5060-white-oc-edition-8gb-gddr7",
+        ),
     ],
 )
 def test_an_address_that_names_another_version_leaves_doubt(

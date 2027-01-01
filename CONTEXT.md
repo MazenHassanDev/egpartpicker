@@ -57,7 +57,7 @@ A link stating that a Listing is selling a particular Product, made by the maint
 _Avoid_: Mapping, guess
 
 **Automatic Match**:
-A Match made without the maintainer, because the Listing's title names the exact model of only one Product, nothing in it suggests another version, any part number it has agrees, and nobody had decided about it. Once the maintainer changes or clears it, the Listing is never matched automatically again.
+A Match made without the maintainer, because the Listing's title names the exact model of only one Product, nothing in it or in the Listing's web address suggests another version, any part number it has agrees, and nobody had decided about it. Once the maintainer changes or clears it, the Listing is never matched automatically again.
 _Avoid_: Suggestion, auto-approval
 
 **Suggestion**:
