@@ -22,12 +22,14 @@
 <ul>{% for name, reason in report.problems %}<li><strong>{{ name }}</strong>: {{ reason }}</li>{% endfor %}</ul>
 {% endif %}
 {% for category_report in report.categories %}
-<h3>{{ category_report.category.label }}</h3>
+<h3>{{ category_report.name }}</h3>
 <p>Listings imported: {{ category_report.imported }}, of which new: {{ category_report.new }}.</p>
 {% if category_report.missing_pages %}
 <p>Missing pages, of {{ category_report.page_count }} with {{ category_report.page_size }} Listings each: {{ category_report.missing_pages|join:", " }}.</p>
 {% endif %}
-{% if category_report.complete %}
+{% if category_report.complete and category_report.incomplete_parts %}
+<p>All of this part was read, but no Listing was counted as missing. That also needs every page of: {{ category_report.incomplete_parts|join:", " }}.</p>
+{% elif category_report.complete %}
 <p>The whole category was read, so Listings that were not in it count as missing.</p>
 {% elif category_report.read_in_full and not category_report.missing_pages %}
 <p>No page is missing, but the pages do not add up to the whole category. It may have changed while you saved them, or they may be sorted differently. No Listing was counted as missing.</p>

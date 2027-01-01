@@ -209,6 +209,87 @@ def test_28_pages_of_100_listings_can_be_uploaded(maintainer):
     assert [(each.imported, each.complete) for each in report.categories] == [(400, True)] * 7
 
 
+SUBCATEGORIES = {"Hard": 34, "SSD": 78, "Internal": 76, "External": 77}
+
+
+def subcategory(name, replace=None):
+    """A page of one of El Badr's storage subcategories, which has the same Listings."""
+    number = f"category-{SUBCATEGORIES[name]}"
+    return saved("storage-1", f"{name}.html", {"category-108": number} | (replace or {}))
+
+
+def whole_storage_category(replace=None):
+    return [
+        saved("storage-1", replace=replace),
+        *(subcategory(name, replace) for name in SUBCATEGORIES),
+    ]
+
+
+def without_ironwolf():
+    """What to replace, so that a storage page has another Listing instead of it."""
+    text = (PAGES / "el_badr/storage-1.html").read_text()
+    [address] = set(re.findall(rf"{HOME}([\w-]*ironwolf[\w-]*)", text))
+    return {address: "another-drive"}
+
+
+@pytest.mark.parametrize("name", SUBCATEGORIES)
+def test_a_storage_subcategory_can_be_uploaded(maintainer, name):
+    report = maintainer.upload(subcategory(name))
+
+    assert report.problems == []
+    assert only_category(report).name == f"Storage ({name})"
+    assert only_category(report).imported == 2
+    assert {listing.category for listing in maintainer.listings()} == {"storage"}
+
+
+def test_the_same_page_number_of_each_storage_part_can_be_uploaded_together(maintainer):
+    """A drive in several of them is stored, and counted as new, once."""
+    report = maintainer.upload(*reversed(whole_storage_category()))
+
+    assert report.problems == []
+    assert [each.part for each in report.categories] == ["", *SUBCATEGORIES]
+    assert [each.new for each in report.categories] == [2, 0, 0, 0, 0]
+    assert all(each.complete and not each.incomplete_parts for each in report.categories)
+    listings = maintainer.listings()
+    assert len(listings) == 2
+    assert all(len(maintainer.price_checks(listing)) == 1 for listing in listings)
+
+
+def test_a_drive_is_missing_only_when_every_part_of_storage_lacks_it(maintainer):
+    maintainer.upload(*whole_storage_category(), saved_on=LAST_WEEK)
+    gone = without_ironwolf()
+
+    # Some parts are not uploaded.
+    some = maintainer.upload(
+        saved("storage-1", replace=gone),
+        subcategory("SSD", gone),
+        saved_on=TODAY - timedelta(days=3),
+    )
+    assert all(each.complete for each in some.categories)
+    assert some.categories[0].incomplete_parts == [
+        "Storage (Hard)",
+        "Storage (Internal)",
+        "Storage (External)",
+    ]
+    assert missed(maintainer) == {}
+
+    # One part still has it.
+    *others, _ = whole_storage_category(gone)
+    maintainer.upload(*others, subcategory("External"), saved_on=TODAY - timedelta(days=2))
+    assert missed(maintainer) == {}
+
+    maintainer.upload(*whole_storage_category(gone))
+    assert list(missed(maintainer).values()) == [1]
+
+
+def test_the_screen_names_the_parts_of_storage_that_are_needed(maintainer):
+    shown = shown_after(maintainer, subcategory("Hard"))
+
+    assert "Storage (Hard) Listings imported: 2" in shown
+    assert "That also needs every page of: Storage, Storage (SSD)" in shown
+    assert "count as missing" not in shown
+
+
 def shown_after(maintainer, *files):
     """The text of the screen after an upload."""
     response = maintainer.submit_upload(*files)

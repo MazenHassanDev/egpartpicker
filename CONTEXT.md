@@ -45,7 +45,7 @@ Pages of one or more of a Retailer's categories that the maintainer saved in a b
 _Avoid_: Manual crawl, import
 
 **Complete upload**:
-An upload that had every page of a category, all read in full. Only then is a Listing of that category that was not found known to be missing. Each category is judged by itself, so one upload can be complete for some and partial for others. What a partial one did read is still stored.
+An upload that had every page of a category and of its subcategories that can be uploaded, all read in full. Only then is a Listing of that category that was not found known to be missing. Each category is judged by itself, so one upload can be complete for some and partial for others. What a partial one did read is still stored.
 _Avoid_: Successful upload, full upload
 
 **Unavailable**:

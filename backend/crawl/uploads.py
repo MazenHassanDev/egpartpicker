@@ -24,17 +24,28 @@ READERS = {"el-badr": ElBadrReader()}
 
 @dataclass
 class CategoryReport:
+    """About one category, or one part of it if the Retailer splits it into several."""
+
     category: Category
+    # The name of the subcategory, or "" for the Retailer's page of the category itself.
+    part: str = ""
     imported: int = 0
     new: int = 0
-    # The numbers of the category's pages that were not uploaded, or could not be used.
+    # The numbers of its pages that were not uploaded, or could not be used.
     missing_pages: list[int] = field(default_factory=list)
     page_count: int = 0
     page_size: int = 0
     # Whether everything on the pages that could be used was read and stored.
     read_in_full: bool = True
-    # Whether the whole category was read in full, so that what was not found is missing.
+    # Whether all of it was read in full.
     complete: bool = False
+    # The parts of the category that were not complete. Only without any is a Listing that was
+    # not found known to be missing.
+    incomplete_parts: list[str] = field(default_factory=list)
+
+    @property
+    def name(self):
+        return name_of(self.category, self.part)
 
 
 @dataclass
@@ -51,19 +62,29 @@ def import_pages(retailer, saved_on, files):
     # The start of that day, so that a crawl on the same day counts as newer.
     saved_at = timezone.make_aware(datetime.combine(saved_on, time.min))
     report = UploadReport()
-    pages = _read_files(READERS[retailer.slug], files, report.problems)
+    reader = READERS[retailer.slug]
+    pages = _read_files(reader, files, report.problems)
 
     known_urls = set(retailer.listings.values_list("url", flat=True))
     complete = []
     # Not in the order of the files, which must not matter.
     for category in Category:
-        if category not in pages:
-            continue
-        category_report, found_urls = _store_category(
-            retailer, category, pages[category], saved_at, known_urls, report.problems
-        )
-        report.categories.append(category_report)
-        if category_report.complete:
+        parts = reader.category_parts(category)
+        part_reports, found_urls = [], set()
+        for part in parts:
+            if (category, part) not in pages:
+                continue
+            part_report = CategoryReport(category, part)
+            found_urls |= _store_pages(
+                retailer, part_report, pages[category, part], saved_at, known_urls, report.problems
+            )
+            part_reports.append(part_report)
+        complete_parts = {each.part for each in part_reports if each.complete}
+        incomplete_parts = [name_of(category, part) for part in parts if part not in complete_parts]
+        for part_report in part_reports:
+            part_report.incomplete_parts = incomplete_parts
+        report.categories.extend(part_reports)
+        if not incomplete_parts:
             complete.append((category, found_urls))
     # Only now, because a Listing missing from one category may have moved to another.
     for category, found_urls in complete:
@@ -72,17 +93,21 @@ def import_pages(retailer, saved_on, files):
     return report
 
 
+def name_of(category, part):
+    return f"{category.label} ({part})" if part else category.label
+
+
 def _read_files(reader, files, problems):
-    """The pages that could be used, as (file name, CategoryPage) lists by category."""
+    """The pages that could be used, as (file name, CategoryPage) lists by category and part."""
     pages = defaultdict(list)
     names = {}
     for file in files:
         try:
-            category, page = _read(reader, file)
-            place = (category, page.page_size, page.number)
+            category, part, page = _read(reader, file)
+            place = (category, part, page.page_size, page.number)
             if place in names:
                 raise Unreadable(
-                    f"It repeats page {page.number} of the {category.label} category, "
+                    f"It repeats page {page.number} of the {name_of(category, part)} category, "
                     f"which is also {names[place]}."
                 )
         except Unreadable as problem:
@@ -93,7 +118,7 @@ def _read_files(reader, files, problems):
             problems.append((file.name, reason))
         else:
             names[place] = file.name
-            pages[category].append((file.name, page))
+            pages[category, part].append((file.name, page))
             problems.extend((file.name, problem) for problem in page.problems)
     return pages
 
@@ -101,14 +126,14 @@ def _read_files(reader, files, problems):
 def _read(reader, file):
     # The address only has to be the Retailer's. Nothing is requested from it.
     response = HtmlResponse(reader.home, body=file.read())
-    category = reader.saved_category(response)
-    return category, reader.read_category(response, category)
+    category, part = reader.saved_category(response)
+    return category, part, reader.read_category(response, category)
 
 
-def _store_category(retailer, category, named_pages, saved_at, known_urls, problems):
-    """Returns the category's report, and the addresses of the Listings on its pages."""
+def _store_pages(retailer, report, named_pages, saved_at, known_urls, problems):
+    """Fills in the report, and returns the addresses of the Listings on the pages."""
     pages = [page for _, page in named_pages]
-    report = CategoryReport(category, read_in_full=not any(page.problems for page in pages))
+    report.read_in_full = not any(page.problems for page in pages)
     found_urls = set()
     for name, page in named_pages:
         for found in page.listings:
@@ -117,7 +142,7 @@ def _store_category(retailer, category, named_pages, saved_at, known_urls, probl
                 continue
             found_urls.add(found.url)
             try:
-                storage.store_check(retailer, category, found, saved_at)
+                storage.store_check(retailer, report.category, found, saved_at)
             except DataError as problem:
                 problems.append((name, f"{found.title}: {problem}"))
                 report.read_in_full = False
@@ -134,7 +159,7 @@ def _store_category(retailer, category, named_pages, saved_at, known_urls, probl
         # Otherwise the category changed, or was sorted differently, between its pages.
         and {page.total for page in pages} == {len(found_urls)}
     )
-    return report, found_urls
+    return found_urls
 
 
 def _find_missing_pages(report, pages):
