@@ -182,6 +182,19 @@ def test_only_approved_matches_produce_offers(maintainer, client):
     assert datetime.fromisoformat(offer["checked_at"]) == start_of(TODAY)
 
 
+@pytest.mark.parametrize(("days_ago", "is_old"), [(6, False), (8, True)])
+def test_an_uploaded_price_gets_old_like_any_other(maintainer, client, days_ago, is_old):
+    maintainer.add_product("motherboard", part_number="RIGHT")
+    maintainer.upload(
+        saved("motherboard-1"), category=MOTHERBOARDS, saved_on=TODAY - timedelta(days=days_ago)
+    )
+    maintainer.review(by_address(maintainer.listings())[MSI_H610M], product="RIGHT")
+
+    [offer] = offers(client)["RIGHT"]
+
+    assert offer["price_is_old"] is is_old
+
+
 @pytest.mark.parametrize("newer", ["crawl", "upload"])
 def test_older_pages_never_replace_what_is_newer(el_badr, maintainer, client, newer):
     maintainer.add_product("motherboard", part_number="RIGHT")

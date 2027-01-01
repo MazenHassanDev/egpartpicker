@@ -54,6 +54,7 @@ def test_a_matched_listing_is_an_offer_for_its_product(crawled, maintainer, clie
     assert offer == {
         "retailer": "El Badr",
         "price_egp": "3999.00",
+        "price_is_old": False,
         "available": True,
         "in_stock": True,
         "url": HOME + MSI_H610M,

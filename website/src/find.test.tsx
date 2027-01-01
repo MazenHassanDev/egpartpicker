@@ -282,6 +282,7 @@ describe('sorting by price', () => {
   const offer = (price_egp: string | null, in_stock = true) => ({
     retailer: 'El Badr',
     price_egp,
+    price_is_old: false,
     available: true,
     in_stock,
     checked_at: '2026-12-30T10:00:00Z',
@@ -320,6 +321,33 @@ describe('sorting by price', () => {
       within(screen.getByRole('row', { name: /Sold out/ })).getByText('Not in stock at any Retailer we track.'),
     ).toBeVisible()
   })
+})
+
+test('an old price in a list is labelled, and can still be the cheapest', async () => {
+  const offer = {
+    retailer: 'El Badr',
+    price_egp: '9000.00',
+    price_is_old: true,
+    available: true,
+    in_stock: true,
+    checked_at: '2026-12-20T10:00:00Z',
+    url: 'https://elbadrgroupeg.store/old',
+  }
+  const recent = { ...offer, price_egp: '9500.00', price_is_old: false, url: 'https://example.com/' }
+  publicApiReturns({
+    '/api/products?category=cpu': [
+      { ...ryzen, id: 44, name: 'Old', offers: [offer, recent] },
+      { ...ryzen, id: 45, name: 'Recent', offers: [recent] },
+    ],
+  })
+  open('/categories/cpu')
+
+  const old = within(await screen.findByRole('row', { name: /AMD Old/ }))
+  expect(old.getByText(/9,000/)).toBeVisible()
+  expect(old.getByText('May be outdated')).toBeVisible()
+  expect(old.getByText(/Dec 20, 2026/)).toBeVisible()
+  const other = within(screen.getByRole('row', { name: /AMD Recent/ }))
+  expect(other.queryByText('May be outdated')).not.toBeInTheDocument()
 })
 
 describe('with a Build', () => {

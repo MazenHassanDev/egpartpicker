@@ -1,10 +1,12 @@
 """A Build costs the sum of the cheapest in-stock Offer for each of its Products."""
 
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
+from django.utils import timezone
 
-from catalog.models import Category, Retailer
+from catalog.models import Category, PriceCheck, Retailer
 from crawl.reading import FoundListing
 from crawl.storage import store_check
 
@@ -70,6 +72,69 @@ def test_an_unavailable_offer_is_not_counted(client, sold_as, el_badr, settings)
     # The MSI Listing was cheaper, at 3,999.
     assert price["total_egp"] == "11999.00"
     assert price["offers"]["motherboard"]["url"] == HOME + ASUS_B850M
+
+
+def last_checked(address, ago):
+    """Makes the crawl that found this Listing one of some time ago."""
+    checks = PriceCheck.objects.filter(listing__url=HOME + address)
+    assert checks.update(checked_at=timezone.now() - ago) == 1
+
+
+@pytest.mark.parametrize(
+    ("ago", "is_old"),
+    [
+        (timedelta(days=7) - timedelta(minutes=1), False),
+        (timedelta(days=7, minutes=1), True),
+    ],
+    ids=["just under", "just over"],
+)
+def test_a_price_is_old_when_last_checked_more_than_7_days_ago(client, sold_as, ago, is_old):
+    motherboard = sold_as("motherboard", MSI_H610M)
+    last_checked(MSI_H610M, ago)
+
+    [offer] = client.get(f"/api/products/{motherboard}").json()["offers"]
+
+    assert offer["price_is_old"] is is_old
+    assert offer["price_egp"] == "3999.00"
+
+
+def test_the_number_of_days_is_a_setting(client, sold_as, settings):
+    settings.OLD_PRICE_DAYS = 2
+    motherboard = sold_as("motherboard", MSI_H610M)
+    last_checked(MSI_H610M, timedelta(days=3))
+
+    [offer] = client.get(f"/api/products/{motherboard}").json()["offers"]
+
+    assert offer["price_is_old"] is True
+
+
+def test_an_offer_without_a_price_has_no_old_one(client, sold_as):
+    motherboard = sold_as("motherboard", GIGABYTE_B760M)
+    last_checked(GIGABYTE_B760M, timedelta(days=30))
+
+    [offer] = client.get(f"/api/products/{motherboard}").json()["offers"]
+
+    assert offer["price_egp"] is None
+    assert offer["price_is_old"] is False
+
+
+def test_an_old_price_can_be_the_cheapest_and_is_added_to_recent_ones(client, sold_as):
+    cpu = sold_as("cpu", RYZEN_9850X3D)
+    motherboard = sold_as("motherboard", ASUS_B850M, MSI_H610M)
+    last_checked(MSI_H610M, timedelta(days=30))
+
+    price = client.get(f"/api/build?cpu={cpu}&motherboard={motherboard}").json()["price"]
+
+    assert price["total_egp"] == "30498.00"
+    assert price["offers"]["cpu"]["price_is_old"] is False
+    assert price["offers"]["motherboard"]["url"] == HOME + MSI_H610M
+    assert price["offers"]["motherboard"]["price_is_old"] is True
+    shared = client.post(
+        "/api/shared-builds",
+        {"cpu": cpu, "motherboard": motherboard},
+        content_type="application/json",
+    ).json()
+    assert client.get(f"/api/shared-builds/{shared['id']}").json()["price"] == price
 
 
 @pytest.fixture

@@ -1,7 +1,11 @@
-"""What a Build costs, and which Offers that price comes from."""
+"""What a Build costs, which Offers that price comes from, and which prices are old."""
 
 from dataclasses import dataclass
+from datetime import timedelta
 from decimal import Decimal
+
+from django.conf import settings
+from django.utils import timezone
 
 from .builds import Parts, each
 from .models import Listing, Product
@@ -43,3 +47,9 @@ def default_offer(product: Product) -> Listing | None:
         key=lambda offer: offer.price_egp,
         default=None,
     )
+
+
+def is_old(offer: Listing) -> bool:
+    """Whether the Offer has a price that may be outdated. It counts like any other."""
+    limit = timezone.now() - timedelta(days=settings.OLD_PRICE_DAYS)
+    return offer.price_egp is not None and offer.last_checked_at < limit

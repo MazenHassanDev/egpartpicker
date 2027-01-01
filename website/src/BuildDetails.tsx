@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type {
   Build,
-  BuildPrice,
   Category,
   Compatibility,
   Offer,
@@ -42,7 +41,7 @@ export function BuildDetails({ build, chosen, isEditable }: BuildDetailsProps) {
       ))}
       <MissingSection missing={build.missing} />
       {build.reminders.length > 0 && <Reminders reminders={build.reminders} />}
-      <PriceSection price={build.price} />
+      <PriceSection build={build} />
       <CompatibilitySection compatibility={build.compatibility} isEditable={isEditable} />
       <NotCheckedSection />
     </>
@@ -154,8 +153,10 @@ function Reminders({ reminders }: { reminders: Reminder[] }) {
   )
 }
 
-function PriceSection({ price }: { price: BuildPrice }) {
+function PriceSection({ build }: { build: Build }) {
   const { t } = useTranslation()
+  const { price } = build
+  const withOldPrice = productsWithOldPrice(build)
   return (
     <section aria-labelledby="price">
       <h2 id="price">{t('build.price.title')}</h2>
@@ -165,6 +166,18 @@ function PriceSection({ price }: { price: BuildPrice }) {
             <Price amount={price.total_egp} />
           </p>
           {price.some_parts_unpriced && <p>{t('build.price.some_parts_unpriced')}</p>}
+          {withOldPrice.length > 0 && (
+            <>
+              <p>{t('build.price.old_prices')}</p>
+              <ul>
+                {withOldPrice.map((product) => (
+                  <li key={product.id}>
+                    <bdi>{fullName(product)}</bdi>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </>
       ) : (
         <p>
@@ -177,6 +190,17 @@ function PriceSection({ price }: { price: BuildPrice }) {
       )}
       <p>{t('build.price.without_delivery')}</p>
     </section>
+  )
+}
+
+/** Those whose counted price may be outdated. Several of the same drive are named once. */
+function productsWithOldPrice({ parts, price }: Build): Product[] {
+  const products = CATEGORIES.flatMap((category) => {
+    const offers = [price.offers[category]].flat()
+    return [parts[category]].flat().filter((_, index) => offers[index]?.price_is_old)
+  }).filter((product) => product !== null)
+  return products.filter(
+    ({ id }, index) => products.findIndex((product) => product.id === id) === index,
   )
 }
 

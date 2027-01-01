@@ -104,6 +104,11 @@ MISSED_CRAWLS_BEFORE_UNAVAILABLE = int(os.environ.get("MISSED_CRAWLS_BEFORE_UNAV
 if MISSED_CRAWLS_BEFORE_UNAVAILABLE < 1:
     raise ImproperlyConfigured("MISSED_CRAWLS_BEFORE_UNAVAILABLE must be at least 1.")
 
+# A price last checked more than this many days ago is labelled as possibly outdated.
+OLD_PRICE_DAYS = int(os.environ.get("OLD_PRICE_DAYS", "7"))
+if OLD_PRICE_DAYS < 1:
+    raise ImproperlyConfigured("OLD_PRICE_DAYS must be at least 1.")
+
 # Where Rules that leave it to judgement start to give a Warning.
 COMPATIBILITY_LIMITS = Limits(
     tight_fit_mm=int(os.environ.get("TIGHT_FIT_MM", Limits.tight_fit_mm)),

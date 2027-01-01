@@ -147,6 +147,8 @@ export type Offer = {
   retailer: string
   /** In EGP, such as "3999.00". Null when an out-of-stock Listing shows no real price. */
   price_egp: string | null
+  /** True when the price may be outdated. It still counts. */
+  price_is_old: boolean
   /** False when recent crawls did not find its Listing. It is then not in stock, and `url` may be dead. */
   available: boolean
   in_stock: boolean
