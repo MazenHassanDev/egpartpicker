@@ -9,6 +9,7 @@ from collections import defaultdict
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 
+from .cards import mentions_another_card, names_same_card
 from .kits import may_be_expo_version, names_same_kit
 from .models import Category, Listing, Product, ReviewDecision
 from .power_supplies import could_be_another, has_code, names_same_supply
@@ -26,6 +27,7 @@ MATCHED_BY_TITLE = {
     Category.CPU,
     Category.MOTHERBOARD,
     Category.MEMORY,
+    Category.GRAPHICS_CARD,
     Category.POWER_SUPPLY,
 }
 
@@ -161,6 +163,12 @@ def product_sold(listing, products):
         ):
             return product
         return None
+    if product.category == Category.GRAPHICS_CARD:
+        if names_same_card(listing.title, product) and not mentions_another_card(
+            listing.title, product, others
+        ):
+            return product
+        return None
     if product.category == Category.POWER_SUPPLY:
         if names_same_supply(listing.title, product) and not could_be_another(
             listing.title, product, others
@@ -183,6 +191,8 @@ def title_settles(title, product):
     """Whether the title alone is enough to tell that this is the Product, and which version."""
     if product.category == Category.MEMORY:
         return names_same_kit(title, product)
+    if product.category == Category.GRAPHICS_CARD:
+        return names_same_card(title, product)
     if product.category == Category.POWER_SUPPLY:
         return names_same_supply(title, product)
     if not names_same_model(title, product):

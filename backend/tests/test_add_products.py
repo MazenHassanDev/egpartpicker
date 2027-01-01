@@ -6,6 +6,7 @@ import pytest
 from django.core.management import CommandError, call_command
 
 from catalog.management.commands.add_products import DATA, FILES
+from catalog.models import Chipset
 
 pytestmark = pytest.mark.django_db
 
@@ -55,17 +56,30 @@ VENGEANCE = {
     "cas_latency": "36",
     "sources": "https://example.com/memory",
 }
+CARD = {
+    "manufacturer": "ASUS",
+    "name": "Dual GeForce RTX 5060 Ti OC 16GB",
+    "part_number": "90YV0MM0-M0NA00",
+    "chipset": "RTX 5060 Ti",
+    "memory_gb": "16",
+    "length_mm": "229",
+    "power_watts": "180",
+    "sources": "https://example.com/card",
+}
 
 
 @pytest.fixture
 def add_products(tmp_path):
     """Writes the files, and adds what is in them."""
 
-    def add(cpus=(), motherboards=(), memory=(), power_supplies=(), leave_out=None):
+    def add(
+        cpus=(), motherboards=(), memory=(), graphics_cards=(), power_supplies=(), leave_out=None
+    ):
         for file, rows in (
             ("cpus.csv", cpus),
             ("motherboards.csv", motherboards),
             ("memory.csv", memory),
+            ("graphics_cards.csv", graphics_cards),
             ("power_supplies.csv", power_supplies),
         ):
             columns = [column for column in FILES[file].columns if column != leave_out]
@@ -250,6 +264,29 @@ def test_bios_support_the_maintainer_entered_is_kept(add_products, maintainer, c
     assert bios_verdict(client, "Ryzen 7 9700X", "My board") == ("warning", "7D77v1D")
 
 
+def test_a_graphics_card_is_added_with_its_specs(add_products, maintainer, client):
+    add_products(graphics_cards=[CARD])
+
+    [card] = products(client, "graphics_card")
+    form = maintainer.form_values("graphics_card", card["id"])
+    assert (form["memory_gb"], form["length_mm"], form["power_watts"]) == (16, 229, 180)
+    assert form["spec_sources"] == "https://example.com/card"
+    assert card["specs"]["chipset"] == "RTX 5060 Ti"
+
+
+def test_a_new_chipset_is_added_once_and_shared(add_products, client, capsys):
+    white = CARD | {"name": "Dual GeForce RTX 5060 Ti White OC 16GB", "part_number": "WHITE"}
+
+    add_products(graphics_cards=[CARD, white])
+
+    assert [card["specs"]["chipset"] for card in products(client, "graphics_card")] == [
+        "RTX 5060 Ti",
+        "RTX 5060 Ti",
+    ]
+    assert Chipset.objects.count() == 1
+    assert "New chipsets: RTX 5060 Ti." in capsys.readouterr().out
+
+
 CPU_MISTAKES = [
     ({"socket": "AM6"}, "no socket “AM6”"),
     ({"cores": "six"}, "must be an integer"),
@@ -273,19 +310,25 @@ MEMORY_MISTAKES = [
     ({"modules": "0"}, "greater than or equal to 1"),
     ({"speed_mts": "6000 MT/s"}, "must be an integer"),
 ]
+CARD_MISTAKES = [
+    ({"length_mm": "228.5"}, "must be an integer"),
+    ({"chipset": "R" * 51}, "at most 50 characters"),
+]
 
 
 @pytest.mark.parametrize(
     ("file", "mistake", "message"),
     [("cpus.csv", *one) for one in CPU_MISTAKES]
     + [("motherboards.csv", *one) for one in MOTHERBOARD_MISTAKES]
-    + [("memory.csv", *one) for one in MEMORY_MISTAKES],
+    + [("memory.csv", *one) for one in MEMORY_MISTAKES]
+    + [("graphics_cards.csv", *one) for one in CARD_MISTAKES],
 )
 def test_one_mistake_stops_everything(add_products, client, file, mistake, message):
     rows = {
         "cpus.csv": [RYZEN_7600],
         "motherboards.csv": [B650M | {"bios_support": ""}],
         "memory.csv": [VENGEANCE],
+        "graphics_cards.csv": [CARD],
     }
     rows[file].append(rows[file][0] | {"part_number": "OTHER"} | mistake)
 
@@ -293,7 +336,7 @@ def test_one_mistake_stops_everything(add_products, client, file, mistake, messa
         add_products(*rows.values())
 
     assert f"{file}, line 3" in str(stopped.value)
-    for category in ("cpu", "motherboard", "memory"):
+    for category in ("cpu", "motherboard", "memory", "graphics_card"):
         assert products(client, category) == []
 
 
@@ -381,6 +424,7 @@ def test_the_projects_own_files_can_be_added_twice(client):
         ("cpu", "cpus.csv"),
         ("motherboard", "motherboards.csv"),
         ("memory", "memory.csv"),
+        ("graphics_card", "graphics_cards.csv"),
         ("power_supply", "power_supplies.csv"),
     ):
         rows = in_file(file)
