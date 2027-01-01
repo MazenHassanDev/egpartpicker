@@ -1,0 +1,121 @@
+manufacturer,name,part_number,storage_type,connection,capacity_gb,sources
+Apacer,AS2280P4 256GB,AP256GAS2280P4-1,SSD,M.2,256,https://erc-distribution.ge/upload/uploaded_files/614/5f08daf3a8884_as2280p4_spec_rev1.1.pdf
+Apacer,AS2280P4 512GB,AP512GAS2280P4-1,SSD,M.2,512,https://erc-distribution.ge/upload/uploaded_files/614/5f08daf3a8884_as2280p4_spec_rev1.1.pdf
+Apacer,AS2280P4 1TB,AP1TBAS2280P4-1,SSD,M.2,1000,https://erc-distribution.ge/upload/uploaded_files/614/5f08daf3a8884_as2280p4_spec_rev1.1.pdf
+Apacer,AS350X 128GB,AP128GAS350XR-1,SSD,SATA,128,https://www.jarcomputers.com/images/custom/docs/AS350X-1768345960.pdf
+Apacer,AS350X 256GB,AP256GAS350XR-1,SSD,SATA,256,https://www.jarcomputers.com/images/custom/docs/AS350X-1768345960.pdf
+Apacer,AS350X 512GB,AP512GAS350XR-1,SSD,SATA,512,https://www.jarcomputers.com/images/custom/docs/AS350X-1768345960.pdf
+Apacer,AS350X 1TB,AP1TBAS350XR-1,SSD,SATA,1000,https://www.jarcomputers.com/images/custom/docs/AS350X-1768345960.pdf
+Apacer,AS350X 2TB,AP2TBAS350XR-1,SSD,SATA,2000,https://www.jarcomputers.com/images/custom/docs/AS350X-1768345960.pdf
+Apacer,AS350X 4TB,AP4TBAS350XR-1,SSD,SATA,4000,https://www.jarcomputers.com/images/custom/docs/AS350X-1768345960.pdf
+Gigabyte,AORUS Gen5 14000 1TB,AG514K1TB,SSD,M.2,1000,https://www.vuugo.com/product/gigabyte-aorus-gen5-ag514k1tb/ https://pangoly.com/en/product/gigabyte-aorus-gen5-14000-1tb
+Gigabyte,AORUS Gen5 14000 2TB,AG514K2TB,SSD,M.2,2000,https://www.vuugo.com/product/gigabyte-aorus-gen5-ag514k2tb/ https://pangoly.com/en/product/gigabyte-aorus-gen5-14000-2tb
+HIKSEMI,WAVE(P) 128GB,HS-SSD-WAVE(P) 128G,SSD,M.2,128,https://www.regard.ru/api/site/files/goodspdf/download/1726
+HIKSEMI,WAVE(P) 256GB,HS-SSD-WAVE(P) 256G,SSD,M.2,256,https://www.regard.ru/api/site/files/goodspdf/download/1726
+HIKSEMI,WAVE(P) 512GB,HS-SSD-WAVE(P) 512G,SSD,M.2,512,https://www.regard.ru/api/site/files/goodspdf/download/1726
+HIKSEMI,WAVE(P) 1024GB,HS-SSD-WAVE(P) 1024G,SSD,M.2,1024,https://www.regard.ru/api/site/files/goodspdf/download/1726
+Lexar,NM610 PRO 500GB,LNM610P500G-RNNNG,SSD,M.2,500,https://resources.lexar.com/download/2043/na-version/14553/lexar_productsheet_nm610pro_ssd_202507.pdf
+Lexar,NM610 PRO 2TB,LNM610P002T-RNNNG,SSD,M.2,2000,https://resources.lexar.com/download/2043/na-version/14553/lexar_productsheet_nm610pro_ssd_202507.pdf
+Lexar,NQ700 1TB,LNQ700X001T-HNNNU,SSD,M.2,1000,https://americas.lexar.com/product/nq700-pcie-gen4x4-nvme-ssd/
+Lexar,NQ700 2TB,LNQ700X002T-HNNNU,SSD,M.2,2000,https://americas.lexar.com/product/nq700-pcie-gen4x4-nvme-ssd/
+Lexar,NS100 128GB,LNS100-128RBNA,SSD,SATA,128,https://americas.lexar.com/product/ssd-ns100/
+Lexar,NS100 256GB,LNS100-256RBNA,SSD,SATA,256,https://americas.lexar.com/product/ssd-ns100/
+Lexar,NS100 512GB,LNS100-512RBNA,SSD,SATA,512,https://americas.lexar.com/product/ssd-ns100/
+Lexar,NS100 1TB,LNS100-1TRBNA,SSD,SATA,1000,https://americas.lexar.com/product/ssd-ns100/
+Lexar,NS100 2TB,LNS100-2TRBNA,SSD,SATA,2000,https://americas.lexar.com/product/ssd-ns100/
+MSI,SPATIUM M580 FROZR 2TB,SM580PN2TBF,SSD,M.2,2000,https://www.aztekcomputers.com/sm580pn2tbf-spatium-m580-pcie-5-0-nvme-m-2-2tb-frozr-msi/p https://pangoly.com/en/product/msi-spatium-m580-frozr-2tb
+PNY,CS900 250GB,SSD7CS900-250-RB,SSD,SATA,250,https://www.pny.com/file%20library/company/support/product%20brochures/solid%20state%20drives/linecard-ssd-2026.pdf
+PNY,CS900 500GB,SSD7CS900-500-RB,SSD,SATA,500,https://www.pny.com/file%20library/company/support/product%20brochures/solid%20state%20drives/linecard-ssd-2026.pdf
+PNY,CS900 1TB,SSD7CS900-1TB-RB,SSD,SATA,1000,https://www.pny.com/file%20library/company/support/product%20brochures/solid%20state%20drives/linecard-ssd-2026.pdf
+PNY,CS900 2TB,SSD7CS900-2TB-RB,SSD,SATA,2000,https://www.pny.com/file%20library/company/support/product%20brochures/solid%20state%20drives/linecard-ssd-2026.pdf
+PNY,CS900 4TB,SSD7CS900-4TB-RB,SSD,SATA,4000,https://www.pny.com/file%20library/company/support/product%20brochures/solid%20state%20drives/linecard-ssd-2026.pdf
+PNY,CS1030 500GB,M280CS1030-500-RB,SSD,M.2,500,https://www.pny.com/file%20library/company/support/product%20brochures/solid%20state%20drives/linecard-ssd-2026.pdf
+PNY,CS1030 1TB,M280CS1030-1TB-RB,SSD,M.2,1000,https://www.pny.com/file%20library/company/support/product%20brochures/solid%20state%20drives/linecard-ssd-2026.pdf
+PNY,CS1030 2TB,M280CS1030-2TB-RB,SSD,M.2,2000,https://www.pny.com/file%20library/company/support/product%20brochures/solid%20state%20drives/linecard-ssd-2026.pdf
+Samsung,9100 PRO 1TB,MZ-VAP1T0BW,SSD,M.2,1000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_Datasheet_Rev.2.0.pdf
+Samsung,9100 PRO 1TB,MZ-VAP1T0B/AM,SSD,M.2,1000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_Datasheet_Rev.2.0.pdf
+Samsung,9100 PRO 1TB with Heatsink,MZ-VAP1T0CW,SSD,M.2,1000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_with_Heatsink_Datasheet_Rev.1.1.pdf
+Samsung,9100 PRO 2TB,MZ-VAP2T0BW,SSD,M.2,2000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_Datasheet_Rev.2.0.pdf
+Samsung,9100 PRO 2TB,MZ-VAP2T0B/AM,SSD,M.2,2000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_Datasheet_Rev.2.0.pdf
+Samsung,9100 PRO 2TB with Heatsink,MZ-VAP2T0CW,SSD,M.2,2000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_with_Heatsink_Datasheet_Rev.1.1.pdf
+Samsung,9100 PRO 4TB,MZ-VAP4T0BW,SSD,M.2,4000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_Datasheet_Rev.2.0.pdf
+Samsung,9100 PRO 4TB with Heatsink,MZ-VAP4T0CW,SSD,M.2,4000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_with_Heatsink_Datasheet_Rev.1.1.pdf
+Samsung,9100 PRO 8TB,MZ-VAP8T0BW,SSD,M.2,8000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_Datasheet_Rev.2.0.pdf
+Samsung,9100 PRO 8TB,MZ-VAP8T0B/AM,SSD,M.2,8000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_Datasheet_Rev.2.0.pdf
+Samsung,9100 PRO 8TB with Heatsink,MZ-VAP8T0CW,SSD,M.2,8000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_with_Heatsink_Datasheet_Rev.1.1.pdf
+Samsung,9100 PRO 4TB,MZ-VAP4T0B/AM,SSD,M.2,4000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_Datasheet_Rev.2.0.pdf
+Samsung,990 PRO 1TB,MZ-V9P1T0BW,SSD,M.2,1000,https://download.semiconductor.samsung.com/resources/brochure/990_PRO_Series_Brouchure_Web_Version_1.0.pdf
+Samsung,990 PRO 1TB with Heatsink,MZ-V9P1T0CW,SSD,M.2,1000,https://download.semiconductor.samsung.com/resources/brochure/990_PRO_Series_Brouchure_Web_Version_1.0.pdf
+Samsung,990 PRO 2TB,MZ-V9P2T0BW,SSD,M.2,2000,https://download.semiconductor.samsung.com/resources/brochure/990_PRO_Series_Brouchure_Web_Version_1.0.pdf
+Samsung,990 PRO 2TB with Heatsink,MZ-V9P2T0CW,SSD,M.2,2000,https://download.semiconductor.samsung.com/resources/brochure/990_PRO_Series_Brouchure_Web_Version_1.0.pdf
+Samsung,990 PRO 4TB,MZ-V9P4T0BW,SSD,M.2,4000,https://download.semiconductor.samsung.com/resources/brochure/990_PRO_Series_Brouchure_Web_Version_1.0.pdf
+Samsung,990 PRO 4TB with Heatsink,MZ-V9P4T0CW,SSD,M.2,4000,https://download.semiconductor.samsung.com/resources/brochure/990_PRO_Series_Brouchure_Web_Version_1.0.pdf
+SanDisk,Optimus 5100 500GB,SDSP51500GAN,SSD,M.2,500,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/sandisk-optimus/data-sheet-sandisk-optimus-5100-internal-ssd.pdf
+SanDisk,Optimus 5100 1TB,SDSP51100TAN,SSD,M.2,1000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/sandisk-optimus/data-sheet-sandisk-optimus-5100-internal-ssd.pdf
+SanDisk,Optimus 5100 2TB,SDSP51200TAN,SSD,M.2,2000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/sandisk-optimus/data-sheet-sandisk-optimus-5100-internal-ssd.pdf
+SanDisk,Optimus 5100 4TB,SDSP51400TAN,SSD,M.2,4000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/sandisk-optimus/data-sheet-sandisk-optimus-5100-internal-ssd.pdf
+Seagate,Exos M 24TB,ST24000NM001K,HDD,SATA,24000,https://www.seagate.com/content/dam/seagate/assets/support/internal-hard-drives/enterprise-hard-drives/exos-m/_shared/files/Seagate_Exos_SATA_Product_Manual_32-30-28-24TB_210048100E.pdf
+Seagate,Exos M 28TB,ST28000NM003K,HDD,SATA,28000,https://www.seagate.com/content/dam/seagate/assets/support/internal-hard-drives/enterprise-hard-drives/exos-m/_shared/files/Seagate_Exos_SATA_Product_Manual_32-30-28-24TB_210048100E.pdf
+Seagate,Exos M 30TB,ST30000NM004K,HDD,SATA,30000,https://www.seagate.com/content/dam/seagate/assets/support/internal-hard-drives/enterprise-hard-drives/exos-m/_shared/files/Seagate_Exos_SATA_Product_Manual_32-30-28-24TB_210048100E.pdf
+Seagate,IronWolf 2TB,ST2000VN003,HDD,SATA,2000,https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/ironwolf-12tb/ironwolf-16tb-DS1904-23-2509US-en_US.pdf
+Seagate,IronWolf 4TB,ST4000VN006,HDD,SATA,4000,https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/ironwolf-12tb/ironwolf-16tb-DS1904-23-2509US-en_US.pdf
+Seagate,IronWolf 6TB,ST6000VN006,HDD,SATA,6000,https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/ironwolf-12tb/ironwolf-16tb-DS1904-23-2509US-en_US.pdf
+Seagate,IronWolf 8TB,ST8000VN004,HDD,SATA,8000,https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/ironwolf-12tb/ironwolf-16tb-DS1904-23-2509US-en_US.pdf
+Seagate,IronWolf 8TB,ST8000VN002,HDD,SATA,8000,https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/ironwolf-12tb/ironwolf-16tb-DS1904-23-2509US-en_US.pdf
+Seagate,IronWolf 10TB,ST10000VN000,HDD,SATA,10000,https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/ironwolf-12tb/ironwolf-16tb-DS1904-23-2509US-en_US.pdf
+Seagate,IronWolf 12TB,ST12000VN0008,HDD,SATA,12000,https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/ironwolf-12tb/ironwolf-16tb-DS1904-23-2509US-en_US.pdf
+Seagate,SkyHawk AI 24TB,ST24000VE002,HDD,SATA,24000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,Exos M 32TB,ST32000NM004K,HDD,SATA,32000,https://www.seagate.com/content/dam/seagate/assets/support/internal-hard-drives/enterprise-hard-drives/exos-m/_shared/files/Seagate_Exos_SATA_Product_Manual_32-30-28-24TB_210048100E.pdf
+Seagate,IronWolf 16TB,ST16000VN001,HDD,SATA,16000,https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/ironwolf-12tb/ironwolf-16tb-DS1904-23-2509US-en_US.pdf
+Seagate,SkyHawk AI 20TB,ST20000VE003,HDD,SATA,20000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,SkyHawk AI 20TB,ST20000VE002,HDD,SATA,20000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,SkyHawk AI 16TB,ST16000VE004,HDD,SATA,16000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,SkyHawk AI 16TB,ST16000VE002,HDD,SATA,16000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,SkyHawk AI 12TB,ST12000VE003,HDD,SATA,12000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,SkyHawk AI 12TB,ST12000VE001,HDD,SATA,12000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,SkyHawk AI 10TB,ST10000VE001,HDD,SATA,10000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Seagate,SkyHawk AI 8TB,ST8000VE001,HDD,SATA,8000,https://www.seagate.com/content/dam/seagate/de_de/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-15C-2310US-de_DE.pdf
+Lexar,NM610 PRO 1TB,LNM610P001T-HNNNU,SSD,M.2,1000,https://americas.lexar.com/product/lexar-nm610-pro-m-2-2280-pcie-gen3x4-nvme-ssd/
+Lexar,NM610 PRO 1TB,LNM610P001T-RNNNG,SSD,M.2,1000,https://resources.lexar.com/download/2043/na-version/14553/lexar_productsheet_nm610pro_ssd_202507.pdf https://ssd-tester.com/lexar_nm610_pro_1tb.html
+WD,Black SN770 250GB,WDS250G3X0E,SSD,M.2,250,https://docs.rs-online.com/83b8/A700000013530863.pdf
+WD,Black SN770 500GB,WDS500G3X0E,SSD,M.2,500,https://docs.rs-online.com/83b8/A700000013530863.pdf
+WD,Black SN770 1TB,WDS100T3X0E,SSD,M.2,1000,https://docs.rs-online.com/83b8/A700000013530863.pdf
+WD,Black SN770 2TB,WDS200T3X0E,SSD,M.2,2000,https://docs.rs-online.com/83b8/A700000013530863.pdf
+WD,Black SN850X 1TB,WDS100T2X0E,SSD,M.2,1000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn850x-nvme-ssd.pdf
+WD,Black SN850X 1TB with Heatsink,WDS100T2XHE,SSD,M.2,1000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn850x-nvme-ssd.pdf
+WD,Black SN8100 1TB,WDS100T1X0M-00CMT0,SSD,M.2,1000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn8100-nvme-ssd.pdf
+WD,Black SN8100 1TB with Heatsink,WDS100T1XHM-00CMT0,SSD,M.2,1000,https://download.axilogi.com/westernDigital/datasheet/data-sheet-wd-black-sn8100-heatsink-nvme-ssd.pdf
+WD,Black SN850X 2TB,WDS200T2X0E,SSD,M.2,2000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn850x-nvme-ssd.pdf
+WD,Black SN850X 2TB with Heatsink,WDS200T2XHE,SSD,M.2,2000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn850x-nvme-ssd.pdf
+WD,Black SN8100 2TB,WDS200T1X0M-00CMT0,SSD,M.2,2000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn8100-nvme-ssd.pdf
+WD,Black SN8100 2TB with Heatsink,WDS200T1XHM-00CMT0,SSD,M.2,2000,https://download.axilogi.com/westernDigital/datasheet/data-sheet-wd-black-sn8100-heatsink-nvme-ssd.pdf
+WD,Black SN850X 4TB,WDS400T2X0E,SSD,M.2,4000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn850x-nvme-ssd.pdf
+WD,Black SN850X 4TB with Heatsink,WDS400T2XHE,SSD,M.2,4000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn850x-nvme-ssd.pdf
+WD,Black SN8100 4TB,WDS400T1X0M-00CMT0,SSD,M.2,4000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn8100-nvme-ssd.pdf
+WD,Black SN8100 4TB with Heatsink,WDS400T1XHM-00CMT0,SSD,M.2,4000,https://download.axilogi.com/westernDigital/datasheet/data-sheet-wd-black-sn8100-heatsink-nvme-ssd.pdf
+WD,Black SN850X 8TB,WDS800T2X0E,SSD,M.2,8000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn850x-nvme-ssd.pdf
+WD,Black SN850X 8TB with Heatsink,WDS800T2XHE,SSD,M.2,8000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn850x-nvme-ssd.pdf
+WD,Black SN8100 8TB,WDS800T1X0M-00CMT0,SSD,M.2,8000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn8100-nvme-ssd.pdf
+WD,Black SN8100 8TB with Heatsink,WDS800T1XHM-00CMT0,SSD,M.2,8000,https://download.axilogi.com/westernDigital/datasheet/data-sheet-wd-black-sn8100-heatsink-nvme-ssd.pdf
+WD,Black SN850P 1TB with Heatsink,WDBBYV0010BNC-WRSN,SSD,M.2,1000,https://inquirecontent2.ingrammicro.com/Additional-pdf1/1079454831.pdf
+WD,Black SN850P 2TB with Heatsink,WDBBYV0020BNC-WRSN,SSD,M.2,2000,https://inquirecontent2.ingrammicro.com/Additional-pdf1/1079454831.pdf
+WD,Black SN850P 4TB with Heatsink,WDBBYV0040BNC-WRSN,SSD,M.2,4000,https://inquirecontent2.ingrammicro.com/Additional-pdf1/1079454831.pdf
+WD,Blue SN5100 500GB,WDS500G5B0E,SSD,M.2,500,https://www.sandisk.com/en-ap/products/ssd/internal-ssd/wd-blue-sn5100-nvme-ssd.sku=WDS500G5B0E-00CPE0 https://datacenterdisk.com/wd-blue-sn5100-price
+WD,Blue SN5100 1TB,WDS100T5B0E,SSD,M.2,1000,https://buildcores.com/products/Storage/1og60hldu/SanDisk-WD-Blue-SN5100-1TB-SSD-M.2-2280-PCIe-4.0-x4-NVMe https://www.technologygalaxy.com/Western-Digital-WDS100T5B0E-00CPE0/p/410345
+WD,Blue SN5100 2TB,WDS200T5B0E,SSD,M.2,2000,https://www.buildcores.com/products/Storage/yfmm2flve/SanDisk-WD-Blue-SN5100-2TB-SSD-M.2-2280-PCIe-4.0-x4-NVMe https://www.evetech.co.za/western-digital-wd-blue-sn5100-2tb-nvme-ssd/best-deal/24412
+WD,Green SN3000 500GB,WDS500G4G0E,SSD,M.2,500,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-green-ssd/data-sheet-wd-green-sn3000-nvme-ssd.pdf
+WD,Green SN3000 500GB,WDS500G5G0E,SSD,M.2,500,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-green-ssd/data-sheet-wd-green-sn3000-nvme-ssd.pdf
+WD,Green SN3000 1TB,WDS100T4G0E,SSD,M.2,1000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-green-ssd/data-sheet-wd-green-sn3000-nvme-ssd.pdf
+WD,Green SN3000 2TB,WDS200T4G0E,SSD,M.2,2000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-green-ssd/data-sheet-wd-green-sn3000-nvme-ssd.pdf
+WD,Green SN3000 1TB,WDS100T5G0E,SSD,M.2,1000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-green-ssd/data-sheet-wd-green-sn3000-nvme-ssd.pdf
+WD,Green SN3000 2TB,WDS200T5G0E,SSD,M.2,2000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-green-ssd/data-sheet-wd-green-sn3000-nvme-ssd.pdf
+WD,Blue SA510 1TB,WDS100T3B0A,SSD,SATA,1000,https://www.vedantcomputers.com/wd-blue-sa510-25-inch-sata-1tb-ssd-wds100t3b0a https://pangoly.com/en/product/wd-blue-sa510-1tb
+WD,Blue SA510 500GB,WDS500G5B0A,SSD,SATA,500,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-blue-ssd/data-sheet-wd-blue-sa510-sata-ssd.pdf
+WD,Blue SA510 500GB,WDS500G3B0A,SSD,SATA,500,https://ldlc.com/en/product/PB00503711.html https://www.cdw.com/product/wd-blue-sa510-wds500g3b0a-ssd-500-gb-sata-6gb-s/7042978
+WD,Blue SA510 1TB,WDS100T5B0A,SSD,SATA,1000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-blue-ssd/data-sheet-wd-blue-sa510-sata-ssd.pdf
+WD,Blue SA510 2TB,WDS200T5B0A,SSD,SATA,2000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-blue-ssd/data-sheet-wd-blue-sa510-sata-ssd.pdf
+WD,Blue SA510 4TB,WDS400T5B0A,SSD,SATA,4000,https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-blue-ssd/data-sheet-wd-blue-sa510-sata-ssd.pdf
+WD,Ultrastar DC HA340 10TB,WUS721210BLE6L4,HDD,SATA,10000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/data-center-drives/ultrastar-dc-ha300-series/data-sheet-ultrastar-dc-ha340.pdf
+WD,Ultrastar DC HA340 10TB,WUS721210BLE604,HDD,SATA,10000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/data-center-drives/ultrastar-dc-ha300-series/data-sheet-ultrastar-dc-ha340.pdf
+WD,Ultrastar DC HA340 12TB,WUS721212BLE6L4,HDD,SATA,12000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/data-center-drives/ultrastar-dc-ha300-series/data-sheet-ultrastar-dc-ha340.pdf
+WD,Ultrastar DC HA340 12TB,WUS721212BLE604,HDD,SATA,12000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/data-center-drives/ultrastar-dc-ha300-series/data-sheet-ultrastar-dc-ha340.pdf

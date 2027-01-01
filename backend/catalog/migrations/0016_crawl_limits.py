@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("catalog", "0012_suggest_matches"),
+        ("catalog", "0015_intel_and_threadripper_sockets"),
     ]
 
     operations = [

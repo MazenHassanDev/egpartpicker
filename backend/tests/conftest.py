@@ -3,6 +3,7 @@ import re
 import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
+from django.utils import timezone
 from django.utils.choices import flatten_choices
 
 from .el_badr_site import by_address, el_badr_site
@@ -80,6 +81,17 @@ class Maintainer:
     def listings(self):
         """The rows of the Listings screen."""
         return self._rows("listing")
+
+    def upload(self, *files, retailer="el-badr", saved_on=None):
+        """Uploads saved pages, and returns the report that the screen then shows."""
+        response = self.submit_upload(*files, retailer=retailer, saved_on=saved_on)
+        assert response.context["report"], response.context["form"].errors
+        return response.context["report"]
+
+    def submit_upload(self, *files, retailer="el-badr", saved_on=None):
+        fields = {"retailer": retailer, "files": files}
+        fields["saved_on"] = (saved_on or timezone.localdate()).isoformat()
+        return self.browser.post("/admin/catalog/listing/upload/", fields)
 
     def review_queue(self, **filters):
         """The rows of the review queue. It shows Listings awaiting review unless told otherwise."""

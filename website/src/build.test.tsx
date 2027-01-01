@@ -329,6 +329,7 @@ describe('the total price', () => {
   const offer = (retailer: string, price_egp: string, checked_at: string) => ({
     retailer,
     price_egp,
+    price_is_old: false,
     available: true,
     in_stock: true,
     checked_at,
@@ -425,6 +426,40 @@ describe('the total price', () => {
     expect(total.getByText('Some parts have no price and are not counted.')).toBeVisible()
   })
 
+  test('says which parts have an old price, and counts it with the recent ones', async () => {
+    localStorage.setItem('build', JSON.stringify({ cpu: 1, motherboard: 2 }))
+    publicApiReturns({
+      ...priced,
+      '/api/build?cpu=1&motherboard=2': build(
+        ryzen,
+        b650,
+        works,
+        price('11999.00', cpuOffer, { ...boardOffer, price_is_old: true }),
+      ),
+    })
+    visit('/build')
+
+    const motherboard = await part('Motherboard')
+    expect(motherboard.getByText('May be outdated')).toBeVisible()
+    expect(motherboard.getByText(/Dec 28, 2026/)).toBeVisible()
+    expect((await part('CPU')).queryByText('May be outdated')).not.toBeInTheDocument()
+    const total = await part('Total price')
+    expect(total.getByText(/^EGP\s11,999$/)).toBeVisible()
+    expect(total.getByText(/includes prices that may be outdated/)).toBeVisible()
+    expect(total.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'MSI PRO B650M-A WIFI',
+    ])
+  })
+
+  test('says nothing about old prices when every price is recent', async () => {
+    localStorage.setItem('build', JSON.stringify({ cpu: 1, motherboard: 2 }))
+    publicApiReturns(priced)
+    visit('/build')
+
+    await part('Total price')
+    expect(screen.queryByText(/may be outdated/i)).not.toBeInTheDocument()
+  })
+
   test('does not call a part out of stock when nobody has checked', async () => {
     localStorage.setItem('build', JSON.stringify({ cpu: 1 }))
     publicApiReturns({
@@ -465,6 +500,7 @@ describe('memory and storage', () => {
   const offer = (price_egp: string): Offer => ({
     retailer: 'El Badr',
     price_egp,
+    price_is_old: false,
     available: true,
     in_stock: true,
     checked_at: '2026-12-30T10:00:00Z',
@@ -521,6 +557,22 @@ describe('memory and storage', () => {
     expect(storage.getByText(/^EGP\s4,000$/)).toBeVisible()
     expect(storage.getByText(/^EGP\s2,500$/)).toBeVisible()
     expect((await part('Total price')).getByText(/^EGP\s6,500$/)).toBeVisible()
+  })
+
+  test('only the drives with an old price are named, and each of them once', async () => {
+    localStorage.setItem('build', JSON.stringify({ storage: [6, 7, 6] }))
+    const old = { ...offer('4000.00'), price_is_old: true }
+    publicApiReturns({
+      '/api/build?storage=6&storage=7&storage=6': withStorage(
+        [ssd, hdd, ssd],
+        [old, offer('2500.00'), old],
+        '10500.00',
+      ),
+    })
+    visit('/build')
+
+    const named = (await part('Total price')).getAllByRole('listitem')
+    expect(named.map((item) => item.textContent)).toEqual(['Samsung 990 PRO 2TB'])
   })
 
   test('one drive can be removed without the others', async () => {

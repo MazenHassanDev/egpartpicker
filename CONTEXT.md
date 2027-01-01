@@ -5,7 +5,7 @@ Helps people in Egypt put together a compatible PC and see which local stores se
 ## Language
 
 **Product**:
-An exact purchasable hardware model, independent of who sells it. A different manufacturer part number means a different Product, even if only the colour differs.
+An exact purchasable hardware model, independent of who sells it. A different manufacturer part number means a different Product, even if only the colour or packaging differs, such as a boxed CPU and its Tray version.
 _Avoid_: Item, listing
 
 **Chipset**:
@@ -24,32 +24,48 @@ _Avoid_: Shop, vendor, seller
 One Retailer's price and stock status for one Product, as observed at a known time.
 _Avoid_: Deal, price entry
 
+**Old price**:
+An Offer's price that was last checked more than a set number of days ago, so it may be outdated. It is labelled, but counts like any other.
+_Avoid_: Stale price, expired price
+
 **Listing**:
 A Retailer's page for something it sells, exactly as found, whether or not we know which Product it is.
 _Avoid_: Offer, product page
 
 **Price check**:
-What a Listing's price and stock were at one time. Every successful look at a Listing adds one, even when nothing changed. A Match turns a Listing's latest one into an Offer.
+What a Listing's price and stock were at one time. Every successful look at a Listing adds one, even when nothing changed. One from an upload has the date the pages were saved. A Match turns a Listing's latest one into an Offer.
 _Avoid_: Check (on its own), price history entry
 
 **Successful crawl**:
 A crawl of one Retailer that read every page of its categories in full. Only then is a Listing that was not found known to be missing. Any other crawl is a failed one.
 _Avoid_: Complete crawl, partial crawl
 
+**Upload**:
+Pages of one or more of a Retailer's categories that the maintainer saved in a browser and imported in the admin together. Its Listings and price checks count as if a crawl had found them on the date the pages were saved.
+_Avoid_: Manual crawl, import
+
+**Complete upload**:
+An upload that had every page of a category and of its subcategories that can be uploaded, all read in full. Only then is a Listing of that category that was not found known to be missing. Each category is judged by itself, so one upload can be complete for some and partial for others. What a partial one did read is still stored.
+_Avoid_: Successful upload, full upload
+
 **Unavailable**:
-What an Offer is once several successful crawls in a row have missed its Listing. It keeps its last price but cannot be bought. Not the same as out of stock, which the Retailer says itself.
+What an Offer is once several successful crawls or complete uploads in a row have missed its Listing. It keeps its last price but cannot be bought. Not the same as out of stock, which the Retailer says itself.
 _Avoid_: Removed, expired, deleted
 
 **Match**:
-A human-approved link stating that a Listing is selling a particular Product. A Listing without one never produces an Offer.
+A link stating that a Listing is selling a particular Product, made by the maintainer or automatically. A Listing without one never produces an Offer.
 _Avoid_: Mapping, guess
 
+**Automatic Match**:
+A Match made without the maintainer, because the Listing's title names the exact model of only one Product, nothing in it suggests another version, any part number it has agrees, and nobody had decided about it. Once the maintainer changes or clears it, the Listing is never matched automatically again.
+_Avoid_: Suggestion, auto-approval
+
 **Suggestion**:
-A Product that a Listing is probably selling, offered to the maintainer in the review queue. It has no effect until the maintainer approves it as a Match.
-_Avoid_: Automatic match, candidate
+A Product that a Listing is probably selling, offered to the maintainer in the review queue. It has no effect until the maintainer makes it a Match.
+_Avoid_: Automatic Match (which takes effect by itself), candidate
 
 **Review decision**:
-The maintainer's choice to match a Listing, ignore it, or return it to the review queue. Every one is kept with its time and the Suggestions shown, and the latest applies.
+A choice to match a Listing, ignore it, or return it to the review queue. The maintainer makes every one except an automatic Match, which is labelled as such. Every one is kept with its time and the Suggestions shown, and the latest applies.
 _Avoid_: Approval, moderation
 
 **Build**:

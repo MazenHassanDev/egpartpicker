@@ -199,6 +199,7 @@ describe('Offers', () => {
   const offer = {
     retailer: 'El Badr',
     price_egp: '12999.00',
+    price_is_old: false,
     available: true,
     in_stock: true,
     checked_at: '2026-12-30T10:00:00Z',
@@ -232,6 +233,21 @@ describe('Offers', () => {
     expect(priced.getByRole('cell', { name: 'Out of stock' })).toBeVisible()
     const unpriced = await offerFrom('Another')
     expect(unpriced.getByRole('cell', { name: 'No price shown' })).toBeVisible()
+  })
+
+  test('with an old price say that it may be outdated, and still when it was checked', async () => {
+    const offers = [
+      { ...offer, price_is_old: true },
+      { ...offer, retailer: 'Another', url: 'https://example.com/1' },
+    ]
+    publicApiReturns({ '/api/products/1': { ...ryzen, offers } })
+    visit('/products/1')
+
+    const old = await offerFrom('El Badr')
+    expect(old.getByRole('cell', { name: /^EGP\s12,999 May be outdated$/ })).toBeVisible()
+    expect(old.getByText(/Dec 30, 2026/)).toBeVisible()
+    const recent = await offerFrom('Another')
+    expect(recent.getByRole('cell', { name: /^EGP\s12,999$/ })).toBeVisible()
   })
 
   test('that are unavailable keep their last price, without leading to a dead page', async () => {

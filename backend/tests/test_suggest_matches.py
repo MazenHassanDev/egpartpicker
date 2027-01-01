@@ -1,4 +1,4 @@
-"""The review queue suggests likely Products, and only the maintainer turns one into a Match."""
+"""The review queue suggests likely Products, and none is a Match by itself."""
 
 import pytest
 from django.db import connection

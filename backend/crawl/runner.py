@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.utils.formats import date_format
 from scrapy.crawler import AsyncCrawlerRunner
 
+from catalog.matching import match_automatically
 from catalog.models import Retailer
 
 from . import storage
@@ -71,6 +72,8 @@ def crawl(slug, **settings):
         listings_to_open=storage.listings_left_to_open(retailer),
     )
     report.took = timedelta(seconds=round(time.monotonic() - started))
+    # Even if the crawl failed, because what it did read is stored.
+    match_automatically()
     if errors := crawler.stats.get_value("spider_exceptions/count"):
         raise RuntimeError(f"The {retailer} crawler itself failed {errors} times; see the log.")
     report.successful = crawler.spider.read_everything

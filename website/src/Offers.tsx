@@ -24,7 +24,7 @@ export function Offers({ offers }: { offers: Offer[] }) {
                 <bdi>{offer.retailer}</bdi>
               </th>
               <td>
-                <Price amount={offer.price_egp} />
+                <OfferPrice offer={offer} />
               </td>
               <td>{t(stockOf(offer))}</td>
               <td>
@@ -58,7 +58,7 @@ export function CountedPrice({ product, offer }: { product: Product; offer: Offe
 
   return (
     <p className="counted-price">
-      <Price amount={offer.price_egp} />
+      <OfferPrice offer={offer} />
       <bdi>{offer.retailer}</bdi>
       <span>
         <Trans
@@ -67,6 +67,22 @@ export function CountedPrice({ product, offer }: { product: Product; offer: Offe
         />
       </span>
     </p>
+  )
+}
+
+/** An Offer's price, saying so when it may be outdated. */
+function OfferPrice({ offer }: { offer: Offer }) {
+  const { t } = useTranslation()
+  return (
+    <span>
+      <Price amount={offer.price_egp} />
+      {offer.price_is_old && (
+        <>
+          {' '}
+          <span className="old-price">{t('offer.old_price')}</span>
+        </>
+      )}
+    </span>
   )
 }
 

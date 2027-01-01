@@ -1,0 +1,59 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "admin/css/forms.css" %}">{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">Home</a>
+&rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+&rsaquo; <a href="{% url 'admin:catalog_listing_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+&rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+{% if report %}
+<div id="upload-report">
+<h2>Result</h2>
+{% if report.problems %}
+<h3>Files that could not be used, or not in full</h3>
+<ul>{% for name, reason in report.problems %}<li><strong>{{ name }}</strong>: {{ reason }}</li>{% endfor %}</ul>
+{% endif %}
+{% for category_report in report.categories %}
+<h3>{{ category_report.name }}</h3>
+<p>Listings imported: {{ category_report.imported }}, of which new: {{ category_report.new }}.</p>
+{% if category_report.missing_pages %}
+<p>Missing pages, of {{ category_report.page_count }} with {{ category_report.page_size }} Listings each: {{ category_report.missing_pages|join:", " }}.</p>
+{% endif %}
+{% if category_report.complete and category_report.incomplete_parts %}
+<p>All of this part was read, but no Listing was counted as missing. That also needs every page of: {{ category_report.incomplete_parts|join:", " }}.</p>
+{% elif category_report.complete %}
+<p>The whole category was read, so Listings that were not in it count as missing.</p>
+{% elif category_report.read_in_full and not category_report.missing_pages %}
+<p>No page is missing, but the pages do not add up to the whole category. It may have changed while you saved them, or they may be sorted differently. No Listing was counted as missing.</p>
+{% else %}
+<p>The category was not read in full, so no Listing was counted as missing.</p>
+{% endif %}
+{% empty %}
+<p>No file could be used, so nothing was imported.</p>
+{% endfor %}
+</div>
+<h2>Upload more</h2>
+{% endif %}
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+<fieldset class="module aligned">
+{% for field in form %}
+<div class="form-row{% if field.errors %} errors{% endif %}">
+{{ field.errors }}
+<div>{{ field.label_tag }}{{ field }}</div>
+{% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+</div>
+{% endfor %}
+</fieldset>
+<div class="submit-row"><input type="submit" value="Upload" class="default"></div>
+</form>
+</div>
+{% endblock %}

@@ -1,4 +1,7 @@
-"""Suggests which Products a Listing may be selling. Only the maintainer turns one into a Match."""
+"""Suggests which Products a Listing may be selling. None has any effect by itself.
+
+`matching.py` decides which Listings are matched without the maintainer.
+"""
 
 import re
 from collections import defaultdict
@@ -112,6 +115,11 @@ def words(text):
 def joined(title):
     """Each two neighbouring words as one."""
     return map("".join, pairwise(title))
+
+
+def mentions_part_number(title, product):
+    part_number = re.escape(product.part_number.strip())
+    return bool(re.search(rf"(?<!\w){part_number}(?!\w)", title, re.IGNORECASE))
 
 
 def same_part_number(listing, product):

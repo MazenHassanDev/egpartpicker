@@ -30,7 +30,7 @@ def crawled(el_badr, maintainer):
 
 
 def test_a_listing_without_a_match_never_produces_an_offer(el_badr, maintainer, client):
-    # Even the part number is the same, but nobody has approved the Match.
+    # Even the part number is the same, but the name is that of another model.
     maintainer.add_product("motherboard", manufacturer="MSI", part_number="911-7E44-013")
 
     el_badr.crawl()
@@ -54,6 +54,7 @@ def test_a_matched_listing_is_an_offer_for_its_product(crawled, maintainer, clie
     assert offer == {
         "retailer": "El Badr",
         "price_egp": "3999.00",
+        "price_is_old": False,
         "available": True,
         "in_stock": True,
         "url": HOME + MSI_H610M,
