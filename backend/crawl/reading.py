@@ -46,8 +46,16 @@ class PageReader:
         raise NotImplementedError
 
     def saved_category(self, response):
-        """Which category a saved page shows. Raises Unreadable unless it can show all of it.
+        """Which category a saved page shows, and which part of it, as in `category_parts`.
 
-        A crawler knows that from the address it requested.
+        Raises Unreadable unless it can show all of that part. A crawler knows both from the
+        address it requested.
         """
         raise NotImplementedError
+
+    def category_parts(self, category):
+        """The names of the parts that only together have every Listing of the category.
+
+        The Retailer's page of the category itself is "". The others are its subcategories.
+        """
+        return [""]

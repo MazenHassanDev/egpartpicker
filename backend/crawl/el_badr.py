@@ -36,6 +36,15 @@ class ElBadrReader(PageReader):
         Category.CASE: "category-25",
         Category.COOLER: "category-62",
     }
+    # Subcategories with Listings that the page of their category leaves out.
+    subcategory_classes = {
+        Category.STORAGE: {
+            "Hard": "category-34",
+            "SSD": "category-78",
+            "Internal": "category-76",
+            "External": "category-77",
+        },
+    }
 
     def read_category(self, response, category):
         showing = SHOWING.search(" ".join(response.css(".pagination-results ::text").getall()))
@@ -64,10 +73,15 @@ class ElBadrReader(PageReader):
 
     def saved_category(self, response):
         classes = response.css("html").attrib.get("class", "").split()
-        named = [category for category, name in self.category_classes.items() if name in classes]
+        named = [
+            (category, part)
+            for category in self.category_classes
+            for part, name in self._parts(category).items()
+            if name in classes
+        ]
         if len(named) != 1:
             raise Unreadable("It is not a page of a category that can be uploaded.")
-        [category] = named
+        [(category, part)] = named
         # The links to other pages, sizes and orders repeat the filters in use.
         links = response.css(
             ".pagination a::attr(href), #input-sort option::attr(value), "
@@ -78,7 +92,15 @@ class ElBadrReader(PageReader):
             raise Unreadable(
                 f"It is filtered, so it does not show the whole {category.label} category."
             )
-        return category
+        return category, part
+
+    def category_parts(self, category):
+        return list(self._parts(category))
+
+    def _parts(self, category):
+        """How a page names each part of the category."""
+        main = {"": self.category_classes[category]}
+        return main | self.subcategory_classes.get(category, {})
 
     def _read_card(self, card, title):
         if not title:

@@ -179,13 +179,15 @@ When a Retailer refuses the crawler, you can save its category pages in a browse
 1. In Chrome, open an Incognito window, so that you are logged out and the pages hold no personal details.
 2. Open the category: [CPUs](https://elbadrgroupeg.store/cpu), [motherboards](https://elbadrgroupeg.store/?path=33), [memory](https://elbadrgroupeg.store/?path=18), [graphics cards](https://elbadrgroupeg.store/?path=24), [storage](https://elbadrgroupeg.store/?path=108), [power supplies](https://elbadrgroupeg.store/?path=57), [cases](https://elbadrgroupeg.store/?path=25) or [coolers](https://elbadrgroupeg.store/?path=62). Under "Show", choose 100 to have fewer pages. Do not filter, and keep the same order and number on every page of a category.
 3. Save every page of it with **Save Page As > Webpage, HTML Only**. The file names do not matter. Do the same for any other categories.
+
+   For storage, also save every page of its subcategories: [Hard](https://elbadrgroupeg.store/?path=108_34), [SSD](https://elbadrgroupeg.store/?path=108_34_78), [Internal](https://elbadrgroupeg.store/?path=108_34_76) and [External](https://elbadrgroupeg.store/?path=108_34_77). The Storage page leaves out some of their drives.
 4. In the admin, open Listings and choose **Upload saved pages**. Pick the Retailer, set the date you saved the pages, and choose the files of all the categories at once. Each page says which category it belongs to.
 
 The screen then says which files could not be used and why and, for each category, how many Listings were imported and which pages are missing. Everything that could be read is stored, and new Listings wait in the Review queue unless they are [matched automatically](#automatic-matches). The files themselves are not kept.
 
 El Badr's categories are wider than ours: Cooling also has case fans and thermal paste, and RAM has some laptop memory. Ignore those in the Review queue.
 
-To add a missing page, upload the whole category again with it, not that page alone. The other categories do not need to be uploaded again. Each category is judged by itself: its Listings count as missing only when one upload has every page of it, all read in full. A category without pages in the upload is left as it is. Uploading the same pages again is harmless.
+To add a missing page, upload the whole category again with it, not that page alone. The other categories do not need to be uploaded again. Each category is judged by itself: its Listings count as missing only when one upload has every page of it, all read in full. For storage, that includes every page of its subcategories. A category without pages in the upload is left as it is. Uploading the same pages again is harmless.
 
 An upload counts as the start of the day the pages were saved. It never replaces a newer price, and a crawl on the same day is newer.
 
