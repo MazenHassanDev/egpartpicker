@@ -297,6 +297,7 @@ BY_TITLE = {
     Category.GRAPHICS_CARD,
     Category.STORAGE,
     Category.POWER_SUPPLY,
+    Category.COOLER,
 }
 
 
@@ -1617,3 +1618,201 @@ def test_an_atx_version_at_the_end_of_the_name_need_not_be_in_the_title(maintain
     assert is_matched(new_listing(f"{title} ATX 12V Ver. 3.1", "power_supply", ""))
     assert not is_matched(new_listing(f"{title} ATX 3.0", "power_supply", ""))
     assert not is_matched(new_listing(f"{title} ATX 3.0 MPX-8505-AFAG", "power_supply", ""))
+
+
+def add_cooler(maintainer, manufacturer, name, part_number="ANY", radiator=None):
+    size = {"cooler_type": "liquid", "radiator_mm": radiator} if radiator else {}
+    maintainer.add_product(
+        "cooler",
+        manufacturer=manufacturer,
+        name=name,
+        part_number=part_number,
+        **(size or {"cooler_type": "air"}),
+    )
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "part_number", "radiator", "title"),
+    [
+        (
+            "Gigabyte",
+            "AORUS WATERFORCE II 360 ICE",
+            "ANY",
+            "360",
+            "AORUS WATERFORCE II 360 ICE Liquid CPU Cooler — 360mm Radiator with 3x120mm low noise"
+            " ARGB Fans, compatible with Intel LGA1700 and AMD AM5 - WATERFORCE II 360 ICE",
+        ),
+        (
+            "Arctic",
+            "Liquid Freezer III 280 A-RGB White",
+            "ACFRE00151A",
+            "280",
+            "Arctic Liquid Freezer III 280 A-RGB (White) AIO CPU Cooler - Intel 1851/1700 & AMD"
+            " AM5/AM4 Compatible - 280mm Radiator - Dual P14 PWM A-RGB Fans",
+        ),
+        (
+            "ASUS",
+            "TUF Gaming LC II 360 ARGB",
+            "90RC00M1-M0AAY0",
+            "360",
+            "Asus TUF Gaming LC II 360 ARGB Liquid Cooler With Aura Sync, 360MM Radiator, Black"
+            " | 90RC00M1-M0UAY0",
+        ),
+        (
+            "ASUS",
+            "ROG Ryujin III 360 ARGB Extreme",
+            "90RC0131-M0AAY0",
+            "360",
+            "ASUS ROG Ryujin III 360 ARGB Extreme – Asetek Gen8 V2 Pump, Thickened ARGB Fans",
+        ),
+        (
+            "Cooler Master",
+            "MasterLiquid 360 Core II White",
+            "MLW-D36M-A18PA-RW",
+            "360",
+            "Cooler Master MasterLiquid 360 Core II AIO Liquid CPU Cooler White – 360mm Radiator,"
+            " Triple 120mm PWM Fans, ARGB, Intel & AMD Support ( MLW-D36M-A18PA-RW)",
+        ),
+        (
+            "Cooler Master",
+            "MasterLiquid PL360 Flux",
+            "MLY-D36M-A23PZ-R1",
+            "360",
+            "CoolerMaster MasterLiquid PL360 FLUX Close-Loop AIO CPU Liquid Cooler",
+        ),
+        (
+            "Cooler Master",
+            "Hyper 212 Spectrum V3",
+            "RR-S4NA-17PA-R1",
+            None,
+            "Cooler Master Hyper 212 Spectrum V3 — ARGB Auto Detection, Nickel Plated Heat Pipes,"
+            " Wide Range Compatibility - RR-S4NA-17PA-R1",
+        ),
+        (
+            "Corsair",
+            "iCUE H170i ELITE LCD XT",
+            "ANY",
+            "420",
+            "Corsair iCUE H170i Elite LCD XT 420mm Liquid CPU Cooler - IPS LCD Screen - Black",
+        ),
+        (
+            "Noctua",
+            "NH-U9S",
+            "ANY",
+            None,
+            "Noctua NH-U9S 92mm Single-Tower CPU Cooler with 5 Heatpipes — NF-A9 PWM Fan",
+        ),
+        ("Redragon", "CC-2313", "CC-2313", None, "Redragon CC2313 CPU Air Cooler – 250W TDP"),
+        (
+            "Thermalright",
+            "Peerless Assassin 140 SE ARGB",
+            "ANY",
+            None,
+            "Thermalright Peerless Assassin 140 SE ARGB Black Dual-Tower CPU Air Cooler –"
+            " 6x 6mm Heatpipes, 120mm + 140mm PWM ARGB Fans",
+        ),
+        (
+            "Thermalright",
+            "Elite Vision 360 White ARGB",
+            "ANY",
+            "360",
+            "Thermalright Elite Vision 360 White ARGB AIO Liquid CPU Cooler — Magnetic IPS LCD"
+            " Display, S-FDB V2 Bearings",
+        ),
+    ],
+)
+def test_a_cooler_is_matched_by_its_title(
+    maintainer, manufacturer, name, part_number, radiator, title
+):
+    add_cooler(maintainer, manufacturer, name, part_number, radiator)
+
+    assert is_matched(new_listing(title, "cooler", ""))
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        # Another radiator size, colour, lighting, display or version.
+        "Cooler Master MasterLiquid Core II 240 Black AIO Liquid CPU Cooler",
+        "Cooler Master MasterLiquid Core II 360 Black Liquid CPU Cooler, 240mm Radiator",
+        "Cooler Master MasterLiquid Core II 360 White AIO Liquid CPU Cooler",
+        "Cooler Master MasterLiquid Core II 360 Black / White AIO Liquid CPU Cooler",
+        "Cooler Master MasterLiquid Core II 360 / Black",
+        "Cooler Master MasterLiquid Core II 360 AIO Liquid CPU Cooler",
+        "Cooler Master MasterLiquid Core II 360 Black ARGB AIO Liquid CPU Cooler",
+        "Cooler Master MasterLiquid Core II LCD 360 Black AIO Liquid CPU Cooler",
+        "Cooler Master MasterLiquid Core II Digital 360 Black Liquid CPU Cooler",
+        "Cooler Master MasterLiquid Core 360 Black AIO Liquid CPU Cooler",
+        "Cooler Master MasterLiquid Core II 360 Black V2 AIO Liquid CPU Cooler",
+        "Cooler Master MasterLiquid Core II 360 Black Liquid CPU Cooler – V2",
+        # Not a new cooler, or not only that.
+        "Used Cooler Master MasterLiquid Core II 360 Black Liquid CPU Cooler",
+        "Cooler Master MasterLiquid Core II 360 Black Liquid CPU Cooler – Used",
+        "Cooler Master MasterLiquid Core II 360 Black Liquid CPU Cooler + Ryzen 5 7600",
+        "Cooler Master MasterLiquid Core II 360 Black Replacement Fan",
+        "Thermal Paste for Cooler Master MasterLiquid Core II 360 Black",
+        "Cooler Master MasterLiquid Core II 360 Black Air Cooler",
+        # Another manufacturer or part number.
+        "Corsair MasterLiquid Core II 360 Black AIO Liquid CPU Cooler",
+        "Cooler Master MasterLiquid Core II 360 Black Liquid CPU Cooler MLW-D36M-A18PA-R2",
+    ],
+)
+def test_another_cooler_stays_in_the_queue(maintainer, title):
+    name = "MasterLiquid Core II 360 Black"
+    add_cooler(maintainer, "Cooler Master", name, "MLW-D36M-A18PA-R1", "360")
+
+    assert is_matched(new_listing(f"Cooler Master {name} Liquid CPU Cooler", "cooler", ""))
+    assert not is_matched(new_listing(title, "cooler", ""))
+
+
+def test_a_part_number_of_the_cooler_with_a_display_leaves_doubt(maintainer):
+    add_cooler(maintainer, "ASUS", "ROG Strix LC III 360 ARGB", "90RC00T1-M0AAY0", "360")
+    add_cooler(maintainer, "ASUS", "ROG Strix LC III 360 ARGB LCD", "90RC00W1-M0AAY0", "360")
+    title = "ASUS ROG Strix LC III 360 aRGB CPU Liquid Cooling, 360mm Radiator, Black | {}"
+
+    assert not is_matched(new_listing(title.format("90RC00W1-M0UAY0"), "cooler", ""))
+    assert is_matched(new_listing(title.format("90RC00T1-M0UAY0"), "cooler", ""))
+
+
+def test_a_part_number_that_the_coolers_product_lacks_leaves_doubt(maintainer):
+    add_cooler(maintainer, "ASUS", "ProArt LC 360", "ProArt LC 360", "360")
+
+    assert is_matched(new_listing("ASUS ProArt LC 360 CPU liquid cooler", "cooler", ""))
+    title = "ASUS ProArt LC 360 CPU liquid cooler | 90RC00N0-M0UAY0"
+    assert not is_matched(new_listing(title, "cooler", ""))
+
+
+def test_a_longer_name_of_the_same_cooler_leaves_doubt(maintainer):
+    for name in ("Peerless Assassin 120 SE", "Peerless Assassin 120 SE ARGB"):
+        add_cooler(maintainer, "Thermalright", name, name)
+    title = "Thermalright Peerless Assassin 120 SE {}"
+
+    assert is_matched(new_listing(title.format("CPU Cooler"), "cooler", ""))
+    assert is_matched(new_listing(title.format("ARGB CPU Cooler"), "cooler", ""))
+    assert not is_matched(new_listing(title.format("CPU Cooler — ARGB Fans"), "cooler", ""))
+
+
+def test_a_black_cooler_that_has_no_lighting_leaves_doubt(maintainer):
+    for name in ("Phantom Spirit 120 SE ARGB", "Phantom Spirit 120 SE Black"):
+        add_cooler(maintainer, "Thermalright", name, name)
+    title = "Thermalright Phantom Spirit 120 SE ARGB Dual-Tower CPU Cooler — ARGB 3-Pin 5V{}"
+
+    assert not is_matched(new_listing(title.format(", Black"), "cooler", ""))
+    assert is_matched(new_listing(title.format(""), "cooler", ""))
+
+
+def test_a_cooler_in_black_is_not_the_one_without_a_colour(maintainer):
+    for name in ("Peerless Assassin 120 SE", "Peerless Assassin 120 SE Black"):
+        add_cooler(maintainer, "Thermalright", name, name)
+    listing = new_listing("Thermalright Peerless Assassin 120 SE Black CPU Cooler", "cooler", "")
+
+    assert is_matched(listing)
+    listing.refresh_from_db()
+    assert listing.product.name == "Peerless Assassin 120 SE Black"
+
+
+def test_the_retailers_part_number_does_not_excuse_another_radiator(maintainer):
+    add_cooler(maintainer, "MSI", "MAG CORELIQUID A13 360", "SAME", "360")
+
+    assert not is_matched(new_listing("MSI MAG CORELIQUID A13 240", "cooler", "SAME"))
+    assert is_matched(new_listing("MSI MAG CORELIQUID A13 360", "cooler", "SAME"))
