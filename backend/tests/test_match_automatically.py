@@ -1017,6 +1017,10 @@ def test_a_power_supply_is_matched_by_its_title(maintainer, manufacturer, name, 
         # More than one power supply, or not a new one.
         "Corsair RM850x 850W + Cable Kit",
         "Used Corsair RM850x 850W 80 PLUS Gold",
+        "Corsair RM850x 850W Gold Fully Modular WHT",
+        "Corsair RM850x 850W Gold Fully Modular Snow",
+        "Corsair RM850x 850W Gold Fully Modular LE",
+        "DarkFlash RM850x 850W 80 PLUS Gold",
         # Another part number.
         "Corsair RM850x 850W 80 PLUS Gold CP-9020180-UK",
     ],
@@ -1075,3 +1079,11 @@ def test_a_wattage_in_the_model_needs_no_w(maintainer):
     title = "Cooler Master MWE Bronze 850 V3 — 80 Plus Bronze, Non Modular - MPE-8501-ACAAW-3B"
 
     assert is_matched(new_listing(title, "power_supply", ""))
+
+
+@pytest.mark.parametrize("stated", ["80 PLUS Gold", "Semi-Modular"])
+def test_what_a_power_supplys_name_does_not_record_leaves_doubt(maintainer, stated):
+    add_power_supply(maintainer, "Gamdias", "AURA GP850 850W")
+
+    assert not is_matched(new_listing(f"Gamdias AURA GP850 850W {stated}", "power_supply", ""))
+    assert is_matched(new_listing("Gamdias AURA GP850 850W", "power_supply", ""))

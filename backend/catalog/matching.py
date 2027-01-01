@@ -11,8 +11,14 @@ from django.db.models import Exists, OuterRef, Q
 
 from .kits import may_be_expo_version, names_same_kit
 from .models import Category, Listing, Product, ReviewDecision
-from .power_supplies import could_be_another, mentions_code, names_same_supply
-from .suggestions import add_suggestions, model_of, same_part_number, words
+from .power_supplies import could_be_another, has_code, names_same_supply
+from .suggestions import (
+    add_suggestions,
+    mentions_part_number,
+    model_of,
+    same_part_number,
+    words,
+)
 
 # Where a Listing without a part number can be matched by its title. The maintainer agrees to each
 # category separately, after a trial on real titles.
@@ -135,7 +141,7 @@ def product_sold(listing, products):
         fitting = [product for product in products if title_settles(listing.title, product)]
         if listing.category == Category.POWER_SUPPLY:
             # Several can be sold under one name, and a code in the title tells which.
-            coded = [product for product in fitting if mentions_code(listing.title, product)]
+            coded = [product for product in fitting if has_code(listing.title, product)]
             fitting = coded or fitting
     if len(fitting) != 1:
         return None
@@ -324,11 +330,6 @@ def contradicts_packaging(title, product):
 def packaging(text):
     text = WITHOUT_BOX.sub("tray", text)
     return {PACKAGING[word] for word in words(text) if word in PACKAGING}
-
-
-def mentions_part_number(title, product):
-    part_number = re.escape(product.part_number.strip())
-    return bool(re.search(rf"(?<!\w){part_number}(?!\w)", title, re.IGNORECASE))
 
 
 def exact_words(text):

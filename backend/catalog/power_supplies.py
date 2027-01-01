@@ -7,7 +7,7 @@ else it states of these must agree.
 
 import re
 
-from .suggestions import words
+from .suggestions import mentions_part_number, words
 
 # The words that may follow the model. Any other may belong to the name of another model.
 AFTER_MODEL = re.compile(
@@ -18,10 +18,11 @@ AFTER_MODEL = re.compile(
 # has them.
 DOUBTFUL = re.compile(
     r"ii|iii|v[2-9]|pro|plus|max|shift|sfx|ice|arctic|core|rmx|bundle|combo|kit|used|renewed"
-    r"|refurbished"
+    r"|refurbished|le|limited"
 )
 RATINGS = {"bronze", "silver", "gold", "platinum", "titanium"}
 COLOURS = {"white", "black"}
+OTHER_WHITE = re.compile(r"\b(?:wht|snow)\b", re.IGNORECASE)
 MODULARITY = re.compile(r"\b(full|fully|semi|non)[\s-]*modular", re.IGNORECASE)
 ATX_VERSION = re.compile(
     r"\batx\s*(?:12\s*v\s*)?(?:ver(?:sion|\.)?\s*|v)?([23])\.(\d+)", re.IGNORECASE
@@ -30,6 +31,8 @@ OTHER_STANDARD = re.compile(r"\beps\s*(?:12\s*v\s*)?v?2\.\d+", re.IGNORECASE)
 EIGHTY_PLUS = re.compile(r"\b80\s*(?:\+|plus\b)", re.IGNORECASE)
 WATTS = re.compile(r"(\d{3,4})\s*(?:w\b|watts?\b)", re.IGNORECASE)
 SEVERAL_THINGS = re.compile(r"\s\+\s")
+# darkFlash sells Aigo's, and some titles start with both names, as in "DarkFlash Aigo AT650".
+SECOND_BRANDS = {"aigo": {"darkflash"}}
 # In the name, the model ends before the wattage.
 AFTER_NAMED_MODEL = re.compile(r"\s\d{3,4}W\b.*")
 # Codes that say exactly which unit it is, where a manufacturer prints them in titles.
@@ -59,8 +62,9 @@ def names_same_supply(title, product):
         return False
     return not (
         SEVERAL_THINGS.search(title)
-        or (RATINGS & set(name) and RATINGS & set(found) - set(name))
-        or (modularity(product.name) and modularity(title) - modularity(product.name))
+        # One that the name does not record cannot be checked, so it leaves doubt.
+        or RATINGS & set(found) - set(name)
+        or modularity(title) - modularity(product.name)
         or ("white" in found) != ("white" in name)
         or any(DOUBTFUL.fullmatch(word) for word in set(found) - set(name))
         or contradicts_code(title, product)
@@ -72,7 +76,7 @@ def could_be_another(title, product, others):
 
     A title that leaves out the rest then fits this one too, so only its code can settle it.
     """
-    if mentions_code(title, product):
+    if has_code(title, product):
         return False
     model = set(model_words(product))
     return any(
@@ -84,12 +88,10 @@ def could_be_another(title, product, others):
     )
 
 
-def mentions_code(title, product):
+def has_code(title, product):
     """Whether the title has the part number, and that is more than words of the name."""
-    part_number = product.part_number.strip()
-    if set(words(part_number)) <= set(words(product.name)):
-        return False
-    return bool(re.search(rf"(?<!\w){re.escape(part_number)}(?!\w)", title, re.IGNORECASE))
+    is_code = not set(words(product.part_number)) <= set(words(product.name))
+    return is_code and mentions_part_number(title, product)
 
 
 def contradicts_code(title, product):
@@ -108,7 +110,7 @@ def capacity(product):
 
 def stated_words(text):
     """The words, with "ATX 12V Ver. 3.1" as "atx31" and without "80 PLUS"."""
-    text = OTHER_STANDARD.sub(" ", text)
+    text = OTHER_WHITE.sub("white", OTHER_STANDARD.sub(" ", text))
     text = ATX_VERSION.sub(r" atx\1\2 ", text)
     return words(EIGHTY_PLUS.sub(" ", text))
 
@@ -126,10 +128,12 @@ def model_words(product):
 def without_specs(text, product):
     """The words without the manufacturer at the start, the wattage, rating and colour."""
     watts = str(capacity(product))
+    maker = set(words(product.manufacturer))
+    maker |= SECOND_BRANDS.get(product.manufacturer.lower(), set())
     kept = []
     for word in stated_words(text):
         word = re.sub(rf"{watts}w$", watts, word)  # "PMT850W"
-        is_maker = not kept and word in {*words(product.manufacturer), "darkflash"}
+        is_maker = not kept and word in maker
         is_watts = word in {watts, "w", "watt", "watts"} or WATTS.fullmatch(word)
         if not (is_maker or is_watts or word in RATINGS | COLOURS):
             kept.append(word)
