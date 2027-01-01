@@ -11,8 +11,10 @@ from catalog.matching import match_automatically
 from catalog.models import (
     BiosSupport,
     BiosSupportLevel,
+    Chipset,
     Cpu,
     CpuGeneration,
+    GraphicsCard,
     Memory,
     Motherboard,
     Product,
@@ -75,8 +77,13 @@ FILES = {
     "memory.csv": ProductFile(
         Memory, ("memory_type", "modules", "capacity_gb", "speed_mts", "cas_latency")
     ),
+    "graphics_cards.csv": ProductFile(
+        GraphicsCard, ("chipset", "memory_gb", "length_mm", "power_watts")
+    ),
     "storage.csv": ProductFile(Storage, ("storage_type", "connection", "capacity_gb")),
 }
+# Kinds that the files define, so a new name in one is created, and reported.
+DEFINED_BY_FILES = (CpuGeneration, Chipset)
 
 
 class Command(BaseCommand):
@@ -93,16 +100,20 @@ class Command(BaseCommand):
 
     @transaction.atomic  # Every file is added, or nothing is.
     def handle(self, *args, folder, **options):
-        generations = set(CpuGeneration.objects.values_list("name", flat=True))
+        before = {
+            model: set(model.objects.values_list("name", flat=True)) for model in DEFINED_BY_FILES
+        }
         seen, results = set(), []
         for name, file in FILES.items():
             # Stops at the first file with mistakes, because they can cause false ones in the next.
             results.append(f"{name}: {add_file(folder / name, file, seen)}")
         for result in results:
             self.stdout.write(result)
-        new = CpuGeneration.objects.exclude(name__in=generations)
-        if new:
-            self.stdout.write(f"New CPU generations: {', '.join(map(str, new))}.")
+        for model, names in before.items():
+            new = model.objects.exclude(name__in=names)
+            if new:
+                label = model._meta.verbose_name_plural
+                self.stdout.write(f"New {label}: {', '.join(map(str, new))}.")
         self.stdout.write(f"Matched {match_automatically()} Listings automatically.")
 
 
@@ -185,8 +196,8 @@ def read_spec(field, value):
         return None
     if field.related_model is Socket:
         return named(Socket, value, "socket")
-    if field.related_model is CpuGeneration:
-        return get_or_create_generation(value)
+    if field.related_model in DEFINED_BY_FILES:
+        return get_or_create(field.related_model, value)
     if isinstance(field, models.BooleanField):
         return yes_or_no(value)
     return value  # The model checks numbers and choices.
@@ -199,14 +210,14 @@ def named(model, name, label):
     return found
 
 
-def get_or_create_generation(name):
-    """The CPU file is what defines the generations, so a new one is created."""
-    generation = CpuGeneration.objects.filter(name=name).first()
-    if not generation:
-        generation = CpuGeneration(name=name)
-        generation.full_clean()
-        generation.save()
-    return generation
+def get_or_create(model, name):
+    """For a CPU generation or Chipset, which the files define."""
+    found = model.objects.filter(name=name).first()
+    if not found:
+        found = model(name=name)
+        found.full_clean()
+        found.save()
+    return found
 
 
 def yes_or_no(value):

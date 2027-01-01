@@ -9,6 +9,7 @@ from collections import defaultdict
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 
+from .cards import mentions_another_card, names_same_card
 from .drives import names_same_drive
 from .kits import may_be_expo_version, names_same_kit
 from .models import Category, Listing, Product, ReviewDecision
@@ -16,7 +17,13 @@ from .suggestions import add_suggestions, model_of, same_part_number, words
 
 # Where a Listing without a part number can be matched by its title. The maintainer agrees to each
 # category separately, after a trial on real titles.
-MATCHED_BY_TITLE = {Category.CPU, Category.MOTHERBOARD, Category.MEMORY, Category.STORAGE}
+MATCHED_BY_TITLE = {
+    Category.CPU,
+    Category.MOTHERBOARD,
+    Category.MEMORY,
+    Category.GRAPHICS_CARD,
+    Category.STORAGE,
+}
 
 # How one model is packaged. A Product whose name gives none of these is boxed.
 BOXED = "box"
@@ -148,6 +155,12 @@ def product_sold(listing, products):
         ):
             return product
         return None
+    if product.category == Category.GRAPHICS_CARD:
+        if names_same_card(listing.title, product) and not mentions_another_card(
+            listing.title, product, others
+        ):
+            return product
+        return None
     if product.category == Category.STORAGE:
         # Its own rules settle everything. The Retailer's part number does not excuse anything.
         return product if names_same_drive(listing.title, product.storage) else None
@@ -167,6 +180,8 @@ def title_settles(title, product):
     """Whether the title alone is enough to tell that this is the Product, and which version."""
     if product.category == Category.MEMORY:
         return names_same_kit(title, product)
+    if product.category == Category.GRAPHICS_CARD:
+        return names_same_card(title, product)
     if product.category == Category.STORAGE:
         return names_same_drive(title, product.storage)
     if not names_same_model(title, product):
