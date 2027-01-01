@@ -10,10 +10,30 @@ Apacer,AS350X 2TB,AP2TBAS350XR-1,SSD,SATA,2000,https://www.jarcomputers.com/imag
 Apacer,AS350X 4TB,AP4TBAS350XR-1,SSD,SATA,4000,https://www.jarcomputers.com/images/custom/docs/AS350X-1768345960.pdf
 Gigabyte,AORUS Gen5 14000 1TB,AG514K1TB,SSD,M.2,1000,https://www.vuugo.com/product/gigabyte-aorus-gen5-ag514k1tb/ https://pangoly.com/en/product/gigabyte-aorus-gen5-14000-1tb
 Gigabyte,AORUS Gen5 14000 2TB,AG514K2TB,SSD,M.2,2000,https://www.vuugo.com/product/gigabyte-aorus-gen5-ag514k2tb/ https://pangoly.com/en/product/gigabyte-aorus-gen5-14000-2tb
+Gigabyte,AORUS Gen5 12000 1TB,AG512K1TB,SSD,M.2,1000,https://www.tomshardware.com/reviews/gigabyte-aorus-gen5-12000-ssd-review https://www.vuugo.com/product/gigabyte-aorus-gen5-ag512k1tb/
+Gigabyte,AORUS Gen5 12000 2TB,AG512K2TB,SSD,M.2,2000,https://www.tomshardware.com/reviews/gigabyte-aorus-gen5-12000-ssd-review https://www.vuugo.com/product/gigabyte-aorus-gen5-ag512k2tb/
+Gigabyte,SSD 1TB,GP-GSTFS31100TNTD,SSD,SATA,1000,https://harddiskdirect.com/gp-gstfs31100tntd-gigabyte-1tb-sata-6gb-s-2-5-inch-solid-state-drive.html https://www.tradeinn.com/techinn/en/gigabyte-sata-3-gp-gstfs31100tntd-1tb-ssd/137826702/p
 HIKSEMI,WAVE(P) 128GB,HS-SSD-WAVE(P) 128G,SSD,M.2,128,https://www.regard.ru/api/site/files/goodspdf/download/1726
 HIKSEMI,WAVE(P) 256GB,HS-SSD-WAVE(P) 256G,SSD,M.2,256,https://www.regard.ru/api/site/files/goodspdf/download/1726
 HIKSEMI,WAVE(P) 512GB,HS-SSD-WAVE(P) 512G,SSD,M.2,512,https://www.regard.ru/api/site/files/goodspdf/download/1726
 HIKSEMI,WAVE(P) 1024GB,HS-SSD-WAVE(P) 1024G,SSD,M.2,1024,https://www.regard.ru/api/site/files/goodspdf/download/1726
+Kingston,DC600M 480GB,SEDC600M/480G,SSD,SATA,480,https://www.kingston.com/datasheets/SEDC600M_us.pdf
+Kingston,DC600M 960GB,SEDC600M/960G,SSD,SATA,960,https://www.kingston.com/datasheets/SEDC600M_us.pdf
+Kingston,DC600M 1920GB,SEDC600M/1920G,SSD,SATA,1920,https://www.kingston.com/datasheets/SEDC600M_us.pdf
+Kingston,DC600M 3840GB,SEDC600M/3840G,SSD,SATA,3840,https://www.kingston.com/datasheets/SEDC600M_us.pdf
+Kingston,DC600M 7680GB,SEDC600M/7680G,SSD,SATA,7680,https://www.kingston.com/datasheets/SEDC600M_us.pdf
+Kingston,DC600ME 480GB,SEDC600ME/480G,SSD,SATA,480,https://www.kingston.com/datasheets/SEDC600M_us.pdf
+Kingston,DC600ME 960GB,SEDC600ME/960G,SSD,SATA,960,https://www.kingston.com/datasheets/SEDC600M_us.pdf
+Kingston,DC600ME 1920GB,SEDC600ME/1920G,SSD,SATA,1920,https://www.kingston.com/datasheets/SEDC600M_us.pdf
+Kingston,DC600ME 3840GB,SEDC600ME/3840G,SSD,SATA,3840,https://www.kingston.com/datasheets/SEDC600M_us.pdf
+Kingston,DC600ME 7680GB,SEDC600ME/7680G,SSD,SATA,7680,https://www.kingston.com/datasheets/SEDC600M_us.pdf
+Kingston,NV3 500GB,SNV3S/500G,SSD,M.2,500,https://www.kingston.com/datasheets/SNV3S_en.pdf
+Kingston,NV3 1TB,SNV3S/1000G,SSD,M.2,1000,https://www.kingston.com/datasheets/SNV3S_en.pdf
+Kingston,NV3 2TB,SNV3S/2000G,SSD,M.2,2000,https://www.kingston.com/datasheets/SNV3S_en.pdf
+Kingston,NV3 4TB,SNV3S/4000G,SSD,M.2,4000,https://www.kingston.com/datasheets/SNV3S_en.pdf
+Kingston,NV3 2230 500GB,SNV3SM3/500G,SSD,M.2,500,https://www.kingston.com/datasheets/SNV3S_en.pdf
+Kingston,NV3 2230 1TB,SNV3SM3/1T0,SSD,M.2,1000,https://www.kingston.com/datasheets/SNV3S_en.pdf
+Kingston,NV3 2230 2TB,SNV3SM3/2T0,SSD,M.2,2000,https://www.kingston.com/datasheets/SNV3S_en.pdf
 Lexar,NM610 PRO 500GB,LNM610P500G-RNNNG,SSD,M.2,500,https://resources.lexar.com/download/2043/na-version/14553/lexar_productsheet_nm610pro_ssd_202507.pdf
 Lexar,NM610 PRO 2TB,LNM610P002T-RNNNG,SSD,M.2,2000,https://resources.lexar.com/download/2043/na-version/14553/lexar_productsheet_nm610pro_ssd_202507.pdf
 Lexar,NQ700 1TB,LNQ700X001T-HNNNU,SSD,M.2,1000,https://americas.lexar.com/product/nq700-pcie-gen4x4-nvme-ssd/
@@ -119,3 +139,5 @@ WD,Ultrastar DC HA340 10TB,WUS721210BLE6L4,HDD,SATA,10000,https://documents.west
 WD,Ultrastar DC HA340 10TB,WUS721210BLE604,HDD,SATA,10000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/data-center-drives/ultrastar-dc-ha300-series/data-sheet-ultrastar-dc-ha340.pdf
 WD,Ultrastar DC HA340 12TB,WUS721212BLE6L4,HDD,SATA,12000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/data-center-drives/ultrastar-dc-ha300-series/data-sheet-ultrastar-dc-ha340.pdf
 WD,Ultrastar DC HA340 12TB,WUS721212BLE604,HDD,SATA,12000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/data-center-drives/ultrastar-dc-ha300-series/data-sheet-ultrastar-dc-ha340.pdf
+WD,Blue SA510 2TB,WDS200T3B0A,SSD,SATA,2000,https://www.cdw.com/product/wd-blue-sa510-wds200t3b0a-ssd-2-tb-sata-6gb-s/7516069 https://www.platinummicro.com/wd-wds200t3b0a-2tb-wd-blue-sa510-sata-internal-solid-state-drive-ssd-sata-iii-6-gb-s-2-5-7mm-up-to-560-mb-s/
+WD,Blue SA510 4TB,WDS400T3B0A,SSD,SATA,4000,https://www.cdwg.com/product/wd-blue-sa510-wds400t3b0a-ssd-4-tb-sata-6gb-s/7578045 https://www.klarna.com/us/shopping/pl/cl36/3207590620/Hard-Drives/Western-Digital-4tb-wd-blue-sa510-sata-internal-ssd-sata-iii-wds400t3b0a/
