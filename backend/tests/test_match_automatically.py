@@ -1619,9 +1619,9 @@ def test_an_atx_version_at_the_end_of_the_name_need_not_be_in_the_title(maintain
     assert not is_matched(new_listing(f"{title} ATX 3.0 MPX-8505-AFAG", "power_supply", ""))
 
 
-def add_case(maintainer, manufacturer, name, part_number="CODE"):
+def add_case(maintainer, manufacturer, name, part_number="CODE", **specs):
     return maintainer.add_product(
-        "case", manufacturer=manufacturer, name=name, part_number=part_number
+        "case", manufacturer=manufacturer, name=name, part_number=part_number, **specs
     )
 
 
@@ -1779,3 +1779,72 @@ def test_a_plus_at_the_end_of_a_word_is_another_case(maintainer):
         listing = new_listing(f"NZXT H9 Flow {name} White Large Dual-Chamber Case", "case", "")
         assert is_matched(listing)
         assert listing.product.part_number == part_number
+
+
+@pytest.mark.parametrize(
+    "rest",
+    [
+        # Sold with more than fans.
+        "Includes ATX Power Supply",
+        "Includes ATX PSU & 4 Fans",
+        "Includes 360mm AIO Cooler",
+        "With 360mm AIO Liquid Cooler",
+        "Includes RTX 5070",
+        # Another front.
+        "Front Tempered Glass Panel",
+        "Tempered Glass Front Panel",
+        # The part number of the white one.
+        "90DC00V3-B38000",
+    ],
+)
+def test_the_rest_of_a_title_can_mean_another_case_or_more(maintainer, rest):
+    add_case(maintainer, "ASUS", "Prime AP303 Mesh Black", "90DC00V0-B38000")
+    title = "ASUS Prime AP303 Mesh Black ATX Mid-Tower Case"
+
+    assert not is_matched(new_listing(f"{title} – {rest}", "case", ""))
+    assert is_matched(new_listing(f"{title} – Includes 3x Fans, 90DC00V0-B38000", "case", ""))
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "HYTE Y60 Pitch Black, PCIe 4.0 Riser Cable",
+        "HYTE Y60 Pitch Black Panel",
+        "HYTE Y60 Pitch Black Case – Replacement Tempered Glass Side Panel",
+    ],
+)
+def test_a_part_for_a_case_stays_in_the_queue(maintainer, title):
+    add_case(maintainer, "HYTE", "Y60 Pitch Black")
+
+    assert not is_matched(new_listing(title, "case", ""))
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "other", "rest"),
+    [
+        ("NZXT", "H6 Flow Black", "H6 Flow RGB Black", "Tempered Glass & 3x F120 RGB Fans"),
+        ("Cougar", "Archon 2 RGB Black", "Archon 2 Mesh RGB Black", "Mesh Front Panel"),
+        ("darkFlash", "DK431 Black", "DK431 Glass Black", "Tempered Glass Front Panel"),
+        ("Cooler Master", "Elite 502 Black", "Elite 502 Lite Black", "Lite Version"),
+        ("HYTE", "Y70 Pitch Black", "Y70 Touch Infinite Pitch Black", "Touch Infinite LCD"),
+        ("HYTE", "X50 Pitch Black", "X50 Air Pitch Black", "Full-Coverage Micro-Mesh"),
+    ],
+)
+def test_a_case_described_as_another_version_stays_in_the_queue(
+    maintainer, manufacturer, name, other, rest
+):
+    add_case(maintainer, manufacturer, name, "ONE")
+    add_case(maintainer, manufacturer, other, "OTHER")
+
+    assert not is_matched(new_listing(f"{manufacturer} {name} ATX Case – {rest}", "case", ""))
+    assert is_matched(new_listing(f"{manufacturer} {name} ATX Case – USB-C", "case", ""))
+
+
+def test_a_case_for_another_size_of_motherboard_stays_in_the_queue(maintainer):
+    add_case(maintainer, "darkFlash", "L285 Black", "L285 Black", largest_motherboard="ATX")
+    add_case(maintainer, "darkFlash", "L285M Black", largest_motherboard="Micro-ATX")
+
+    assert not is_matched(new_listing("DarkFlash L285 M-ATX PC Case (Black)", "case", ""))
+    assert is_matched(new_listing("DarkFlash L285 ATX PC Case (Black)", "case", ""))
+    assert not is_matched(new_listing("DarkFlash L285M ATX PC Case (Black)", "case", ""))
+    assert is_matched(new_listing("DarkFlash L285M M-ATX PC Case (Black)", "case", ""))

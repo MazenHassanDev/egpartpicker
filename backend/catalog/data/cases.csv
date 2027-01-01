@@ -9,8 +9,8 @@ Antec,C6 Wood,C6 Wood,,,,,,https://www.antec.com/product/case-
 Antec,C6 Wood White,C6 Wood White,,,,,,https://www.antec.com/product/case-
 Antec,CX M3 ARGB,0-761345-10334-3,Micro-ATX,160,430,360,,https://www.ldlc.com/en/product/PB00748115.html https://www.evetech.co.za/antec-cx-m3-argb-mini-tower-case-black/best-deal/27080
 Antec,FLUX M,0-761345-10253-7,Micro-ATX,175,405,360,,https://www.ldlc.com/en/product/PB00717547.html https://www.evetech.co.za/antec-flux-m-micro-atx-case-black/best-deal/27081
-Antec,P30 Air,P30 Air,ATX,175,405,360,,https://www.evetech.co.za/antec-p30-air-mid-tower-case-black/best-deal/27075 https://arvutitark.ee/en/pc-components/cases/antec-p30-air-pc-gehause-midi-tower-atx-tempered-glass-schwa-1528271 https://www.antec.com/product/case-
-Antec,P30 ARGB,P30 ARGB,ATX,175,405,360,,https://www.evetech.co.za/antec-p30-argb-mid-tower-case-black/best-deal/27074 https://arvutitark.ee/en/pc-components/cases/antec-p30-air-pc-gehause-midi-tower-atx-tempered-glass-schwa-1528271 https://www.antec.com/product/case-
+Antec,P30 Air,P30 Air,,,,,,https://www.evetech.co.za/antec-p30-air-mid-tower-case-black/best-deal/27075 https://arvutitark.ee/en/pc-components/cases/antec-p30-air-pc-gehause-midi-tower-atx-tempered-glass-schwa-1528271 https://www.antec.com/product/case-
+Antec,P30 ARGB,P30 ARGB,,,,,,https://www.evetech.co.za/antec-p30-argb-mid-tower-case-black/best-deal/27074 https://arvutitark.ee/en/pc-components/cases/antec-p30-air-pc-gehause-midi-tower-atx-tempered-glass-schwa-1528271 https://www.antec.com/product/case-
 ASUS,A31 Black,90DC00R0-B08000,ATX,165,380,360,280,https://www.asus.com/motherboards-components/cases/asus/asus-a31-case/techspec/ https://www.asus.com/us/motherboards-components/cases/asus/asus-a31-case/where-to-buy/
 ASUS,A31 Plus Black,90DC00R0-B19000,ATX,165,380,360,280,https://www.asus.com/motherboards-components/cases/asus/asus-a31-plus-case/techspec/ https://www.asus.com/us/motherboards-components/cases/asus/asus-a31-plus-case/where-to-buy/
 ASUS,A31 Plus White,90DC00R3-B19000,ATX,165,380,360,280,https://www.asus.com/motherboards-components/cases/asus/asus-a31-plus-case/techspec/ https://www.asus.com/us/motherboards-components/cases/asus/asus-a31-plus-case/where-to-buy/
@@ -36,8 +36,8 @@ Cooler Master,MasterFrame 360 Stage LCD,MF360-KHNN-S02,ATX,145,430,360,280,https
 Cooler Master,MasterFrame 360 Stage Mirror,MF360-KHNN-S01,ATX,145,430,360,280,https://www.coolermaster.com/en-global/products/masterframe-360-series.html
 Cooler Master,MasterFrame 500 Mesh ARGB Black,MF500M-KHNN-S01,,190,390,360,280,https://www.coolermaster.com/en-global/products/masterframe-500-mesh.html
 Cooler Master,MasterFrame 500 Mesh ARGB Silver,MF500M-SHNN-S01,,190,390,360,280,https://www.coolermaster.com/en-global/products/masterframe-500-mesh.html
-Cooler Master,MasterFrame 500 Mesh Black (Non-ARGB),MF500M-KHNN-S00,,190,390,360,280,https://www.coolermaster.com/en-global/products/masterframe-500-mesh.html
-Cooler Master,MasterFrame 500 Mesh Silver (Non-ARGB),MF500M-SHNN-S00,,190,390,360,280,https://www.coolermaster.com/en-global/products/masterframe-500-mesh.html
+Cooler Master,MasterFrame 500 Mesh Non-ARGB Black,MF500M-KHNN-S00,,190,390,360,280,https://www.coolermaster.com/en-global/products/masterframe-500-mesh.html
+Cooler Master,MasterFrame 500 Mesh Non-ARGB Silver,MF500M-SHNN-S00,,190,390,360,280,https://www.coolermaster.com/en-global/products/masterframe-500-mesh.html
 Cooler Master,MasterFrame 600 Black,MF600-KGNN-S00,,190,485,360,420,https://www.coolermaster.com/en-global/products/masterframe-600.html
 Cooler Master,MasterFrame 600 Mesh Black,MF600M-KGNN-S01,,190,485,360,420,https://www.coolermaster.com/en-global/products/masterframe-600-mesh.html
 Cooler Master,MasterFrame 600 Mesh Silver,MF600M-SGNN-S01,,190,485,360,420,https://www.coolermaster.com/en-global/products/masterframe-600-mesh.html
@@ -144,7 +144,7 @@ Lian Li,LANCOOL III White,LANCOOL 3-W,E-ATX,,435,360,420,https://lian-li.com/pro
 Lian Li,O11 Dynamic EVO XL Black,O11DEXL-X,E-ATX,167,460,360,420,https://lian-li.com/product/o11-dynamic-evo-xl/
 Lian Li,O11 Dynamic EVO XL White,O11DEXL-W,E-ATX,167,460,360,420,https://lian-li.com/product/o11-dynamic-evo-xl/
 Lian Li,V3000 Plus Black,V3000PX,E-ATX,198,589,480,420,https://lian-li.com/product/v3000-plus/
-Lian Li,V3000 Plus White GGF Edition,V3000PW,E-ATX,198,589,480,420,https://lian-li.com/product/v3000-plus/
+Lian Li,V3000 Plus GGF Edition White,V3000PW,E-ATX,198,589,480,420,https://lian-li.com/product/v3000-plus/
 NZXT,H5 Flow (2024) Black,CC-H52FB-01,E-ATX,170,410,360,,https://nzxt.com/products/h5-flow
 NZXT,H5 Flow (2024) White,CC-H52FW-01,E-ATX,170,410,360,,https://nzxt.com/products/h5-flow
 NZXT,H5 Flow RGB (2024) Black,CC-H52FB-R1,E-ATX,170,410,360,,https://nzxt.com/products/h5-flow-rgb
@@ -159,4 +159,5 @@ NZXT,H9 Flow RGB Black,CM-H92FB-R1,E-ATX,165,459,360,420,https://nzxt.com/produc
 NZXT,H9 Flow RGB White,CM-H92FW-R1,E-ATX,165,459,360,420,https://nzxt.com/products/h9-flow-rgb
 NZXT,H9 Flow RGB+ Black,CM-H92FB-P1,E-ATX,165,459,360,420,https://nzxt.com/products/h9-flow-rgb-plus
 NZXT,H9 Flow RGB+ White,CM-H92FW-P1,E-ATX,165,459,360,420,https://nzxt.com/products/h9-flow-rgb-plus
+Tortox,Vidrio Black,Vidrio Black,ATX,185,400,360,,https://tortox.com/products/category/pc-case/vidrio
 Tortox,Vidrio White,Vidrio White,ATX,185,400,360,,https://tortox.com/products/category/pc-case/vidrio
