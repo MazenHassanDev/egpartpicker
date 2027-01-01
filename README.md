@@ -53,7 +53,7 @@ Link each graphics card to its Chipset (create them under Chipsets), so that vis
 docker compose exec backend python manage.py add_products
 ```
 
-Run it again whenever a file changes. A Product whose part number you already have only gets its blank specs filled in. What is already there is never changed, whether you or an earlier run entered it, so correct a wrong value in the admin as well as in the file. If any file has a mistake, nothing is added and the command says which line is wrong.
+Run it again whenever a file changes. A Product whose part number you already have only gets its blank specs filled in. Their sources are then added to its own. What is already there is never changed, whether you or an earlier run entered it, so correct a wrong value in the admin as well as in the file. If any file has a mistake, nothing is added and the command says which line is wrong.
 
 Listings that clearly sell one of your Products are then [matched automatically](#automatic-matches). The others still wait in the Review queue.
 
@@ -62,18 +62,18 @@ Listings that clearly sell one of your Products are then [matched automatically]
 - Leave a spec blank unless the manufacturer states it, or two independent sources agree. `sources` holds the links, separated by spaces.
 - `socket` must already exist in the admin. Choices, such as `Micro-ATX`, are written as in the admin. Yes-or-no specs are `yes` or `no`.
 - Box, Tray and MPK (multipack) versions of a CPU are separate Products. Whether a Tray version comes with a cooler is left blank, because it can depend on the Retailer.
-- `generation` in `cpus.csv` creates the CPU generations. CPUs share one only if they were launched together and ASUS lists the same BIOS version for them on each of the 33 boards that were compared. When in doubt, give a CPU its own: a generation is easy to split in the file, but not in a database that already has it.
+- `generation` in `cpus.csv` creates the CPU generations. CPUs share one only if motherboards start supporting them with the same BIOS version. That counts as confirmed when they were launched together and ASUS lists the same version for them on each of the 33 boards that were compared. When in doubt, give a CPU its own: a generation is easy to split in the file, but not in a database that already has it. The command lists the ones it creates, so that you can notice a typing mistake.
 - `bios_support` in `motherboards.csv` comes only from the manufacturer's support page for that exact board. Separate the generations with semicolons: `Ryzen 7000X3D = newer 1409; Ryzen 5 7500F = any`.
 
 | BIOS support | Meaning |
 |---|---|
-| `any` | Works with every version. Also used when the page asks for the board's first version |
+| `any` | Works with every version. Also used when the page asks for the oldest version that was published for the board |
 | `newer 1409` | Needs version 1409 or newer |
 | `newer` | Needs a newer version, but which one is not known |
 | `never` | The manufacturer says it does not work |
-| Not listed | Unknown. A CPU missing from the page is left out, because that does not say it never works |
+| Not listed | Unknown. A CPU missing from the page is left out, because that does not say it never works. So is the Ryzen 5 7500X3D on two boards, where ASUS says every version works but asks for a newer one for the similar 7800X3D |
 
-To add a category, put its file's name, model and columns in `FILES` in `backend/catalog/management/commands/add_products.py`, and add the file.
+To add a category, put its file's name, model and specs in `FILES` in `backend/catalog/management/commands/add_products.py`, and add the file. Numbers, choices and yes-or-no specs need nothing else; a link to something other than a socket or CPU generation needs a few lines in `read_spec`.
 
 ## Compatibility
 

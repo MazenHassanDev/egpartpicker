@@ -159,7 +159,38 @@ def test_an_existing_product_has_only_its_blank_specs_filled_in(add_products, ma
     assert board["name"] == "My board"
     assert form["m2_slots"] == 0
     assert form["sata_ports"] == 4
-    assert form["spec_sources"] == "Box"
+    # Filled-in specs bring their sources along, after what the maintainer wrote.
+    assert form["spec_sources"] == "Box\nhttps://example.com/board"
+
+
+def test_sources_are_kept_when_nothing_was_filled_in(add_products, maintainer, client):
+    add_products([RYZEN_7600])
+    [cpu] = products(client, "cpu")
+    maintainer.edit_product(
+        "cpu", cpu["id"], socket="AM5", generation="Ryzen 7000", spec_sources="Box"
+    )
+
+    add_products([RYZEN_7600])
+
+    assert maintainer.form_values("cpu", cpu["id"])["spec_sources"] == "Box"
+
+
+def test_new_cpu_generations_are_reported(add_products, maintainer, capsys):
+    maintainer.add_cpu_generation("Ryzen 7000")
+
+    add_products([RYZEN_7600, RYZEN_9700X])
+
+    # So that a typing mistake in one is noticed.
+    assert "New CPU generations: Ryzen 9000." in capsys.readouterr().out
+
+
+def test_a_mistake_in_the_cpus_does_not_blame_the_motherboards(add_products):
+    with pytest.raises(CommandError) as stopped:
+        add_products(
+            [RYZEN_7600 | {"socket": "AM6"}], [B650M | {"bios_support": "Ryzen 7000 = any"}]
+        )
+
+    assert "motherboards.csv" not in str(stopped.value)
 
 
 def test_bios_support_the_maintainer_entered_is_kept(add_products, maintainer, client):
@@ -306,6 +337,8 @@ def test_the_projects_own_files_can_be_added_twice(client):
         ("Ryzen 7 5800X3D", "PRIME B550M-K", ("warning", "2603")),
         ("Ryzen 3 3200G", "PRIME B550M-K", ("unknown", None)),  # Not on the page.
         ("Ryzen 7 5800X3D", "PRIME A520M-R", ("compatible", None)),
+        ("Ryzen 5 7600", "TUF GAMING B650M-PLUS WIFI", ("warning", "0602")),
+        ("Ryzen 5 7500X3D", "TUF GAMING B650M-PLUS WIFI", ("unknown", None)),
         ("Ryzen 7 9800X3D", "TUF GAMING B650M-PLUS WIFI", ("warning", "2613")),
         ("Ryzen 7 9800X3D", "PRIME B850M-K", ("compatible", None)),
         ("Ryzen 7 9850X3D", "PRIME B850M-K", ("warning", "1063")),
