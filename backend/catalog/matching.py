@@ -7,10 +7,14 @@ import re
 from collections import defaultdict
 
 from django.db import transaction
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Q
 
 from .models import Category, Listing, Product, ReviewDecision
 from .suggestions import add_suggestions, model_of, same_part_number, words
+
+# Where a Listing without a part number can be matched by its title. The maintainer agrees to each
+# category separately, after a trial on real titles.
+MATCHED_BY_TITLE = {Category.CPU}
 
 # How one model is packaged. A Product whose name gives none of these is boxed.
 BOXED = "box"
@@ -33,13 +37,24 @@ HARMLESS = re.compile(
 )
 # Words that make it another Product anywhere in the title, when the name lacks them. "Max" is not
 # here for CPUs, because of "4.0 GHz Max Boost".
-DIFFERENCES = re.compile(
-    r"wifi\w*|ax|oc|pro|max|plus|ti|super|xtx?|ii|white|black|w|a?rgb|bundle|combo"
-)
+VERSIONS = r"wifi\w*|ax|oc|plus|ti|super|xtx?|ii|white|black|a?rgb"
+DIFFERENCES = re.compile(rf"{VERSIONS}|pro|max|w|bundle|combo")
 # For a CPU, also another CPU or a motherboard chipset.
 CPU_DIFFERENCES = re.compile(r"pro|bundle|combo|\d{4,5}[xgftk]\w*|[abhxz]\d{3}[em]?")
 ANOTHER_RYZEN = re.compile(r"\bryzen (?:\d|threadripper) (?:pro )?(?!\d000)(\d{4}\w*)")
 AMD_PART_NUMBER = re.compile(r"\b100-\d{9}\w*", re.IGNORECASE)
+# Without a part number to confirm the model, these leave doubt too: another version or packaging,
+# its condition, or another thing for sale.
+DOUBTFUL = re.compile(
+    rf"{VERSIONS}|trays|bulk|multi|multipacks|without|only|open|used|renewed|refurbished"
+    r"|pc|computer|laptop|motherboard|mainboard|rtx|gtx|ram|ssd|nvme|\d+tb|kit"
+)
+# "Radeon RX Vega" and "Wraith Stealth Cooler" only describe a CPU.
+ANOTHER_PART = re.compile(r"\b(?:rx \d{4}|(?:cpu|processor|liquid|air) cooler)")
+ANOTHER_INTEL = re.compile(r"\b(?:i[3579] (\d{4,5}\w*)|ultra \d (\d{3}\w*))")
+# However AMD's is written, and those of older AMD CPUs and of Intel, whose Tray ones start with CM
+# or AT.
+ANY_PART_NUMBER = re.compile(r"\b(?:100\W?\d{9}|yd\d{4}|(?:bx|cm|at)80\d{3})\w*", re.IGNORECASE)
 SEVERAL_THINGS = re.compile(r"\s\+\s")
 SPACED_3D = re.compile(r"(?<=\d{4})\s*x\s+(?=3d)", re.IGNORECASE)  # 5800X 3D
 
@@ -54,7 +69,7 @@ def match_automatically():
     listings = list(
         Listing.objects.awaiting_review()
         .filter(~Exists(decided))
-        .exclude(part_number="")
+        .exclude(Q(part_number="") & ~Q(category__in=MATCHED_BY_TITLE))
         .order_by("pk")
         # So that a decision made by the maintainer at the same time is not replaced.
         .select_for_update(of=("self",))
@@ -76,10 +91,15 @@ def match_automatically():
 
 def product_sold(listing, products):
     """The one Product that the Listing clearly sells, or None. `products` are its category's."""
-    identical = [product for product in products if same_part_number(listing, product)]
-    if len(identical) != 1:
+    if listing.part_number.strip():
+        fitting = [product for product in products if same_part_number(listing, product)]
+    elif listing.category in MATCHED_BY_TITLE:
+        fitting = [product for product in products if title_settles(listing.title, product)]
+    else:
         return None
-    [product] = identical
+    if len(fitting) != 1:
+        return None
+    [product] = fitting
     amd_numbers = AMD_PART_NUMBER.findall(listing.title)
     others = (other for other in products if other != product)
     if (
@@ -90,6 +110,28 @@ def product_sold(listing, products):
     ):
         return product
     return None
+
+
+def title_settles(title, product):
+    """Whether the title alone is enough to tell that this is the Product, and which version."""
+    if not names_same_model(title, product):
+        return False
+    found = exact_words(title)
+    name = exact_words(product.name)
+    maker = exact_words(product.manufacturer)
+    text = " ".join(found)
+    intel_models = {"".join(groups) for groups in ANOTHER_INTEL.findall(text)}
+    numbers = {"".join(words(given)) for given in ANY_PART_NUMBER.findall(title)}
+    return (
+        # A title that does not say how it is packaged means a boxed one here.
+        (packaging(title) or {BOXED}) == (packaging(product.name) or {BOXED})
+        # Otherwise it may be for the CPU, as in "Cooler for AMD Ryzen 5 5600".
+        and set(found[: found.index(name[0])]) <= set(maker)
+        and not any(DOUBTFUL.fullmatch(word) for word in set(found) - {*name, *maker})
+        and not ANOTHER_PART.search(text)
+        and intel_models <= set(name)
+        and numbers <= {"".join(words(product.part_number))}
+    )
 
 
 def names_same_model(title, product):
