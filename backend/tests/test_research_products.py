@@ -90,6 +90,24 @@ def test_only_unmatched_listings_in_stock_are_researched(folder, to_research, ma
     assert to_research(folder())[0] == ["Waiting"]
 
 
+def test_out_of_stock_listings_follow_when_asked_for(folder, to_research, settings):
+    new_listing("A", in_stock=False)
+    new_listing("B", in_stock=False)
+    new_listing("C")
+    new_listing("Gone", missed_crawls=settings.MISSED_CRAWLS_BEFORE_UNAVAILABLE, in_stock=False)
+
+    assert to_research(folder(), "--out-of-stock")[0] == ["C", "A", "B"]
+    assert to_research(folder(), "--out-of-stock", "--limit=2")[0] == ["C", "A"]
+
+
+def test_finished_out_of_stock_listings_are_not_researched_again(folder, to_research):
+    done = new_listing("A", in_stock=False)
+    new_listing("B", in_stock=False)
+
+    given = to_research(folder([finding(done, reason="Which version?")]), "--out-of-stock")[0]
+    assert given == ["B"]
+
+
 def test_finished_listings_are_not_researched_again(folder, to_research):
     sold, unclear, renamed, _ = [new_listing(title) for title in ("A", "B", "C", "D")]
     done = [

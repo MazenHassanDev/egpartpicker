@@ -54,26 +54,29 @@ def mistake(row):
     return None
 
 
-def left_to_research(category, findings):
-    """Unmatched Listings that can be bought. One whose title changed since is researched again."""
+def left_to_research(category, findings, out_of_stock=False):
+    """Unmatched Listings that can be bought. One whose title changed since is researched again.
+
+    With `out_of_stock`, those that the Retailer says are out of stock follow them.
+    """
     finished = {(row["url"], row["title"]) for row in findings}
     listings = (
         Listing.objects.awaiting_review()
         .filter(category=category, missed_crawls__lt=settings.MISSED_CRAWLS_BEFORE_UNAVAILABLE)
         .with_latest_check()
-        .filter(in_stock=True)
-        .order_by("title", "pk")
+        .filter(in_stock__in=[True, False] if out_of_stock else [True])
+        .order_by("-in_stock", "title", "pk")
     )
     return [one for one in listings if (one.url, one.title) not in finished]
 
 
 def picks(listing, products):
-    """What the matcher picks for a Listing as it is, and when only its title is known.
+    """What the matcher picks for a Listing as it is, and when its part number is not known.
 
     An upload does not know the part number, so both must be right.
     """
-    by_title = Listing(title=listing.title, category=listing.category)
-    return [product_sold(listing, products), product_sold(by_title, products)]
+    without_number = Listing(url=listing.url, title=listing.title, category=listing.category)
+    return [product_sold(listing, products), product_sold(without_number, products)]
 
 
 def compare(findings, category):
@@ -86,7 +89,10 @@ def compare(findings, category):
         if row["part_number"] and not found:
             raise ValueError(f"There is no Product {row['part_number']}, for “{row['title']}”.")
         listing = Listing(
-            title=row["title"], category=category, part_number=row["listing_part_number"]
+            url=row["url"],
+            title=row["title"],
+            category=category,
+            part_number=row["listing_part_number"],
         )
         picked = [one for one in picks(listing, products) if one]
         wrong = [one for one in picked if one != found]

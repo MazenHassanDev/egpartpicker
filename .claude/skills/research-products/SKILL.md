@@ -1,12 +1,12 @@
 ---
 name: research-products
 description: Research the Products that a category's Listings sell, add them with their specs and sources, compare the matcher's picks with the research, and open a pull request. Use when asked to research Products, or for "/research-products motherboard".
-argument-hint: <category>
+argument-hint: <category> [out of stock]
 ---
 
 # Research Products
 
-Takes one category, such as `motherboard`. The result is a pull request that the maintainer reviews. Never merge it.
+Takes one category, such as `motherboard`, and whether to include Listings that are out of stock. The result is a pull request that the maintainer reviews. Never merge it.
 
 Use the words in `CONTEXT.md`. Read "Add Products" and "Automatic Matches" in `README.md` first: their rules for specs, part numbers and BIOS support apply here.
 
@@ -42,6 +42,8 @@ Commands are for the `backend` container: put `docker compose exec -T backend` b
    ```
 
    It prints how many are left. At 0, go to step 6.
+
+   Only when asked to research out-of-stock Listings too, add `--out-of-stock`, in every batch. They come after those in stock. Close versions, sources and reasons work the same for them.
 
 3. **Find each Listing's Product.** The title, or the Retailer's part number, has to settle the exact version. If it does not, write the reason. Also give a reason to those outside version 1, such as case fans and portable drives. Check that a Retailer's part number belongs to the board in the title.
 

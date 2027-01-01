@@ -145,10 +145,10 @@ def test_the_queue_can_be_filtered_to_automatic_matches(matched, maintainer):
     assert maintainer.review_queue(review="automatic") == []
 
 
-def new_listing(title, category, part_number="SAME"):
+def new_listing(title, category, part_number="SAME", page=""):
     return Listing.objects.create(
         retailer=Retailer.objects.get(slug="el-badr"),
-        url=f"https://example.com/{Listing.objects.count()}",
+        url=f"https://example.com/{page or Listing.objects.count()}",
         title=title,
         category=category,
         part_number=part_number,
@@ -1073,6 +1073,46 @@ def test_the_plain_model_number_is_not_part_of_the_oc_one(maintainer):
 
     title = "PNY GeForce RTX 5080 16GB OC Triple Fan (VCG508016TFXPB1)"
     assert not is_matched(new_listing(title, "graphics_card", ""))
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "title", "page"),
+    [
+        (
+            "ASUS",
+            "ProArt RTX 5090 32GB",
+            "ASUS ProArt RTX 5090 32GB – NVIDIA Blackwell, PCIe 5.0, HDMI 2.1b & DP 2.1b",
+            "asus-proart-rtx5090-o32g-32gb-gddr7-graphics-card",
+        ),
+        (
+            "MSI",
+            "RTX 5070 VANGUARD SOC 12GB",
+            "MSI GeForce RTX 5070 12G VANGUARD SOC Graphics Card",
+            "msi-geforce-rtx-5070-12g-vanguard-soc-launch-edition",
+        ),
+        (
+            "ASUS",
+            "Dual RTX 5060 8GB OC",
+            "ASUS Dual GeForce RTX 5060 8GB GDDR7 OC Edition",
+            "asus-dual-geforce-rtx-5060-white-oc-edition-8gb-gddr7",
+        ),
+    ],
+)
+def test_an_address_that_names_another_version_leaves_doubt(
+    maintainer, manufacturer, name, title, page
+):
+    add_card(maintainer, manufacturer, name)
+
+    assert not is_matched(new_listing(title, "graphics_card", "", page=page))
+    assert is_matched(new_listing(title, "graphics_card", ""))
+
+
+def test_an_address_that_leaves_the_version_out_is_no_doubt(maintainer):
+    add_card(maintainer, "ASUS", "Prime RTX 5070 Ti 16GB OC")
+
+    title = "ASUS PRIME GeForce RTX 5070 Ti 16GB GDDR7 OC Edition – 2.5-Slot Design, PCIe 5.0"
+    page = "asus-prime-geforce-rtx-5070-ti"
+    assert is_matched(new_listing(title, "graphics_card", "", page=page))
 
 
 def test_a_model_number_that_is_part_of_the_cards_own_is_not_another(maintainer):

@@ -2,6 +2,7 @@
 
 Cards differ by a suffix, the memory, "OC" or the colour, and titles go on to describe them at
 length. So the start of the title must name exactly the card, and the rest must not suggest another.
+The address of its page can do that too.
 """
 
 import re
@@ -100,6 +101,22 @@ def mentions_another_card(title, product, others):
     """Whether the title gives the model number of another card."""
     numbers = (other.part_number.strip().lower() for other in others)
     return any(is_code(number) and has_code(title.lower(), number) for number in numbers)
+
+
+def address_names_another_version(url, title):
+    """Whether the Listing's address names a version that its title leaves out.
+
+    El Badr's title for a "ProArt RTX 5090" has no "OC", but its address has ASUS's code for it,
+    "o32g". An address that only leaves something out is no doubt, because many are short.
+    """
+    page = re.sub(r"\bo(\d+g)\b", r"oc \1", url.rstrip("/").rsplit("/", 1)[-1].lower())
+    page_words, _, page_oc, page_white = read_card(page)
+    title_words, _, title_oc, title_white = read_card(title)
+    return (
+        (page_oc and not title_oc)
+        or (page_white and not title_white)
+        or any(OTHER_VERSION.fullmatch(word) for word in page_words - title_words)
+    )
 
 
 def describes_another_version(title, product, others):
