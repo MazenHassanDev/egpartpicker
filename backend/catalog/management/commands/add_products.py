@@ -20,6 +20,7 @@ from catalog.models import (
     PowerSupply,
     Product,
     Socket,
+    Storage,
 )
 
 ADDED, FILLED_IN, UNCHANGED = "added", "filled in", "unchanged"
@@ -80,6 +81,7 @@ FILES = {
     "graphics_cards.csv": ProductFile(
         GraphicsCard, ("chipset", "memory_gb", "length_mm", "power_watts")
     ),
+    "storage.csv": ProductFile(Storage, ("storage_type", "connection", "capacity_gb")),
     "power_supplies.csv": ProductFile(PowerSupply, ("capacity_watts",)),
 }
 # Kinds that the files define, so a new name in one is created, and reported.

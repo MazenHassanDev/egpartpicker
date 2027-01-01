@@ -290,7 +290,14 @@ def test_an_upload_never_matches_a_decided_cpu_by_its_title(maintainer, client, 
     assert "automatic" not in kinds(maintainer, listing)
 
 
-BY_TITLE = {Category.POWER_SUPPLY, Category.CPU, Category.MOTHERBOARD, Category.MEMORY}
+BY_TITLE = {
+    Category.CPU,
+    Category.MOTHERBOARD,
+    Category.MEMORY,
+    Category.GRAPHICS_CARD,
+    Category.STORAGE,
+    Category.POWER_SUPPLY,
+}
 
 
 @pytest.mark.parametrize("category", sorted(set(Category.values) - BY_TITLE))
@@ -1088,6 +1095,217 @@ def test_a_cards_name_in_a_longer_part_number_is_not_another_card(maintainer):
 
     title = "MSI GeForce RTX 5060 8G VENTUS 2X OC WHITE Graphics Card"
     assert is_matched(new_listing(title, "graphics_card", ""))
+
+
+def add_drive(maintainer, manufacturer, name, connection="M.2", part_number="ANY"):
+    maintainer.add_product(
+        "storage",
+        manufacturer=manufacturer,
+        name=name,
+        part_number=part_number,
+        connection=connection,
+    )
+
+
+# As El Badr writes them.
+NS100_TITLE = 'Lexar NS100 128GB 2.5" SATA III Internal SSD'
+SN850X_TITLE = (
+    "Western Digital WD_BLACK SN850X 1TB with Heatsink NVMe PCIe 4.0 x4 M.2 2280 SSD — TLC 3D "
+    "NAND, 7,300 MB/s Read, 6,300 MB/s Write, Advanced Thermal Management, DirectStorage Support, "
+    "Compatible with Windows 10+ & PS5, Black"
+)
+PRO_9100_TITLE = (
+    "Samsung 9100 PRO M.2 1TB PCIe 5.0 NVMe SSD — 14,700 MB/s Sequential Read, 13,300 MB/s "
+    "Sequential Write, Samsung V-NAND TLC, 1GB LPDDR4X Cache, MZ-VAP1T0 Model"
+)
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "connection", "part_number", "title"),
+    [
+        ("Lexar", "NS100 128GB", "SATA", "A", NS100_TITLE),
+        (
+            "WD",
+            "Black SN850X 4TB with Heatsink",
+            "M.2",
+            "A",
+            # "Ultra-Fast" is not another model.
+            "Western Digital WD_BLACK SN850X 4TB with Heatsink NVMe PCIe 4.0 x4 M.2 2280 SSD — "
+            "Ultra-Fast TLC 3D NAND, 7,300 MB/s Read, 6,600 MB/s Write, Advanced Thermal "
+            "Management, DirectStorage Support, Compatible with Windows 10+ & PS5, 3-Year "
+            "Warranty, Black",
+        ),
+        ("WD", "Black SN850X 1TB with Heatsink", "M.2", "A", SN850X_TITLE),
+        # The start of the part number, and a cache that is not another capacity.
+        ("Samsung", "9100 PRO 1TB", "M.2", "MZ-VAP1T0BW", PRO_9100_TITLE),
+        (
+            "WD",
+            "Green SN3000 1TB",
+            "M.2",
+            "WDS100T4G0E",
+            "WD Green SN3000 1TB NVMe SSD – M.2 2280, PCIe Gen4 x4, up to 5000MB/s Read, "
+            "4200MB/s Write (WDS100T4G0E-00CPS0)",
+        ),
+        (
+            "Samsung",
+            "990 PRO 2TB",
+            "M.2",
+            "MZ-V9P2T0BW",
+            "Samsung SSD 990 Pro 2TB NVMe M.2 Pcle 4.0, Internal SSD — Read Speed up to "
+            "7450MB/s, Intelligent Heat Management with Nickel Coating, MZ-V9P2T0BW",
+        ),
+        (
+            "Gigabyte",
+            "AORUS Gen5 14000 1TB",
+            "M.2",
+            "A",
+            "GIGABYTE AORUS Gen5 14000 SSD 1TB – M.2 2280 NVMe 2.0 PCIe 5.0",
+        ),
+        (
+            "WD",
+            "Black SN850P 4TB with Heatsink",
+            "M.2",
+            "A",
+            "WD_BLACK SN850P NVMe SSD for PS5 – 4TB M.2 2280 with PS5-Optimized Heatsink",
+        ),
+        (
+            "Seagate",
+            "IronWolf 2TB",
+            "SATA",
+            "ST2000VN003",
+            "Seagate IronWolf ST2000VN003 2TB NAS HDD – 7200 RPM, 256MB Cache",
+        ),
+        (
+            "Seagate",
+            "SkyHawk AI 24TB",
+            "SATA",
+            "A",
+            "Seagate SkyHawk AI 24TB Internal Surveillance HDD – 7200 RPM, CMR & ImagePerfect AI",
+        ),
+        (
+            "SanDisk",
+            "Optimus 5100 1TB",
+            "M.2",
+            "A",
+            "SanDisk Optimus 5100 1TB NVMe SSD – PCIe Gen 4.0 x4 M.2 2280",
+        ),
+    ],
+)
+def test_a_storage_drive_is_matched_by_its_title(
+    maintainer, manufacturer, name, connection, part_number, title
+):
+    add_drive(maintainer, manufacturer, name, connection, part_number)
+
+    assert is_matched(new_listing(title, "storage", ""))
+
+
+@pytest.mark.parametrize(
+    ("name", "connection", "title"),
+    [
+        # Another capacity.
+        ("NS100 256GB", "SATA", NS100_TITLE),
+        # Another model.
+        ("NM100 128GB", "SATA", NS100_TITLE),
+        ("NS100 Pro 128GB", "SATA", NS100_TITLE),
+        ("NS100 128GB", "SATA", NS100_TITLE.replace("NS100", "NS100 Pro")),
+        ("NS100 128GB", "SATA", NS100_TITLE + " – Pro Edition"),
+        # With and without a heatsink.
+        ("NS100 128GB with Heatsink", "SATA", NS100_TITLE),
+        ("NS100 128GB", "SATA", NS100_TITLE + " with Heatsink"),
+        # Another connection.
+        ("NS100 128GB", "M.2", NS100_TITLE),
+        ("NS100 128GB", "M.2 SATA", NS100_TITLE),
+        ("NS100 128GB", "SATA", "Lexar NS100 128GB M.2 SSD"),
+        ("NS100 128GB", "SATA", "Lexar NS100 128GB NVMe SSD"),
+        # Packed differently, used, portable, or more than a drive.
+        ("NS100 128GB", "SATA", NS100_TITLE + " Tray"),
+        ("NS100 128GB", "SATA", NS100_TITLE + " – Used"),
+        ("NS100 128GB", "SATA", "Lexar NS100 128GB Portable SSD"),
+        ("NS100 128GB", "SATA", NS100_TITLE + " + USB Enclosure"),
+        # Not what is sold, or not clear.
+        ("NS100 128GB", "SATA", "Cable for " + NS100_TITLE),
+        ("NS100 128GB", "SATA", NS100_TITLE.replace("128GB ", "")),
+        ("NS100 128GB", "SATA", NS100_TITLE + " / 256GB"),
+        ("NS100 128GB", "SATA", NS100_TITLE + " (LNS100-256RBNA)"),
+    ],
+)
+def test_another_storage_drive_stays_in_the_queue(maintainer, name, connection, title):
+    add_drive(maintainer, "Lexar", name, connection, "LNS100-128RBNA")
+
+    assert not is_matched(new_listing(title, "storage", ""))
+
+
+def test_a_title_that_says_no_heatsink_is_of_the_bare_drive(maintainer):
+    add_drive(maintainer, "WD", "Black SN8100 1TB", part_number="WDS100T1X0M-00CMT0")
+    add_drive(maintainer, "WD", "Black SN8100 1TB with Heatsink", part_number="WDS100T1XHM")
+    listing = new_listing(
+        "WD_BLACK SN8100 1TB NVMe SSD – PCIe 5.0 x4 (Gen 5), M.2 2280, Up to 14,900 MB/s Read, "
+        "No Heatsink (WDS100T1X0M-00CMT0)",
+        "storage",
+        "",
+    )
+
+    assert is_matched(listing)
+    assert listing.product.name == "Black SN8100 1TB"
+
+
+def test_two_drives_of_the_same_model_stay_in_the_queue(maintainer):
+    add_drive(maintainer, "WD", "Blue SA510 1TB", "SATA", "WDS100T3B0A")
+    add_drive(maintainer, "WD", "Blue SA510 1TB", "SATA", "WDS100T5B0A")
+
+    assert not is_matched(new_listing("WD Blue SA510 1TB SATA SSD", "storage", ""))
+
+
+def test_a_drive_is_not_matched_to_another_capacity_by_the_retailers_part_number(maintainer):
+    add_drive(maintainer, "Lexar", "NS100 256GB", "SATA", "SAME")
+
+    assert not is_matched(new_listing(NS100_TITLE, "storage", "SAME"))
+
+
+@pytest.mark.parametrize(
+    "ending",
+    [
+        "with Heat Spreader",
+        "Heatsink Compatible",
+        "Fits under your motherboard heatsink",
+        "HS",
+        "SAS 12Gb/s",
+        "(mSATA)",
+        "USB 3.2",
+        "Recertified",
+        "(Pulled)",
+        "OEM",
+        "2 Pack",
+    ],
+)
+@pytest.mark.parametrize("name", ["NS100 128GB", "NS100 128GB with Heatsink"])
+def test_a_doubt_about_a_storage_drive_leaves_it_in_the_queue(maintainer, name, ending):
+    add_drive(maintainer, "Lexar", name, "")
+
+    assert not is_matched(new_listing(f"Lexar NS100 128GB SSD – {ending}", "storage", ""))
+
+
+@pytest.mark.parametrize(
+    "ending",
+    ["Heatsink not included", "(Non Heatsink)", "Non-Heatsink", "Heatsink: No", "No Heat-sink"],
+)
+def test_the_ways_a_title_says_a_drive_has_no_heatsink(maintainer, ending):
+    add_drive(maintainer, "Lexar", "NS100 128GB with Heatsink", "", "A")
+    add_drive(maintainer, "Lexar", "NS100 128GB", "", "B")
+    listing = new_listing(f"Lexar NS100 128GB SSD – {ending}", "storage", "")
+
+    assert is_matched(listing)
+    assert listing.product.name == "NS100 128GB"
+
+
+@pytest.mark.parametrize("ending", ["with Heatsinks", "Heat-sink", "Integrated Heat Sink"])
+def test_the_ways_a_title_says_a_drive_has_a_heatsink(maintainer, ending):
+    add_drive(maintainer, "Lexar", "NS100 128GB with Heatsink", "", "A")
+    add_drive(maintainer, "Lexar", "NS100 128GB", "", "B")
+    listing = new_listing(f"Lexar NS100 128GB SSD – {ending}", "storage", "")
+
+    assert is_matched(listing)
+    assert listing.product.name == "NS100 128GB with Heatsink"
 
 
 def add_power_supply(maintainer, manufacturer, name, part_number="ANY", watts="850"):

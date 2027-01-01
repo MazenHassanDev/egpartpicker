@@ -10,6 +10,7 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 
 from .cards import mentions_another_card, names_same_card
+from .drives import names_same_drive
 from .kits import may_be_expo_version, names_same_kit
 from .models import Category, Listing, Product, ReviewDecision
 from .power_supplies import could_be_another, has_code, names_same_supply
@@ -28,6 +29,7 @@ MATCHED_BY_TITLE = {
     Category.MOTHERBOARD,
     Category.MEMORY,
     Category.GRAPHICS_CARD,
+    Category.STORAGE,
     Category.POWER_SUPPLY,
 }
 
@@ -117,7 +119,9 @@ def match_automatically():
         .select_for_update(of=("self",))
     )
     products = defaultdict(list)
-    for product in Product.objects.filter(category__in={listing.category for listing in listings}):
+    for product in Product.objects.filter(
+        category__in={listing.category for listing in listings}
+    ).select_related("storage"):
         products[product.category].append(product)
 
     matches = [
@@ -169,6 +173,9 @@ def product_sold(listing, products):
         ):
             return product
         return None
+    if product.category == Category.STORAGE:
+        # Its own rules settle everything. The Retailer's part number does not excuse anything.
+        return product if names_same_drive(listing.title, product.storage) else None
     if product.category == Category.POWER_SUPPLY:
         if names_same_supply(listing.title, product) and not could_be_another(
             listing.title, product, others
@@ -193,6 +200,8 @@ def title_settles(title, product):
         return names_same_kit(title, product)
     if product.category == Category.GRAPHICS_CARD:
         return names_same_card(title, product)
+    if product.category == Category.STORAGE:
+        return names_same_drive(title, product.storage)
     if product.category == Category.POWER_SUPPLY:
         return names_same_supply(title, product)
     if not names_same_model(title, product):
