@@ -9,13 +9,19 @@ from collections import defaultdict
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 
+from .cards import mentions_another_card, names_same_card
 from .kits import may_be_expo_version, names_same_kit
 from .models import Category, Listing, Product, ReviewDecision
 from .suggestions import add_suggestions, model_of, same_part_number, words
 
 # Where a Listing without a part number can be matched by its title. The maintainer agrees to each
 # category separately, after a trial on real titles.
-MATCHED_BY_TITLE = {Category.CPU, Category.MOTHERBOARD, Category.MEMORY}
+MATCHED_BY_TITLE = {
+    Category.CPU,
+    Category.MOTHERBOARD,
+    Category.MEMORY,
+    Category.GRAPHICS_CARD,
+}
 
 # How one model is packaged. A Product whose name gives none of these is boxed.
 BOXED = "box"
@@ -145,6 +151,12 @@ def product_sold(listing, products):
         ):
             return product
         return None
+    if product.category == Category.GRAPHICS_CARD:
+        if names_same_card(listing.title, product) and not mentions_another_card(
+            listing.title, product, others
+        ):
+            return product
+        return None
     # Gigabyte's part numbers are names, so "B550M DS3H" is also in that of a "B550M DS3H AC".
     others = [other for other in others if not set(words(other.part_number)) <= name]
     if (
@@ -161,6 +173,8 @@ def title_settles(title, product):
     """Whether the title alone is enough to tell that this is the Product, and which version."""
     if product.category == Category.MEMORY:
         return names_same_kit(title, product)
+    if product.category == Category.GRAPHICS_CARD:
+        return names_same_card(title, product)
     if not names_same_model(title, product):
         return False
     if product.category == Category.MOTHERBOARD:
@@ -187,6 +201,8 @@ def names_same_model(title, product):
     """Whether the title has every word of the name, and nothing that suggests another model."""
     if product.category == Category.MOTHERBOARD:
         return names_same_board(title, product)
+    if product.category == Category.GRAPHICS_CARD:
+        return names_same_card(title, product)
     found = exact_words(title)
     name = [word for word in exact_words(product.name) if word not in PACKAGING]
     if not name or not set(name) <= set(found) or SEVERAL_THINGS.search(title):

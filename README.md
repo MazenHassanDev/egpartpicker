@@ -185,7 +185,7 @@ To add a missing page, upload the whole category again with it, not that page al
 
 An upload counts as the start of the day the pages were saved. It never replaces a newer price, and a crawl on the same day is newer.
 
-An upload does not open each Listing, so new ones have no part number. Their Suggestions rely on the title, and only CPUs, motherboards and memory can be matched automatically. A crawl adds the part number later, if there is one.
+An upload does not open each Listing, so new ones have no part number. Their Suggestions rely on the title, and only CPUs, motherboards, memory and graphics cards can be matched automatically. A crawl adds the part number later, if there is one.
 
 To support another Retailer, write a `PageReader` like the one in `backend/crawl/el_badr.py` and add it to `READERS` in `backend/crawl/uploads.py`. It does not need a crawler.
 
@@ -206,15 +206,15 @@ To correct a decision, use the queue's Review filter to find the Listing and cha
 A Listing is matched without you only when all of these are true:
 
 - Its part number is the same as exactly one Product's of its category. If it has no part number, its title must fit exactly one Product instead, and [matching by title](#without-a-part-number) must be turned on for its category.
-- Its title names the same model as that Product ([motherboards and memory](#without-a-part-number) have stricter rules): it has every word of the Product's name, and nothing that suggests another model, such as "OC", or an unfamiliar word right after the model, such as "D4". A title that seems to name a second part also waits.
+- Its title names the same model as that Product ([motherboards, memory and graphics cards](#without-a-part-number) have their own rules): it has every word of the Product's name, and nothing that suggests another model, such as "OC", or an unfamiliar word right after the model, such as "D4". A title that seems to name a second part also waits.
 - Its title does not contradict the version. One that says "Tray" is not matched to a boxed CPU. So add "(Tray)" or "(MPK)" to the name of a CPU that is not boxed.
 - Nobody has ever decided about it.
 
-Everything else stays in the Review queue. `backend/catalog/matching.py` holds the rules, and `kits.py` those of memory. When in doubt, they leave a Listing to you.
+Everything else stays in the Review queue. `backend/catalog/matching.py` holds the rules, `kits.py` those of memory and `cards.py` those of graphics cards. When in doubt, they leave a Listing to you.
 
 #### Without a part number
 
-Only CPUs, motherboards and memory are matched by title so far. Every other category waits in the Review queue until it is added to `MATCHED_BY_TITLE` in `matching.py`, after a trial on real titles. A new category needs its own rules, and [the research skill](#research-products-with-claude-code) does that trial.
+Only CPUs, motherboards, memory and graphics cards are matched by title so far. Every other category waits in the Review queue until it is added to `MATCHED_BY_TITLE` in `matching.py`, after a trial on real titles. A new category needs its own rules, and [the research skill](#research-products-with-claude-code) does that trial.
 
 With no part number to confirm the model, the title of a CPU has to settle more:
 
@@ -225,6 +225,8 @@ With no part number to confirm the model, the title of a CPU has to settle more:
 Motherboards have rules of their own, with or without a part number, because their versions differ by one word and long titles mention the same words again. The title has to start with the manufacturer and exactly the words of the name, in any order. What follows, from the first dash or a word such as "AM5" or "Motherboard", may only describe the board. It is not matched if that mentions Wi-Fi and the name does not, or a colour, another motherboard chipset, or another part number. So a board that has Wi-Fi without saying so in its name waits in the queue.
 
 Memory has its own rules as well. The title has to give the memory type, number of modules, capacity, speed, CAS latency and colour, each exactly as in the Product's name, and start with the manufacturer and the rest of the name. So a title without the colour or the number of modules waits in the queue, and so does one that fits two part numbers. If the Product's part number is in the title, the title may leave things out, but not contradict them. With only the Retailer's part number, it may leave out specs, but not a word such as "RGB". A kit that is also sold in an EXPO version, in the same colour, needs a part number if the title does not mention EXPO. Laptop and server memory is never matched.
+
+Graphics cards are read from the start of the title too, up to the first dash, comma or bracket. It has to start with the manufacturer and have exactly the words of the name, apart from ones such as "GeForce" or "Graphics Card". The memory size, "OC" and white have to agree, and the rest of the title must not suggest another version, such as "Ti" or "V2". So a title without the manufacturer, such as one that starts with "AORUS", waits in the queue.
 
 A Retailer that leaves a distinguishing word out of a title can still cause a wrong Match, so check these now and then.
 
