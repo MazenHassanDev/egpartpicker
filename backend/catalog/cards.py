@@ -1,7 +1,7 @@
 """Whether a title names one graphics card, and not another version of it.
 
 Cards differ by a suffix, the memory, "OC" or the colour, and titles go on to describe them at
-length. So the start of the title has to name exactly the card, and the rest must not suggest another.
+length. So the start of the title must name exactly the card, and the rest must not suggest another.
 """
 
 import re
