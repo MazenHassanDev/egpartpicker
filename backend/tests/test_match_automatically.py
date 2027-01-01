@@ -191,6 +191,7 @@ def test_the_same_model_is_matched(maintainer, category, name, title):
         ("cpu", "Ryzen 7 5800X", "AMD Ryzen 7 5800X 3D Processor"),
         ("cpu", "Ryzen 5 5600", "AMD Ryzen 5 5600 / 5600X"),
         ("cpu", "Ryzen 5 5600X", "AMD Ryzen 5 5600X / 5600"),
+        ("cpu", "Ryzen 5 5600", "AMD Ryzen 7 9800X3D — 8 Cores, DDR5-5600 Memory"),
         ("cpu", "Ryzen 5 5650G", "AMD Ryzen 5 PRO 5650G"),
         ("cpu", "Ryzen 5 PRO 5650G", "AMD Ryzen 5 5650G"),
         ("cpu", "Ryzen 5 7600", "AMD Ryzen 5 7600 TRAY 6-Core"),

@@ -77,8 +77,12 @@ def names_same_model(title, product):
     if not name or not set(name) <= set(title):
         return False
 
-    models = {model for word in name if (model := model_of(word))}
     is_cpu = product.category == Category.CPU
+    # As one phrase, or "DDR5-5600" in a long title would pass for a "Ryzen 5 5600".
+    if is_cpu and f" {' '.join(name)} " not in f" {' '.join(title)} ":
+        return False
+
+    models = {model for word in name if (model := model_of(word))}
     differences = CPU_DIFFERENCES if is_cpu else DIFFERENCES
     known = {*name, *exact_words(product.manufacturer)}
     for before, word in zip(["", *title], title, strict=False):
