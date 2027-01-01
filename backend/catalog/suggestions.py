@@ -117,6 +117,11 @@ def joined(title):
     return map("".join, pairwise(title))
 
 
+def mentions_part_number(title, product):
+    part_number = re.escape(product.part_number.strip())
+    return bool(re.search(rf"(?<!\w){part_number}(?!\w)", title, re.IGNORECASE))
+
+
 def same_part_number(listing, product):
     given = listing.part_number.strip().lower()
     return bool(given) and given == product.part_number.strip().lower()

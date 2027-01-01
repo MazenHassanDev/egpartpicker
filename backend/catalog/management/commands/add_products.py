@@ -17,6 +17,7 @@ from catalog.models import (
     GraphicsCard,
     Memory,
     Motherboard,
+    PowerSupply,
     Product,
     Socket,
     Storage,
@@ -81,6 +82,7 @@ FILES = {
         GraphicsCard, ("chipset", "memory_gb", "length_mm", "power_watts")
     ),
     "storage.csv": ProductFile(Storage, ("storage_type", "connection", "capacity_gb")),
+    "power_supplies.csv": ProductFile(PowerSupply, ("capacity_watts",)),
 }
 # Kinds that the files define, so a new name in one is created, and reported.
 DEFINED_BY_FILES = (CpuGeneration, Chipset)
