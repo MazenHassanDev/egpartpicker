@@ -1,8 +1,8 @@
 """Whether a title names one power supply.
 
-A Product's name is the model, then the wattage, efficiency rating, modularity and colour, as in
-"Elite Gold 850W Gold Fully Modular White". The title has to start with the model, and whatever
-else it states of these must agree.
+A Product's name is the model, then the wattage, efficiency rating, modularity, ATX version and
+colour, as in "Elite Gold 850W Gold Fully Modular ATX3.1 White". The title has to start with the
+model, and whatever else it states of these must agree.
 """
 
 import re
@@ -18,7 +18,7 @@ AFTER_MODEL = re.compile(
 # has them.
 DOUBTFUL = re.compile(
     r"ii|iii|v[2-9]|pro|plus|max|shift|sfx|ice|arctic|core|rmx|bundle|combo|kit|used|renewed"
-    r"|refurbished|le|limited"
+    r"|refurbished|le|limited|pg\d\w*"
 )
 RATINGS = {"bronze", "silver", "gold", "platinum", "titanium"}
 COLOURS = {"white", "black"}
@@ -37,8 +37,10 @@ SECOND_BRANDS = {"aigo": {"darkflash"}}
 AFTER_NAMED_MODEL = re.compile(r"\s\d{3,4}W\b.*")
 # Codes that say exactly which unit it is, where a manufacturer prints them in titles.
 PRINTED_CODE = re.compile(
-    r"\b(?:cp-\d{7}(?:-\w+)?|mp[a-z]-\w{4}-\w{4,}(?:-\w+)?|gp-\w+)", re.IGNORECASE
+    r"\b(?:cp-\d{7}(?:-\w+)?|mp[a-z]-\w{4}-\w{4,}(?:-\w+)?|gp-\w+(?:[\s-]+pg\d\w*)?)", re.IGNORECASE
 )
+# What may follow a part number without making it another one, as in "CP-9020199-UK".
+REGION = r"(?:-?(?:uk|eu|us|na|au|cn|jp|kr|tw|in|ar|br|ww))?"
 
 
 def names_same_supply(title, product):
@@ -65,6 +67,7 @@ def names_same_supply(title, product):
         # One that the name does not record cannot be checked, so it leaves doubt.
         or RATINGS & set(found) - set(name)
         or modularity(title) - modularity(product.name)
+        or contradicts_atx_version(title, product)
         or ("white" in found) != ("white" in name)
         or any(DOUBTFUL.fullmatch(word) for word in set(found) - set(name))
         or contradicts_code(title, product)
@@ -95,12 +98,32 @@ def has_code(title, product):
 
 
 def contradicts_code(title, product):
-    part_number = product.part_number.lower()
+    """Whether the title has another code. A longer one, such as "MPE-A501-AFCAG-3", is another."""
+    part_number = plain_code(product.part_number)
     return any(
         code[:2] == part_number[:2]
-        and not (part_number.startswith(code) or code.startswith(part_number))
-        for code in map(str.lower, PRINTED_CODE.findall(title))
+        and not part_number.startswith(code)
+        and not re.fullmatch(re.escape(part_number) + REGION, code)
+        for code in map(plain_code, PRINTED_CODE.findall(title))
     )
+
+
+def plain_code(code):
+    return re.sub(r"[\s-]+", "-", code.strip().lower())
+
+
+def contradicts_atx_version(title, product):
+    """Whether the title states an ATX version that the name does not.
+
+    Manufacturers sell a newer version under the same name, so one that the name does not record
+    leaves doubt, unless the title has the part number.
+    """
+    recorded = atx_versions(product.name)
+    return bool(atx_versions(title) - recorded) and (bool(recorded) or not has_code(title, product))
+
+
+def atx_versions(text):
+    return set(ATX_VERSION.findall(text))
 
 
 def capacity(product):
