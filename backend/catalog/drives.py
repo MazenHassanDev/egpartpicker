@@ -18,8 +18,9 @@ SPELLINGS = [
 ]
 # However it is said, so that neither it nor its absence is part of the model.
 NO_HEATSINK = re.compile(
-    r"\b(?:no|non|without)[\s-]+(?:a\s+)?heat[\s-]?sink\b"
-    r"|\bheat[\s-]?sink(?:\s+not\s+included\b|\s*:\s*no\b)"
+    r"\b(?:no|non|without|w/o|excluding|excludes|(?:does not|doesn['’]t) (?:include|have))[\s-]+"
+    r"(?:an?\s+|any\s+|the\s+)?heat[\s-]?sinks?\b"
+    r"|\bheat[\s-]?sinks?(?:\s+(?:is\s+)?not\s+included\b|\s*:\s*no\b|[\s-]?less\b)"
 )
 HEATSINK = re.compile(r"\bheat[\s-]?sinks?\b")
 # These leave it open whether the drive has one. "HS-SSD" starts a part number.
@@ -27,6 +28,10 @@ UNCLEAR_HEATSINK = re.compile(
     r"\bheat[\s-]?spreaders?\b|\bhs\b(?!-)"
     r"|\bheat[\s-]?sinks?[\s-]+(?:compatible|ready|friendly|support\w*)\b"
     r"|\b(?:motherboard|mainboard|your)(?:'s)?\s+(?:m\.?2\s+)?heat[\s-]?sinks?\b"
+)
+# Beside a heatsink that is mentioned, these leave it open too, such as "sold separately".
+MAYBE_HEATSINK = re.compile(
+    r"\b(?:optional\w*|separate\w*|not|without|w/o|exclud\w*|n/a|none|available|extra)\b|n['’]t\b"
 )
 # Not a speed such as "6Gb/s", a yearly workload such as "550TB/yr", or the size of a cache.
 CAPACITY = re.compile(r"\b(\d+)\s*([gt]b)\b(?!/)(?!\s*(?:lp)?(?:ddr\d\w*|dram|cache|slc))")
@@ -48,8 +53,9 @@ HARMLESS = re.compile(
 # Anywhere in the title, these mean another drive if the name lacks them.
 VERSION = re.compile(r"pro|plus|evo|qvo|max|lite|elite|ultra|se|tray|bulk|oem|frozr")
 NOT_ONE_DRIVE = re.compile(
-    r"\b(?:portable|external|enclosure|adapter|cable|used|second hand|renewed|refurb\w*"
-    r"|recertified|pulled|open box|bundle|combo|pack of \d|\d[\s-]?pack|laptop|usb|sas|msata)\b"
+    r"\b(?:portable|external|enclosure|adapter|cable|used|second[\s-]hand|renewed|refurb\w*"
+    r"|recertified|pulled|pre[\s-]?owned|like[\s-]new|open[\s-]box|bundle|combo"
+    r"|pack of \d|\d[\s-]?pack|laptop|usb|sas|msata)\b"
     r"|\s\+\s"
 )
 # Where a title stops naming the drive and starts to describe it.
@@ -63,7 +69,7 @@ def names_same_drive(title, product):
     text, name = normalised(title), normalised(product.name)
     if NOT_ONE_DRIVE.search(text) or contradicts_connection(text, product.connection):
         return False
-    if UNCLEAR_HEATSINK.search(text) or has_heatsink(text) != has_heatsink(name):
+    if unclear_heatsink(text) or has_heatsink(text) != has_heatsink(name):
         return False
     if not capacities(name) or capacities(text) != capacities(name):
         return False
@@ -82,6 +88,14 @@ def names_same_drive(title, product):
     start = model_words(SEPARATOR.split(text, maxsplit=1)[0])
     return start[: len(maker)] == maker and (
         {word for word in start[len(maker) :] if not HARMLESS.fullmatch(word)} == name_words
+    )
+
+
+def unclear_heatsink(text):
+    """Whether it mentions a heatsink without making clear that the drive has one, or has none."""
+    rest = NO_HEATSINK.sub(" ", text)
+    return bool(
+        UNCLEAR_HEATSINK.search(text) or (HEATSINK.search(rest) and MAYBE_HEATSINK.search(rest))
     )
 
 
