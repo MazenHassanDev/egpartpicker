@@ -1432,7 +1432,7 @@ def add_power_supply(maintainer, manufacturer, name, part_number="ANY", watts="8
     [
         (
             "Cooler Master",
-            "Elite Gold 850W Gold Fully Modular",
+            "Elite Gold 850W Gold Fully Modular ATX3.1",
             "Cooler Master Elite Gold 850 – 850W 80 PLUS Gold Fully Modular ATX 12V Ver. 3.1 PSU",
         ),
         (
@@ -1448,12 +1448,12 @@ def add_power_supply(maintainer, manufacturer, name, part_number="ANY", watts="8
         ("Corsair", "RM850x 850W Gold Fully Modular", "Corsair RM850x — 850 Watt 80 PLUS Gold"),
         (
             "darkFlash",
-            "PMT850 850W Gold Fully Modular White",
+            "PMT850 850W Gold Fully Modular ATX3.0 White",
             "DarkFlash PMT850W White 850W 80 PLUS Gold Full Modular ATX 3.0 Power Supply",
         ),
         (
             "Gigabyte",
-            "AORUS Elite P850W 850W Platinum Fully Modular",
+            "AORUS Elite P850W 850W Platinum Fully Modular ATX3.0",
             "AORUS ELITE P850W 80+ Platinum Full Modular PCIe 5.0 — ATX 3.0",
         ),
         (
@@ -1556,3 +1556,64 @@ def test_what_a_power_supplys_name_does_not_record_leaves_doubt(maintainer, stat
 
     assert not is_matched(new_listing(f"Gamdias AURA GP850 850W {stated}", "power_supply", ""))
     assert is_matched(new_listing("Gamdias AURA GP850 850W", "power_supply", ""))
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "name", "part_number", "title", "other_codes"),
+    [
+        (
+            "Cooler Master",
+            "MWE Gold V2 850W Gold Fully Modular",
+            "MPE-8501-AFCAG",
+            "Cooler Master MWE Gold 850 V2 850W Fully Modular",
+            ["MPE-8501-AFCAG-3", "MPE-8501-AFCAG-3EU", "MPE-8501-AFCAG-3G"],
+        ),
+        (
+            "Gigabyte",
+            "UD850GM 850W Gold Fully Modular",
+            "GP-UD850GM",
+            "GIGABYTE UD850GM 850W 80 PLUS Gold Fully Modular",
+            ["GP-UD850GM PG5", "GP-UD850GM-PG5", "GP-UD850GM PG5W", "PG5"],
+        ),
+    ],
+)
+def test_a_longer_part_number_is_another_power_supply(
+    maintainer, manufacturer, name, part_number, title, other_codes
+):
+    add_power_supply(maintainer, manufacturer, name, part_number)
+
+    for code in (part_number, f"{part_number}-EU"):
+        assert is_matched(new_listing(f"{title} - {code}", "power_supply", ""))
+    for code in other_codes:
+        assert not is_matched(new_listing(f"{title} - {code}", "power_supply", ""))
+
+
+def test_a_code_without_its_region_is_the_same_power_supply(maintainer):
+    add_power_supply(
+        maintainer, "Gigabyte", "AORUS Elite P850W 850W Platinum Fully Modular", "GP-AE850PM PG5"
+    )
+    title = "AORUS ELITE P850W 80+ Platinum Full Modular PCIe 5.0 — ATX 3.0 - GP-AE850PM PG5"
+
+    assert is_matched(new_listing(title, "power_supply", ""))
+    assert not is_matched(new_listing(f"{title} ICE", "power_supply", ""))
+
+
+def test_an_atx_version_that_the_name_does_not_record_leaves_doubt(maintainer):
+    add_power_supply(maintainer, "Corsair", "RM850x 850W Gold Fully Modular", "CP-9020200")
+
+    assert not is_matched(new_listing("Corsair RM850x 850W ATX 3.1", "power_supply", ""))
+    assert is_matched(new_listing("Corsair RM850x 850W", "power_supply", ""))
+    # The part number says exactly which one it is.
+    assert is_matched(new_listing("Corsair RM850x 850W ATX 3.1 CP-9020200-UK", "power_supply", ""))
+
+
+def test_an_atx_version_at_the_end_of_the_name_need_not_be_in_the_title(maintainer):
+    add_power_supply(
+        maintainer, "Cooler Master", "Elite Gold 850W Gold Fully Modular ATX3.1", "MPX-8505-AFAG"
+    )
+    title = "Cooler Master Elite Gold 850W"
+
+    assert is_matched(new_listing(title, "power_supply", ""))
+    assert is_matched(new_listing(f"{title} ATX 12V Ver. 3.1", "power_supply", ""))
+    assert not is_matched(new_listing(f"{title} ATX 3.0", "power_supply", ""))
+    assert not is_matched(new_listing(f"{title} ATX 3.0 MPX-8505-AFAG", "power_supply", ""))
