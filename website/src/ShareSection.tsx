@@ -4,6 +4,7 @@ import { useHref } from 'react-router'
 import { type Build, shareBuild } from './api'
 import { CATEGORIES } from './catalog'
 import { type Chosen, idsIn } from './chosen'
+import { Loading } from './pages/status'
 
 /** Creates a link to the Build as it is now. */
 export function ShareSection({ chosen, build }: { chosen: Chosen; build: Build }) {
@@ -33,6 +34,7 @@ export function ShareSection({ chosen, build }: { chosen: Chosen; build: Build }
           <button type="button" disabled={link === 'creating'} onClick={create}>
             {t('share.create')}
           </button>
+          {link === 'creating' && <Loading />}
           {link === 'failed' && <p role="alert">{t('share.failed')}</p>}
         </>
       )}

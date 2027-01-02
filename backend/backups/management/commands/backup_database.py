@@ -4,7 +4,7 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand
 
-from backups.postgres import run
+from backups.postgres import run_postgres_tool
 from backups.store import SUFFIX, BackupStore
 
 # One is made each night. They are counted rather than aged, so that if new ones stop being made,
@@ -20,7 +20,7 @@ class Command(BaseCommand):
         name = f"{datetime.now(UTC):%Y-%m-%d-%H%M%S}{SUFFIX}"
         with tempfile.TemporaryDirectory() as folder:
             file = Path(folder) / name
-            run("pg_dump", "--format=custom", f"--file={file}")
+            run_postgres_tool("pg_dump", "--format=custom", f"--file={file}")
             store.upload(file, name)
             size = file.stat().st_size
         for old in store.names()[BACKUPS_KEPT:]:

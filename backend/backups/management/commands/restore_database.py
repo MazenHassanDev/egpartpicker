@@ -4,7 +4,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection
 
-from backups.postgres import run
+from backups.postgres import run_postgres_tool
 from backups.store import BackupStore
 
 
@@ -29,7 +29,7 @@ class Command(BaseCommand):
             file = Path(folder) / "backup"
             store.download(name, file)
             # All of it or nothing. Whoever restores it owns it, whoever owned the original.
-            run(
+            run_postgres_tool(
                 "pg_restore",
                 "--single-transaction",
                 "--exit-on-error",

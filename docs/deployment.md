@@ -14,7 +14,7 @@ Set up for a portfolio with few visitors, at no monthly cost. Prices and limits 
 
 ## Set it up
 
-Do this once. Type the passwords and keys only where a step says so. Never put them in a file that is committed: the repository is public, and so are the logs of its workflows, although GitHub hides its secrets in them.
+Do this once. Type the passwords and keys only where a step says so. Never put them in a file that is committed: the repository is public, and so are the logs of its workflows, although GitHub hides the secrets themselves in them. An error could still show the database's host name or user name, but not its password.
 
 ### 1. Database
 
@@ -28,7 +28,7 @@ Do this once. Type the passwords and keys only where a step says so. Never put t
 
 ### 3. Copy your local data
 
-This puts your Products, Matches and price history online. In the repository root, with the local stack running:
+This puts your Products, Matches and price checks online. In the repository root, with the local stack running:
 
 ```sh
 docker compose up --build --detach
@@ -78,7 +78,7 @@ Without the email secrets, a failed crawl still makes the workflow fail, and Git
 
 ## If El Badr refuses GitHub
 
-The crawl stops at the first refusal. Offers stay as they were, and prices are labelled as old after 7 days. Do not hide where the crawler comes from, or try again and again. Instead:
+The crawl stops at the first refusal. Prices it had already read are updated, all other Offers stay as they were, and prices are labelled as old after 7 days. Do not hide where the crawler comes from, or try again and again. Instead:
 
 - [upload saved pages](../README.md#upload-saved-pages) in the live admin, or
 - if El Badr still accepts the crawler from your own computer, run it there after 23:00. It uses the live database:
@@ -91,7 +91,7 @@ To stop the nightly crawl but keep the backup, remove `github.event_name == 'sch
 
 ## Updates
 
-Merging to `main` updates the website and the API once every check on that commit has passed. If one fails, the live site stays as it was. Each part is only rebuilt when its own folder changed. The database is updated when the API starts. If that fails, the old version keeps running.
+Merging to `main` updates the website and the API once every check on that commit has passed. If one fails, the live site stays as it was. The nightly workflow counts as a check of the newest commit too, so if you merge while it runs and no update follows, start one in Render with **Manual Deploy**. Each part is only rebuilt when its own folder changed. The database is updated when the API starts. If that fails, the old version keeps running.
 
 ## Backups
 

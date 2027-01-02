@@ -3,6 +3,7 @@
 import os
 import subprocess
 import sys
+from base64 import b64encode
 from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
@@ -12,7 +13,9 @@ from django.conf import settings
 from psycopg import sql
 
 BACKEND = Path(__file__).resolve().parents[1]
-PRODUCTION = {"DJANGO_DEBUG": "", "DJANGO_SECRET_KEY": "only-for-this-test-" * 4}
+# As long as those that Render generates.
+RENDERS_KEY = b64encode(b"only for these tests, 32 bytes..").decode()
+PRODUCTION = {"DJANGO_DEBUG": "", "DJANGO_SECRET_KEY": RENDERS_KEY}
 
 
 @contextmanager
@@ -37,7 +40,7 @@ def empty_database():
             )
 
 
-def manage(*arguments, **environment):
+def try_to_manage(*arguments, **environment):
     """Runs manage.py, and returns what happened."""
     return subprocess.run(
         [sys.executable, "manage.py", *arguments],
@@ -48,8 +51,21 @@ def manage(*arguments, **environment):
     )
 
 
-def managed(*arguments, **environment):
+def manage(*arguments, **environment):
     """The same, for what should succeed. Returns what it printed."""
-    done = manage(*arguments, **environment)
+    done = try_to_manage(*arguments, **environment)
     assert done.returncode == 0, done.stderr
     return done.stdout
+
+
+def set_up(database):
+    """Creates the tables, and the maintainer's account with the password "secret"."""
+    manage("migrate", POSTGRES_DB=database)
+    manage(
+        "createsuperuser",
+        "--noinput",
+        "--username=maintainer",
+        "--email=maintainer@example.com",
+        POSTGRES_DB=database,
+        DJANGO_SUPERUSER_PASSWORD="secret",
+    )

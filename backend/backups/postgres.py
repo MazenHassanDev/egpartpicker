@@ -7,7 +7,7 @@ from django.core.management.base import CommandError
 from django.db import connection
 
 
-def run(tool, *arguments):
+def run_postgres_tool(tool, *arguments):
     database = connection.settings_dict
     environment = os.environ | {
         "PGHOST": database["HOST"],

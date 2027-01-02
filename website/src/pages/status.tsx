@@ -23,7 +23,7 @@ export function NoData({ status }: { status: 'loading' | 'not_found' | 'failed' 
 /** Longer than a server that is awake needs. */
 const SLOW_MS = 5_000
 
-function Loading() {
+export function Loading() {
   const { t } = useTranslation()
   const [slow, setSlow] = useState(false)
 

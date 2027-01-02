@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 
 import pytest
 
-from .deployed import BACKEND, PRODUCTION, empty_database, manage, managed
+from .deployed import BACKEND, PRODUCTION, empty_database, manage, set_up, try_to_manage
 
 HOST = "parts.example.com"
 
@@ -19,15 +19,7 @@ HOST = "parts.example.com"
 @pytest.fixture(scope="module")
 def request_site():
     with empty_database() as database, socket.socket() as free:
-        managed("migrate", POSTGRES_DB=database)
-        managed(
-            "createsuperuser",
-            "--noinput",
-            "--username=maintainer",
-            "--email=maintainer@example.com",
-            POSTGRES_DB=database,
-            DJANGO_SUPERUSER_PASSWORD="secret",
-        )
+        set_up(database)
         free.bind(("127.0.0.1", 0))
         port = free.getsockname()[1]
         free.close()
@@ -114,7 +106,7 @@ def test_other_addresses_are_refused(request_site):
     ],
 )
 def test_unsafe_settings_are_refused(unsafe, reason):
-    refused = manage("check", **PRODUCTION | unsafe)
+    refused = try_to_manage("check", **PRODUCTION | unsafe)
 
     assert refused.returncode != 0
     assert "ImproperlyConfigured" in refused.stderr
@@ -125,7 +117,7 @@ def test_unsafe_settings_are_refused(unsafe, reason):
 def test_the_database_address_is_read_from_one_setting():
     url = "postgresql://me:p%40ss@db.example.com/parts?channel_binding=require"
     code = "from django.conf import settings; print(settings.DATABASES['default'])"
-    shown = managed("shell", "-v0", "-c", code, **PRODUCTION, DATABASE_URL=url)
+    shown = manage("shell", "-v0", "-c", code, **PRODUCTION, DATABASE_URL=url)
 
     assert "'HOST': 'db.example.com'" in shown
     assert "'PASSWORD': 'p@ss'" in shown

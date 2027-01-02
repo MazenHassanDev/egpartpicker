@@ -13,12 +13,12 @@ class BackupStore:
         if missing := [name for name, value in settings.BACKUP_STORAGE.items() if not value]:
             raise ImproperlyConfigured(f"Backup storage is not set up: no {', '.join(missing)}.")
         where = settings.BACKUP_STORAGE
-        self.bucket = where["bucket"]
+        self.bucket = where["R2_BUCKET"]
         self.client = boto3.client(
             "s3",
-            endpoint_url=where["endpoint"],
-            aws_access_key_id=where["key_id"],
-            aws_secret_access_key=where["secret"],
+            endpoint_url=where["R2_ENDPOINT"],
+            aws_access_key_id=where["R2_ACCESS_KEY_ID"],
+            aws_secret_access_key=where["R2_SECRET_ACCESS_KEY"],
             region_name="auto",
             config=Config(
                 # The bucket stays in the path, whatever the endpoint is.

@@ -18,8 +18,8 @@ if render_host := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):  # Render sets it.
 # Anything but local development and tests is treated as the live site, so that forgetting a
 # setting cannot make it less safe.
 if not DEBUG:
-    if len(SECRET_KEY) < 50:
-        raise ImproperlyConfigured("DJANGO_SECRET_KEY must have at least 50 random characters.")
+    if len(SECRET_KEY) < 44:  # As long as the one that Render generates: 256 bits, in base64.
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY must have at least 44 random characters.")
     if any(host.strip().startswith("*") for host in ALLOWED_HOSTS):
         raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must name the site's own addresses.")
     # The host ends HTTPS in front of this server, and says so in this header.
@@ -103,10 +103,8 @@ if database_url := os.environ.get("DATABASE_URL"):
 
 # Where copies of the database are kept: a private Cloudflare R2 bucket.
 BACKUP_STORAGE = {
-    "endpoint": os.environ.get("R2_ENDPOINT", ""),
-    "bucket": os.environ.get("R2_BUCKET", ""),
-    "key_id": os.environ.get("R2_ACCESS_KEY_ID", ""),
-    "secret": os.environ.get("R2_SECRET_ACCESS_KEY", ""),
+    name: os.environ.get(name, "")
+    for name in ("R2_ENDPOINT", "R2_BUCKET", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY")
 }
 
 AUTH_PASSWORD_VALIDATORS = [
