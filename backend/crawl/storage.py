@@ -1,10 +1,13 @@
 """Stores what a crawl or an upload finds. Shared by every Retailer."""
 
+from datetime import timedelta
+
+from django.conf import settings
 from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
-from catalog.models import CrawlFailure, Listing, PriceCheck
+from catalog.models import CrawlFailure, Listing, PriceCheck, Retailer
 
 
 @transaction.atomic
@@ -47,11 +50,12 @@ def store_part_number(listing, part_number):
 
 
 @transaction.atomic
-def store_successful_crawl(retailer, found_urls):
+def store_successful_crawl(retailer, found_urls, took):
     """Counts what a crawl did not find. Only for one that read every category page in full."""
     now = timezone.now()
     retailer.last_successful_crawl_at = now
-    retailer.save(update_fields=["last_successful_crawl_at"])
+    retailer.last_successful_crawl_took = took
+    retailer.save(update_fields=["last_successful_crawl_at", "last_successful_crawl_took"])
     _count_missing(Listing.objects.filter(retailer=retailer), found_urls, now)
 
 
@@ -67,6 +71,24 @@ def _count_missing(listings, found_urls, at):
     listings.filter(Q(missed_at=None) | Q(missed_at__lt=at)).exclude(url__in=found_urls).exclude(
         pk__in=found_since
     ).update(missed_crawls=F("missed_crawls") + 1, missed_at=at)
+
+
+def claim_crawl(retailer):
+    """Records that a crawl starts now. Returns False if the last one started too recently.
+
+    In one step, so that two crawls started together cannot both go ahead.
+    """
+    now = timezone.now()
+    latest = now - timedelta(hours=settings.HOURS_BETWEEN_CRAWLS)
+    long_enough = Q(last_crawl_started_at=None) | Q(last_crawl_started_at__lte=latest)
+    return bool(
+        Retailer.objects.filter(long_enough, pk=retailer.pk).update(last_crawl_started_at=now)
+    )
+
+
+def store_busy_until(retailer, busy_until):
+    retailer.busy_until = busy_until
+    retailer.save(update_fields=["busy_until"])
 
 
 def store_failure(retailer, url, reason):

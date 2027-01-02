@@ -6,7 +6,10 @@ from django.test import Client
 from django.utils import timezone
 from django.utils.choices import flatten_choices
 
-from .el_badr_site import by_address, el_badr_site
+from catalog.models import Category
+from crawl.el_badr import ElBadrSpider
+
+from .el_badr_site import by_address, el_badr_site, serve_other_categories
 
 REQUIRED = {
     "cpu": {"manufacturer": "AMD", "name": "Ryzen 5 7600", "part_number": "100-100001015BOX"},
@@ -184,9 +187,16 @@ class Maintainer:
 
     def last_successful_crawl(self, retailer):
         """As the Retailers screen shows it."""
+        return self._retailer_column(retailer, "last_successful_crawl_at")
+
+    def last_successful_crawl_took(self, retailer):
+        """As the Retailers screen shows it."""
+        return self._retailer_column(retailer, "crawl_took")
+
+    def _retailer_column(self, retailer, column):
         page = self.browser.get("/admin/catalog/retailer/").content.decode()
         [row] = [row for row in page.split("<tr>") if f">{retailer}</a>" in row]
-        [shown] = re.findall(r"field-last_successful_crawl_at[^>]*>([^<]*)<", row)
+        [shown] = re.findall(rf"field-{column}[^>]*>([^<]*)<", row)
         return shown
 
     def crawl_failures(self):
@@ -246,9 +256,25 @@ def maintainer(db):
     return Maintainer()
 
 
+@pytest.fixture(autouse=True)
+def crawl_as_often_as_needed(settings):
+    settings.HOURS_BETWEEN_CRAWLS = 0
+
+
 @pytest.fixture
-def el_badr():
+def el_badr(monkeypatch):
+    """El Badr with only two categories, which is enough for most tests."""
+    two = {each: ElBadrSpider.categories[each] for each in [Category.CPU, Category.MOTHERBOARD]}
+    monkeypatch.setattr(ElBadrSpider, "categories", two)
     return el_badr_site()
+
+
+@pytest.fixture
+def whole_el_badr():
+    """El Badr with every category that is crawled."""
+    site = el_badr_site()
+    serve_other_categories(site)
+    return site
 
 
 @pytest.fixture
