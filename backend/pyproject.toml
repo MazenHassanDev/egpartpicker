@@ -13,7 +13,12 @@ dependencies = [
 browser = [
     "playwright>=1.66.1",
 ]
-dev = ["pytest>=9", "pytest-django>=4.14", "ruff>=0.17"]
+dev = [
+    "pytest>=9",
+    "pytest-django>=4.14",
+    "pytest-xdist>=3.8",
+    "ruff>=0.17",
+]
 
 [tool.uv]
 package = false
@@ -21,6 +26,7 @@ package = false
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
 testpaths = ["tests"]
+addopts = "-n 4" # Four tests at a time, each process with its own test database.
 
 [tool.ruff]
 line-length = 100

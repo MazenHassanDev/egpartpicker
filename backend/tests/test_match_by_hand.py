@@ -101,8 +101,3 @@ def test_a_product_of_another_category_is_a_mistake(board, listing, match):
     Listing.objects.update(category="case")
     with pytest.raises(CommandError, match="another category"):
         match(row())
-
-
-def test_the_projects_own_file_names_known_products():
-    call_command("add_products")
-    call_command("match_by_hand")

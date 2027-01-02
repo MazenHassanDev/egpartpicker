@@ -294,6 +294,8 @@ docker compose exec website npm test
 docker compose exec website npm run typecheck
 ```
 
+The backend tests run four at a time. Add `-n 0` to run them one at a time, or another number to change it.
+
 One browser test covers the main journey, from picking parts to opening the shared link. It starts its own copy of the website and backend, and only uses the database server from Docker Compose, in a separate test database. It runs outside Docker, so it needs [uv](https://docs.astral.sh/uv/) and Node.js 24:
 
 ```sh
