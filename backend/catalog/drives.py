@@ -1,8 +1,9 @@
 """Tells from a Listing's title whether it is a particular storage drive. Any doubt means it is not.
 
 Drives of one model differ only in capacity, or in having a heatsink, so the Product's name has
-both, such as "Black SN850X 1TB with Heatsink". The title has to start with the manufacturer and
-exactly the model in the name, and nothing further on may suggest another drive.
+both, such as "Black SN850X 1TB with Heatsink". An SSD and a hard drive can share a name, such as
+"Blue 1TB", so the title may not say it is the other kind. The title has to start with the
+manufacturer and exactly the model in the name, and nothing further on may suggest another drive.
 """
 
 import re
@@ -37,7 +38,8 @@ MAYBE_HEATSINK = re.compile(
 CAPACITY = re.compile(r"\b(\d+)\s*([gt]b)\b(?!/)(?!\s*(?:lp)?(?:ddr\d\w*|dram|cache|slc))")
 SSD = re.compile(r"\b(?:ssds?|solid[\s-]state|nvme)\b")
 HDD = re.compile(r"\bhdds?\b|rpm\b|\bhard[\s-]dis[ck]\b")
-HARD_DRIVE = re.compile(r"\bhard[\s-]drives?\b")
+# Some call an SSD a "Solid State Hard Drive", so this alone does not settle it.
+MAYBE_HDD = re.compile(r"\bhard[\s-]drives?\b")
 M2 = re.compile(r"\bm\.?2\b")
 NVME = re.compile(r"\b(?:nvme|pcie|pcle)\b")
 SATA = re.compile(r"\bsata\b")
@@ -116,8 +118,7 @@ def contradicts_type(text, storage_type):
     """WD sells an SSD and a hard drive as "Blue". A title that says neither contradicts neither."""
     says_ssd = bool(SSD.search(text))
     if storage_type == StorageType.SSD:
-        # Some call an SSD a "Solid State Hard Drive".
-        return bool(HDD.search(text) or (HARD_DRIVE.search(text) and not says_ssd))
+        return bool(HDD.search(text) or (MAYBE_HDD.search(text) and not says_ssd))
     return storage_type == StorageType.HDD and says_ssd
 
 
