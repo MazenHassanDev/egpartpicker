@@ -219,6 +219,16 @@ The queue suggests likely Products for each Listing, best first, and they are at
 
 To correct a decision, use the queue's Review filter to find the Listing and change it. Clearing both choices returns it to the queue. A matched Product cannot be deleted until its Matches are changed. Every decision is kept, with its time and what was suggested, at the bottom of the Listing's review screen.
 
+### Matches reviewed in a file
+
+`backend/catalog/data/matched_by_hand.csv` holds Matches that were checked outside the queue, each with what was compared, so that they can be reviewed in a pull request. After merging, make them with:
+
+```sh
+docker compose exec backend python manage.py match_by_hand
+```
+
+They count as your own decisions. A Listing that has changed since, or that already has a decision, is skipped, so it is safe to run again.
+
 ### Automatic Matches
 
 A Listing is matched without you only when all of these are true:
