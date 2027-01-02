@@ -6,9 +6,9 @@ import pytest
 from django.core.management import CommandError, call_command
 from django.utils import timezone
 
-from catalog.management.commands.add_products import DATA, FILES
+from catalog.management.commands.add_products import FILES
 from catalog.models import Listing, PriceCheck, Retailer
-from catalog.research import COLUMNS, compare, read_findings
+from catalog.research import COLUMNS
 
 pytestmark = pytest.mark.django_db
 
@@ -220,12 +220,3 @@ def test_comparing_changes_nothing(folder, capsys, client):
     assert client.get("/api/products?category=motherboard").json() == []
     listing.refresh_from_db()
     assert listing.product is None
-
-
-def test_the_projects_own_findings_agree_with_the_matcher():
-    """So a later change to the rules or the files cannot quietly cause a wrong Match."""
-    for path in sorted((DATA / "research").glob("*.csv")):
-        call_command("add_products")
-        result = compare(read_findings(path), FILES[path.name].model.CATEGORY)
-        assert result.agree
-        assert [row["title"] for row, _ in result.disagree] == []

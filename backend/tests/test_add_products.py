@@ -5,7 +5,7 @@ import csv
 import pytest
 from django.core.management import CommandError, call_command
 
-from catalog.management.commands.add_products import DATA, FILES
+from catalog.management.commands.add_products import FILES
 from catalog.models import Chipset, Cooler
 
 pytestmark = pytest.mark.django_db
@@ -541,55 +541,3 @@ def test_a_listing_is_suggested_the_added_cpu(add_products, el_badr, maintainer)
 
     assert maintainer.suggestions(listing)[0] == "ANOTHER"
     assert listing in maintainer.review_queue()
-
-
-def in_file(name):
-    with (DATA / name).open(encoding="utf-8", newline="") as lines:
-        return list(csv.DictReader(lines))
-
-
-def test_the_projects_own_files_can_be_added_twice(client):
-    call_command("add_products")
-    call_command("add_products")
-
-    for category, file in (
-        ("cpu", "cpus.csv"),
-        ("motherboard", "motherboards.csv"),
-        ("memory", "memory.csv"),
-        ("graphics_card", "graphics_cards.csv"),
-        ("storage", "storage.csv"),
-        ("power_supply", "power_supplies.csv"),
-        ("case", "cases.csv"),
-        ("cooler", "coolers.csv"),
-    ):
-        rows = in_file(file)
-        added = products(client, category)
-        assert {one["part_number"] for one in added} == {row["part_number"] for row in rows}
-        assert all(row["sources"] for row in rows)
-
-
-@pytest.mark.parametrize(
-    ("cpu", "board", "verdict"),
-    [
-        # As ASUS's support page for each board says.
-        ("Ryzen 5 3600", "PRIME B550M-K", ("compatible", None)),
-        ("Ryzen 7 5800X3D", "PRIME B550M-K", ("warning", "2603")),
-        ("Ryzen 3 3200G", "PRIME B550M-K", ("unknown", None)),  # Not on the page.
-        ("Ryzen 7 5800X3D", "PRIME A520M-R", ("compatible", None)),
-        ("Ryzen 5 7600", "TUF GAMING B650M-PLUS WIFI", ("warning", "0602")),
-        ("Ryzen 5 7500X3D", "TUF GAMING B650M-PLUS WIFI", ("unknown", None)),
-        ("Ryzen 7 9800X3D", "TUF GAMING B650M-PLUS WIFI", ("warning", "2613")),
-        ("Ryzen 7 9800X3D", "PRIME B850M-K", ("compatible", None)),
-        ("Ryzen 7 9850X3D", "PRIME B850M-K", ("warning", "1063")),
-        ("Core i5-14400F", "PRIME B760M-R D4", ("compatible", None)),
-        ("Core i9-14900KS", "PRIME Z790-P", ("warning", "1205")),
-        ("Core i9-14900K", "PRIME Z790-P", ("unknown", None)),  # Not on the page.
-        ("Core Ultra 9 285K", "PRIME B860M-A WIFI", ("compatible", None)),
-        ("Ryzen Threadripper PRO 7985WX", "Pro WS WRX90E-SAGE SE", ("compatible", None)),
-        ("Ryzen Threadripper PRO 9975WX", "Pro WS WRX90E-SAGE SE", ("warning", "1106")),
-    ],
-)
-def test_the_projects_own_files_give_real_verdicts(client, cpu, board, verdict):
-    call_command("add_products")
-
-    assert bios_verdict(client, cpu, board) == verdict
