@@ -20,12 +20,25 @@ UNFILTERED = {"route", "path", "language", "sort", "order", "limit", "page"}
 
 class ElBadrReader(PageReader):
     home = "https://elbadrgroupeg.store/"
+    # El Badr keeps laptops, monitors, accessories and bundles in categories of their own.
     categories = {
-        Category.CPU: f"{home}cpu",
-        Category.MOTHERBOARD: f"{home}?path=107_33",
+        Category.CPU: [f"{home}cpu"],
+        Category.MOTHERBOARD: [f"{home}?path=107_33"],
+        Category.MEMORY: [f"{home}?path=18"],
+        Category.GRAPHICS_CARD: [f"{home}?path=24"],
+        # Storage, then Hard, SSD and Internal, as each has drives that others leave out.
+        # External is not crawled, because external drives are not PC parts.
+        Category.STORAGE: [
+            f"{home}?path=108",
+            f"{home}?path=108_34",
+            f"{home}?path=108_34_78",
+            f"{home}?path=108_34_76",
+        ],
+        Category.POWER_SUPPLY: [f"{home}?path=57"],
+        Category.CASE: [f"{home}?path=25"],
+        Category.COOLER: [f"{home}?path=62"],
     }
-    # How a page names its own category. Saved pages of all of these can be uploaded, but only
-    # those in `categories` are crawled so far.
+    # How a saved page names its own category.
     category_classes = {
         Category.CPU: "category-20",
         Category.MOTHERBOARD: "category-33",
@@ -139,6 +152,9 @@ class ElBadrSpider(ElBadrReader, RetailerSpider):
     allowed_domains = ["elbadrgroupeg.store"]
 
     def read_requested(self, response, category):
+        classes = response.css("html").attrib.get("class", "").split()
+        if not set(classes) & set(self._parts(category).values()):
+            raise Unreadable(f"It is not a page of the {category.label} category.")
         page = self.read_category(response, category)
         # A page can answer for another, such as from a stale cache.
         requested = response.meta.get("redirect_urls", [response.url])[0]
@@ -147,10 +163,9 @@ class ElBadrSpider(ElBadrReader, RetailerSpider):
             raise Unreadable(f"Page {number} was requested, but it shows page {page.number}.")
         return page
 
-    def page_addresses(self, category, page_count):
-        start = self.categories[category]
-        separator = "&" if "?" in start else "?"
-        return [start, *(f"{start}{separator}page={n}" for n in range(2, page_count + 1))]
+    def page_addresses(self, first_page, page_count):
+        separator = "&" if "?" in first_page else "?"
+        return [first_page, *(f"{first_page}{separator}page={n}" for n in range(2, page_count + 1))]
 
     def read_part_number(self, response, category):
         details = response.css(".product-details .product-stats")

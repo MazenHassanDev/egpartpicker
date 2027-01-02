@@ -1,6 +1,11 @@
+import time
 from dataclasses import dataclass, field
+from datetime import timedelta
 
 from asgiref.sync import async_to_sync
+from django.conf import settings
+from django.utils import timezone
+from django.utils.formats import date_format
 from scrapy.crawler import AsyncCrawlerRunner
 
 from catalog.matching import match_automatically
@@ -17,7 +22,7 @@ SETTINGS = {
     "ROBOTSTXT_USER_AGENT": "pc-price-crawler",
     "ROBOTSTXT_OBEY": True,
     # One request at a time, this many seconds apart or more if robots.txt asks for it.
-    "DOWNLOAD_DELAY": 5,
+    "DOWNLOAD_DELAY": 10,
     "DOWNLOAD_DELAY_JITTER": 0,
     # In seconds. A Retailer that answers very slowly must not hold up the others all day.
     "CLOSESPIDER_TIMEOUT": 6 * 60 * 60,
@@ -37,6 +42,8 @@ SETTINGS = {
 @dataclass
 class CrawlReport:
     checked: int = 0
+    # In whole seconds.
+    took: timedelta = timedelta()
     # What went wrong each time, with the address if there is one.
     failures: list[str] = field(default_factory=list)
     # Whether every category page was read in full, so that what was not found is missing.
@@ -45,13 +52,29 @@ class CrawlReport:
     alerted: bool | None = None
 
 
-def crawl(slug, **settings):
+def crawl(slug, **overrides):
     """Crawls one Retailer and stores what it finds."""
     retailer = Retailer.objects.get(slug=slug)
     report = CrawlReport()
-    runner = AsyncCrawlerRunner(SETTINGS | settings)
+    if retailer.busy_until and retailer.busy_until > timezone.now():
+        until = date_format(timezone.localtime(retailer.busy_until), "DATETIME_FORMAT")
+        reason = f"Not crawled: the Retailer was busy, and asked us to come back after {until}."
+        return _not_crawled(retailer, report, reason)
+    if not storage.claim_crawl(retailer):
+        hours = settings.HOURS_BETWEEN_CRAWLS
+        reason = f"Not crawled: too soon, as the last crawl started less than {hours} hours ago."
+        return _not_crawled(retailer, report, reason)
+    runner = AsyncCrawlerRunner(SETTINGS | overrides)
     crawler = runner.create_crawler(SPIDERS[slug])
-    async_to_sync(_run)(runner, crawler, retailer=retailer, report=report)
+    started = time.monotonic()
+    async_to_sync(_run)(
+        runner,
+        crawler,
+        retailer=retailer,
+        report=report,
+        listings_to_open=settings.LISTINGS_OPENED_PER_CRAWL,
+    )
+    report.took = timedelta(seconds=round(time.monotonic() - started))
     # Even if the crawl failed, because what it did read is stored.
     match_automatically()
     if errors := crawler.stats.get_value("spider_exceptions/count"):
@@ -64,7 +87,13 @@ def crawl(slug, **settings):
             report.failures.append(f"{url}\n{reason}")
             storage.store_failure(retailer, url, reason)
     if report.successful:
-        storage.store_successful_crawl(retailer, crawler.spider.checked)
+        storage.store_successful_crawl(retailer, crawler.spider.checked, report.took)
+    return report
+
+
+def _not_crawled(retailer, report, reason):
+    report.failures.append(f"{retailer.website}\n{reason}")
+    storage.store_failure(retailer, retailer.website, reason)
     return report
 
 

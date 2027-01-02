@@ -109,6 +109,18 @@ OLD_PRICE_DAYS = int(os.environ.get("OLD_PRICE_DAYS", "7"))
 if OLD_PRICE_DAYS < 1:
     raise ImproperlyConfigured("OLD_PRICE_DAYS must be at least 1.")
 
+# How many new Listings each crawl may open for a part number. Opening thousands in one go could
+# get us blocked.
+LISTINGS_OPENED_PER_CRAWL = int(os.environ.get("LISTINGS_OPENED_PER_CRAWL", "300"))
+if LISTINGS_OPENED_PER_CRAWL < 0:
+    raise ImproperlyConfigured("LISTINGS_OPENED_PER_CRAWL cannot be negative.")
+
+# How long after a crawl of a Retailer started, even one that failed, the next one may start.
+# Less than a day, so that a nightly crawl can start a little early.
+HOURS_BETWEEN_CRAWLS = int(os.environ.get("HOURS_BETWEEN_CRAWLS", "20"))
+if HOURS_BETWEEN_CRAWLS < 0:
+    raise ImproperlyConfigured("HOURS_BETWEEN_CRAWLS cannot be negative.")
+
 # Where Rules that leave it to judgement start to give a Warning.
 COMPATIBILITY_LIMITS = Limits(
     tight_fit_mm=int(os.environ.get("TIGHT_FIT_MM", Limits.tight_fit_mm)),

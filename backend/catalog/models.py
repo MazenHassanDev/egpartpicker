@@ -390,6 +390,24 @@ class Retailer(models.Model):
         editable=False,
         help_text="When a crawl last read every page of the Retailer's categories.",
     )
+    last_successful_crawl_took = models.DurationField(
+        null=True,
+        blank=True,
+        editable=False,
+        help_text="From the first request to the last, including new Listings' own pages.",
+    )
+    last_crawl_started_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        editable=False,
+        help_text="When the latest crawl started, even if it failed. The next has to wait.",
+    )
+    busy_until = models.DateTimeField(
+        null=True,
+        blank=True,
+        editable=False,
+        help_text="The time the Retailer asked us to come back at. It is not crawled before then.",
+    )
 
     class Meta:
         ordering = ["name"]

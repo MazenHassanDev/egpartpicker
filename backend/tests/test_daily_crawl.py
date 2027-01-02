@@ -1,5 +1,9 @@
 """The daily crawl runs without help: Listings disappear and return, and crawls fail."""
 
+import re
+from datetime import UTC, datetime, timedelta
+from email.utils import format_datetime
+
 import pytest
 from django.core.management import CommandError, call_command
 from django.utils import timezone
@@ -23,6 +27,8 @@ from .public_api import offers
 from .retailer_site import served_by
 
 pytestmark = pytest.mark.django_db
+
+CATEGORY = re.compile(r"cpu(\?|$)|\?path=")
 
 
 @pytest.fixture(autouse=True)
@@ -148,7 +154,7 @@ class OtherSpider(ElBadrSpider):
     name = "other"
     home = OTHER_HOME
     allowed_domains = ["other.example"]
-    categories = {Category.CPU: f"{home}cpu", Category.MOTHERBOARD: f"{home}?path=107_33"}
+    categories = {Category.CPU: [f"{home}cpu"], Category.MOTHERBOARD: [f"{home}?path=107_33"]}
 
 
 @pytest.fixture
@@ -270,6 +276,35 @@ def test_the_admin_shows_the_last_successful_crawl(el_badr, maintainer):
     assert timezone.localtime(retailer.last_successful_crawl_at) == successful_at
 
 
+def test_the_admin_shows_how_long_the_last_successful_crawl_took(el_badr, maintainer):
+    assert maintainer.last_successful_crawl_took("El Badr") == "Not known"
+    el_badr.serve("robots.txt", "User-agent: *\nCrawl-delay: 0.2\n")
+    el_badr.crawl()
+    # At least eleven pages follow robots.txt, each 0.2 seconds after the one before.
+    shown = maintainer.last_successful_crawl_took("El Badr")
+    hours, minutes, seconds = map(int, shown.split(":"))
+    assert (hours, minutes) == (0, 0)
+    assert 2 <= seconds < 30
+
+    # A crawl that is cut short would make it look faster.
+    change_the_design(el_badr)
+    el_badr.serve("robots.txt", "User-agent: *\nDisallow:\n")
+    el_badr.crawl()
+
+    assert maintainer.last_successful_crawl_took("El Badr") == shown
+
+
+def test_the_command_says_how_long_every_crawl_took(daily_crawl, el_badr, capsys):
+    change_the_design(el_badr)
+
+    with pytest.raises(CommandError, match="el-badr"):
+        daily_crawl()
+
+    shown = capsys.readouterr().out
+    assert re.search(r"el-badr: checked \d+ Listings in 0:00:\d\d, with 1 failures", shown)
+    assert re.search(r"other: checked 8 Listings in 0:00:\d\d, with 0 failures", shown)
+
+
 def test_a_page_that_repeats_another_is_a_failure(daily_crawl, el_badr, maintainer, mailoutbox):
     """Such as from a stale cache. The Listings of the real page are not missing."""
     el_badr.serve_saved("cpu?page=2", "el_badr/cpu-1.html")
@@ -317,3 +352,113 @@ def test_a_crawl_that_takes_too_long_is_stopped(daily_crawl, el_badr, monkeypatc
 
     assert len(el_badr.requested) < 5
     assert HOME + "?path=107_33" in mailoutbox[0].body or "cpu?page=2" in mailoutbox[0].body
+
+
+def opened(site):
+    """The Listings whose own page was requested."""
+    return [path for path in site.requested if path != "robots.txt" and not CATEGORY.match(path)]
+
+
+def test_only_so_many_new_listings_are_opened_by_each_crawl(el_badr, maintainer, settings):
+    settings.LISTINGS_OPENED_PER_CRAWL = 3
+    el_badr.crawl()
+
+    # Every price is read straight away. Only part numbers have to wait.
+    assert len(maintainer.listings()) == 8
+    first = opened(el_badr)
+    assert len(first) == 3
+    assert maintainer.crawl_failures() == []
+    assert maintainer.last_successful_crawl("El Badr") != "Never"
+
+    el_badr.crawl()
+    second = opened(el_badr)
+    assert len(second) == 3
+    assert set(first).isdisjoint(second)
+
+
+@pytest.fixture
+def once_a_night(settings):
+    settings.HOURS_BETWEEN_CRAWLS = 20
+
+
+def started_hours_ago(hours):
+    Retailer.objects.filter(slug="el-badr").update(
+        last_crawl_started_at=timezone.now() - timedelta(hours=hours)
+    )
+
+
+@pytest.mark.parametrize("fail", [None, fail_to_load, lose_robots_txt])
+def test_a_retailer_is_not_crawled_again_too_soon(
+    once_a_night, daily_crawl, el_badr, maintainer, mailoutbox, fail
+):
+    """Even if the last crawl failed, so that trying again cannot get us blocked."""
+    if fail:
+        fail(el_badr)
+    el_badr.crawl()
+    el_badr.requests = []
+
+    with pytest.raises(CommandError, match="el-badr"):
+        daily_crawl()
+
+    assert el_badr.requested == []
+    assert "too soon" in mailoutbox[0].body
+    assert "too soon" in maintainer.crawl_failures()[0].reason
+    assert maintainer.last_successful_crawl("Other") != "Never"
+
+
+def test_a_crawl_that_was_too_soon_does_not_postpone_the_next(once_a_night, el_badr):
+    el_badr.crawl()
+    started_hours_ago(19)
+    assert not el_badr.crawl().successful
+    assert el_badr.requested == []
+
+    started_hours_ago(21)
+    assert el_badr.crawl().successful
+
+
+def in_an_hour():
+    return format_datetime(datetime.now(UTC) + timedelta(hours=1), usegmt=True)
+
+
+@pytest.mark.parametrize("page", ["robots.txt", "cpu", MSI_H610M])
+@pytest.mark.parametrize("wait", [lambda: "3600", in_an_hour], ids=["seconds", "date"])
+def test_a_busy_retailer_is_not_contacted_before_it_said_to_come_back(
+    daily_crawl, el_badr, maintainer, mailoutbox, page, wait
+):
+    el_badr.serve(page, "Server busy", status=503, headers={"Retry-After": wait()})
+    el_badr.crawl()
+    el_badr.requests = []
+
+    with pytest.raises(CommandError, match="el-badr"):
+        daily_crawl()
+
+    assert el_badr.requested == []
+    assert "come back" in mailoutbox[0].body
+    assert "come back" in maintainer.crawl_failures()[0].reason
+    assert maintainer.last_successful_crawl("Other") != "Never"
+
+
+def test_a_busy_retailer_is_crawled_again_once_the_time_has_passed(el_badr):
+    el_badr.serve("cpu", "Server busy", status=503, headers={"Retry-After": "3600"})
+    el_badr.crawl()
+    el_badr.serve_saved("cpu", "el_badr/cpu-1.html")
+    Retailer.objects.filter(slug="el-badr").update(busy_until=timezone.now())
+
+    assert el_badr.crawl().successful
+
+
+@pytest.mark.parametrize("wait", ["soon", "-5", "0", ""])
+def test_a_wait_that_makes_no_sense_does_not_stop_the_next_crawl(el_badr, wait):
+    el_badr.serve("cpu", "Server busy", status=503, headers={"Retry-After": wait})
+    el_badr.crawl()
+    el_badr.serve_saved("cpu", "el_badr/cpu-1.html")
+
+    assert el_badr.crawl().successful
+
+
+def test_an_endless_wait_is_cut_to_a_month(el_badr):
+    el_badr.serve("cpu", "Server busy", status=503, headers={"Retry-After": "9" * 30})
+    el_badr.crawl()
+
+    busy_until = Retailer.objects.get(slug="el-badr").busy_until
+    assert timedelta(days=29) < busy_until - timezone.now() <= timedelta(days=30)

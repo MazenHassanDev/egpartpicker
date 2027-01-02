@@ -1,10 +1,13 @@
 """Saved El Badr pages go in; Listings, price checks and failures come out in the admin."""
 
+from collections import Counter
 from datetime import timedelta
 
 import pytest
 from django.core.management import call_command
 from django.utils import timezone
+
+from crawl.runner import SETTINGS
 
 from .el_badr_site import (
     ASUS_B850M,
@@ -332,3 +335,126 @@ def test_a_busy_retailer_is_left_alone(el_badr, maintainer):
     assert len(el_badr.requested) == 2  # robots.txt and one page
     [failure] = maintainer.crawl_failures()
     assert "503" in failure.reason
+
+
+EVERY_CATEGORY = {
+    "cpu": 5,
+    "motherboard": 3,
+    "memory": 2,
+    "graphics_card": 2,
+    "storage": 2,
+    "power_supply": 2,
+    "case": 2,
+    "cooler": 2,
+}
+
+
+def test_every_category_reaches_the_review_queue(whole_el_badr, maintainer):
+    report = whole_el_badr.crawl()
+
+    assert report.failures == []
+    assert report.successful
+    waiting = Counter(listing.category for listing in maintainer.review_queue())
+    assert waiting == EVERY_CATEGORY
+
+
+def test_a_drive_that_only_a_subcategory_shows_is_found(whole_el_badr, maintainer):
+    drive = "wd-black-sn7100-1tb-nvme-ssd-m2-2280-pcie-gen4-x4-wds100t4x0e-00cja0"
+    whole_el_badr.serve_saved(
+        "?path=108_34_78", "el_badr/storage-1.html", replace={drive: "only-under-ssd"}
+    )
+    whole_el_badr.serve_saved("only-under-ssd", "el_badr/listing-asus-b850m-plus-w.html")
+
+    whole_el_badr.crawl()
+
+    assert by_address(maintainer.listings())["only-under-ssd"].category == "storage"
+
+
+def test_every_page_of_a_subcategory_is_read(whole_el_badr):
+    whole_el_badr.serve_saved(
+        "?path=108_34", "el_badr/storage-1.html", replace={"1 to 2 of 2 (1": "1 to 2 of 4 (2"}
+    )
+    whole_el_badr.serve_saved(
+        "?path=108_34&page=2",
+        "el_badr/storage-1.html",
+        replace={"1 to 2 of 2 (1": "3 to 4 of 4 (2"},
+    )
+
+    assert whole_el_badr.crawl().successful
+    assert "?path=108_34&page=2" in whole_el_badr.requested
+
+
+def test_a_subcategory_that_cannot_be_read_fails_the_crawl(whole_el_badr):
+    """Otherwise the drives that only it shows would count as missing."""
+    whole_el_badr.serve("?path=108_34_76", "Bad gateway", status=502)
+
+    assert not whole_el_badr.crawl().successful
+
+
+def test_categories_of_things_we_leave_out_are_not_requested(whole_el_badr):
+    whole_el_badr.crawl()
+
+    # Laptops, monitors, accessories, bundles and external drives.
+    left_out = {f"?path={number}" for number in ["61", "66", "60", "69", "108_34_77"]}
+    assert left_out.isdisjoint(whole_el_badr.requested)
+
+
+@pytest.mark.parametrize("page", ["cpu", MSI_H610M])
+def test_a_retailer_that_forbids_a_page_is_left_alone(el_badr, maintainer, page):
+    el_badr.serve(page, "Forbidden", status=403)
+
+    el_badr.crawl()
+
+    assert el_badr.requested[-1] == page
+    [failure] = maintainer.crawl_failures()
+    assert "403" in failure.reason
+
+
+def test_a_crawl_stops_after_several_failed_pages_in_a_row(whole_el_badr, maintainer):
+    """Such as when every page is a challenge, which a Retailer serves as if all were well."""
+    for path in list(whole_el_badr.pages):
+        if not path.endswith("robots.txt"):
+            whole_el_badr.serve(path.removeprefix(HOME), "<html><h1>Are you human?</h1></html>")
+
+    # Without a wait, more requests are sent before the first answers are read.
+    assert not whole_el_badr.crawl(minimum_delay=0.1).successful
+
+    # Of 11 category pages. One more may already have been on its way.
+    assert len(maintainer.crawl_failures()) in (5, 6)
+    assert len(whole_el_badr.requested) <= 7
+
+
+def test_failed_pages_that_are_not_in_a_row_do_not_stop_a_crawl(whole_el_badr):
+    for path in ["?path=18", "?path=24", "?path=57", "?path=62"]:
+        whole_el_badr.serve(path, "<html><h1>Our new shop</h1></html>")
+
+    whole_el_badr.crawl()
+
+    assert {"?path=25", "cpu?page=2", MSI_H610M} < set(whole_el_badr.requested)
+
+
+def test_a_page_of_another_category_is_a_failure(whole_el_badr, maintainer):
+    whole_el_badr.serve_saved("?path=18", "el_badr/case-1.html")
+
+    assert not whole_el_badr.crawl().successful
+
+    [failure] = maintainer.crawl_failures()
+    assert failure.url == HOME + "?path=18"
+    assert "Memory" in failure.reason
+
+
+def test_a_retried_category_page_still_comes_before_new_listings(el_badr):
+    el_badr.serve("?path=107_33", "Gateway timeout", status=504)
+
+    el_badr.crawl()
+
+    tries = [n for n, path in enumerate(el_badr.requested) if path == "?path=107_33"]
+    listings = [n for n, path in enumerate(el_badr.requested) if path in (THREADRIPPER, RYZEN_3600)]
+    assert len(tries) == 3
+    assert max(tries) < min(listings)
+
+
+def test_pages_are_requested_ten_seconds_apart():
+    """The maintainer chose this on #13. El Badr's robots.txt asks for at least 5."""
+    assert SETTINGS["DOWNLOAD_DELAY"] == 10
+    assert SETTINGS["CONCURRENT_REQUESTS"] == 1

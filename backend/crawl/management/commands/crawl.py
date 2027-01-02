@@ -6,7 +6,7 @@ from crawl.runner import SPIDERS
 
 
 class Command(BaseCommand):
-    help = "Collects Retailers' Listings, with their prices and stock. Run it once a day."
+    help = "Collects Retailers' Listings, with their prices and stock. Run it once a night."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -23,7 +23,8 @@ class Command(BaseCommand):
         for slug in retailers or sorted(SPIDERS):
             report = crawl_unattended(slug)
             self.stdout.write(
-                f"{slug}: checked {report.checked} Listings, with {len(report.failures)} failures."
+                f"{slug}: checked {report.checked} Listings in {report.took}, "
+                f"with {len(report.failures)} failures."
             )
             if not report.successful:
                 problems.append(f"The crawl of {slug} failed.")

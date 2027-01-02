@@ -158,21 +158,30 @@ Because of that, once any visitor has shared a Build with a Product in it, that 
 docker compose exec backend python manage.py crawl el-badr
 ```
 
-This collects El Badr's CPU and motherboard Listings. In the admin, Listings shows each one with its latest price and stock, and Crawl failures shows what could not be read. The crawler follows `robots.txt` and waits at least 5 seconds between pages, so the first crawl takes about 45 minutes and later ones about 4. The first is longer because each new Listing is opened once to look for its part number.
+This collects El Badr's Listings in all eight categories. In the admin, Listings shows each one with its latest price and stock, and Crawl failures shows what could not be read. Its laptops, monitors, accessories, bundles and external drives have categories of their own, which are left out. Some external drives are also under Storage; ignore those in the Review queue.
 
-If the Retailer says it is busy, the crawl stops and records it. Wait before trying again; the next crawl continues with the part numbers that are left.
+The crawler is careful not to get blocked:
+
+- It follows `robots.txt`, and waits at least 10 seconds between pages. El Badr asks for 5.
+- Each crawl opens at most 300 new Listings, once each, to look for their part numbers. All prices are still read every time; the part numbers that are left follow in later crawls.
+- A crawl stops when the Retailer refuses a page (HTTP 403, 429 or 503), or after 5 failed pages in a row.
+- A Retailer is not crawled again within 20 hours of the last start, even if that crawl failed. Running the command sooner counts as a failed crawl and does not contact the Retailer. Do not get around this to try something out; the tests use saved pages instead.
+
+El Badr has about 250 category pages, which take about 42 minutes, and up to 50 minutes more while there are new Listings to open. The first crawl of all eight categories took 1 hour 32 minutes. Retailers in the admin shows how long the last successful one took.
+
+If the Retailer says it is busy, the crawl stops and records it. When it also says how long to wait, it is not contacted again before then, even if you run the command: that counts as a failed crawl. Retailers in the admin shows the time.
 
 ### Every day
 
-Without a name, the command crawls every Retailer in turn. Have a scheduler run `python manage.py crawl` once a day. With cron, for example, at 4 in the morning:
+Without a name, the command crawls every Retailer in turn. Have a scheduler run `python manage.py crawl` once a night. El Badr has refused crawlers during the day, and each time asked them to come back at 23:00 Cairo time, so start soon after that. With cron, for example, on a computer set to Cairo time:
 
 ```
-0 4 * * * cd /path/to/egpartpicker && docker compose exec -T backend python manage.py crawl
+15 23 * * * cd /path/to/egpartpicker && docker compose exec -T backend python manage.py crawl
 ```
 
 One Retailer's failure does not stop the others, and a crawl is stopped after 6 hours. A crawl is successful when it read every category page in full. Otherwise it failed: prices it did read are still updated, all other Offers stay as they were, and the command ends with an error status.
 
-The maintainer is emailed about anything that could not be read. In local development, emails appear in the terminal until you set `SMTP_HOST`. Docker Compose reads the variables below from your shell or a `.env` file next to `compose.yaml`. Retailers in the admin shows when each was last crawled successfully; look there too, because a schedule that stops running sends no email.
+The maintainer is emailed about anything that could not be read. In local development, emails appear in the terminal until you set `SMTP_HOST`. Docker Compose reads the variables below from your shell or a `.env` file next to `compose.yaml`. Retailers in the admin shows when each was last crawled successfully, and how long that took; look there too, because a schedule that stops running sends no email.
 
 An Offer becomes unavailable once enough successful crawls in a row have missed its Listing, and available again as soon as a crawl finds it. [Complete uploads](#upload-saved-pages) count as well.
 
@@ -183,10 +192,12 @@ An Offer becomes unavailable once enough successful crawls in a row have missed 
 | `SMTP_HOST`, `SMTP_PORT` | The mail server, which must support STARTTLS | `localhost`, `587` |
 | `SMTP_USER`, `SMTP_PASSWORD` | Its login | None |
 | `MISSED_CRAWLS_BEFORE_UNAVAILABLE` | How many successful crawls or complete uploads must miss a Listing, at least 1 | `3` |
+| `LISTINGS_OPENED_PER_CRAWL` | How many new Listings each crawl may open for a part number | `300` |
+| `HOURS_BETWEEN_CRAWLS` | How long after a crawl of a Retailer started the next one may start | `20` |
 
 ## Upload saved pages
 
-When a Retailer refuses the crawler, you can save its category pages in a browser and upload them instead. This works for all eight of El Badr's categories, though only CPUs and motherboards are crawled so far, and never contacts the Retailer.
+When a Retailer refuses the crawler, you can save its category pages in a browser and upload them instead. This works for all eight of El Badr's categories, and never contacts the Retailer.
 
 1. In Chrome, open an Incognito window, so that you are logged out and the pages hold no personal details.
 2. Open the category: [CPUs](https://elbadrgroupeg.store/cpu), [motherboards](https://elbadrgroupeg.store/?path=33), [memory](https://elbadrgroupeg.store/?path=18), [graphics cards](https://elbadrgroupeg.store/?path=24), [storage](https://elbadrgroupeg.store/?path=108), [power supplies](https://elbadrgroupeg.store/?path=57), [cases](https://elbadrgroupeg.store/?path=25) or [coolers](https://elbadrgroupeg.store/?path=62). Under "Show", choose 100 to have fewer pages. Do not filter, and keep the same order and number on every page of a category.
