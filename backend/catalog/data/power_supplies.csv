@@ -1,61 +1,173 @@
 manufacturer,name,part_number,capacity_watts,sources
 Aigo,AX850T 850W Gold Fully Modular,AX850T,850,https://techracks.net/product/aigo-ax850t-full-modular-power-supply/ https://www.gadgetzone.com.my/product/aigo-ax750--ax850--ax850t-80-plus-gold-full-modular-power-supply-unit
 Aigo,AT650 650W Bronze Non-Modular,AT650,650,https://www.games-store.ae/en/shop/gs0137-power-supply-650w-80-plus-bronze-aigo-at650-11948 https://techracks.net/product/aigo-at650-computer-power-supply-650w-80-plus-bronze/
+Antec,ATOM G750 750W Gold Fully Modular,ATOM G750,750,https://www.comx-computers.co.za/ATOMG750-view-pdf-254677.php https://tech.co.za/product/antec-psu-atom-g750-modular/
 Antec,CSK1000 Pro ATX3.1 1000W Bronze Semi-Modular,CSK1000 PRO ATX3.1,1000,https://www.antec.com/product/power/csk-pro-atx-3-1-1000.php
 Antec,CSK850 Pro ATX3.1 850W Bronze Semi-Modular,CSK850 PRO ATX3.1,850,https://www.antec.com/product/power/csk-pro-atx-3-1-850.php
 Antec,GSK850 ATX3.1 850W Gold Fully Modular,GSK850 ATX3.1,850,https://www.antec.com/product/power/gsk-atx-850.php
 Antec,GSK850 V2 ATX3.1 850W Gold Fully Modular,GSK850 V2 ATX3.1,850,https://www.antec.com/product/power/gsk-v2-850.php
 Antec,GSK850 V2 ATX3.1 850W Gold Fully Modular White,GSK850 V2 ATX3.1 White,850,https://www.antec.com/product/power/gsk-v2-850-white.php
+Antec,HCG1000 Extreme 1000W Gold Fully Modular,HCG1000 Extreme,1000,"https://www.tomshardware.com/reviews/antec-hcg1000-extreme-1000w-psu,5701.html https://www.kitguru.net/components/power-supplies/zardon/antec-hcg-extreme-series-1000w-psu-review/all/1"
+Antec,HCG750 Gold 750W Gold Fully Modular,HCG750 Gold,750,https://www.kitguru.net/components/power-supplies/zardon/antec-hcg-gold-750w-80-plus-gold-modular-power-supply/all/1 https://www.ocinside.de/review/antec_hcg_750w_gold/3/
+Antec,HCG850 Gold 850W Gold Fully Modular,HCG850 Gold,850,"https://www.tomshardware.com/uk/reviews/antec-high-current-gamer-850w-psu,5578.html https://bit-tech.net/reviews/tech/psus/antec-hcg-gold-850w-review/1/"
+Antec,NeoECO Gold Zen NE700G Zen 700W Gold Non-Modular,NE700G Zen,700,https://www.ldlc.com/en/product/PB00325492.html https://www.thefpsreview.com/2020/11/11/antec-neo-eco-gold-zen-700w-power-supply-review/
 Antec,NeoECO NE1000G M ATX3.0 1000W Gold Fully Modular,NE1000G M ATX3.0,1000,https://www.ldlc.com/en/product/PB00558181.html https://modxcomputers.com/product/antec-ne1000g-m-atx-3-0-1000-watts-80-gold-fully-modular/
 Antec,NeoECO NE1000G M ATX3.0 1000W Gold Fully Modular White,NE1000G M ATX3.0 White,1000,https://ldlc.com/en/product/PB00586680.html https://computeralliance.com.au/parts?id=39245
 Antec,NeoECO NE1000G M ATX3.1 1000W Gold Fully Modular,NE1000G M ATX3.1,1000,https://www.antec.com/product/power/ne1000g-m-atx3
 Antec,NeoECO NE1000G M ATX3.1 1000W Gold Fully Modular White,NE1000G M ATX3.1 White,1000,https://www.antec.com/product/power/ne1000g-white-m-atx3
+Antec,NeoECO NE1300G M ATX3.0 1300W Gold Fully Modular,NE1300G M ATX3.0,1300,https://ldlc.com/en/product/PB00558183.html https://www.thefpsreview.com/?p=100350
+Antec,NeoECO NE850G M ATX3.0 850W Gold Fully Modular,NE850G M ATX3.0,850,https://ldlc.com/en/product/PB00558179.html https://www.buildcores.com/products/PSU/jtczz0uw5/Antec-NE850G-M-ATX3.0-850W-Fully-Modular-80%2B-Gold-Certified-ATX
+Antec,NeoECO Platinum NE750 750W Platinum Fully Modular,NE750 Platinum,750,https://www.buildcores.com/products/PSU/l7q9cvu5l/Antec-NeoECO-Platinum-Black-750W-Fully-Modular-80%2B-Platinum-Certified-ATX https://www.ryans.com/antec-neo-eco-ne750-platinum-750w-full-modular-black-power-supply
+Antec,Signature SP1300 1300W Platinum Fully Modular,SP1300,1300,https://www.tomshardware.com/reviews/antec-signature-platinum-1300w-power-supply-review https://www.buildcores.com/products/PSU/gqwxd8c0n/Antec-Signature-Platinum-1300W-Fully-Modular-80%2B-Platinum-Certified
+ASUS,Prime 750W Gold Fully Modular ATX3.1,AP-750G,750,https://www.asus.com/motherboards-components/power-supply-units/prime/ap-750g/techspec/
+ASUS,Prime 850W Gold Fully Modular ATX3.1,AP-850G,850,https://www.asus.com/motherboards-components/power-supply-units/prime/ap-850g/techspec/
 ASUS,Pro WS 1600W Platinum Fully Modular ATX3.1,ASUS-PRO-WS-1600P,1600,https://www.asus.com/motherboards-components/power-supply-units/workstation/asus-pro-ws-1600p/techspec/
 ASUS,Pro WS 3000W Platinum Fully Modular ATX3.1,ASUS-PRO-WS-3000P,3000,https://www.asus.com/motherboards-components/power-supply-units/workstation/asus-pro-ws-3000p/techspec/
 ASUS,ROG Strix 1000W Platinum Fully Modular,ROG STRIX 1000W Platinum,1000,https://rog.asus.com/power-supply-units/rog-strix/rog-strix-1000p-gaming/
 ASUS,ROG Strix 1000W Platinum Fully Modular White,ROG STRIX 1000W Platinum White Edition,1000,https://www.ldlc.com/en/reviews/PB00672812.html https://www.mkaugaming.com/all-review-list/rog-strix-1000w-platinum-white-edition-psu-hardware-review/
+ASUS,ROG Strix 1200W Platinum Fully Modular ATX3.1,90YE00W0-B0NA00,1200,https://rog.asus.com/power-supply-units/rog-strix/rog-strix-1200p-gaming/spec/
+ASUS,ROG Thor Platinum II 1200W Platinum Fully Modular,90YE00L0-B0NA00,1200,https://rog.asus.com/power-supply-units/rog-thor/rog-thor-1200p2-gaming-model/spec/
+ASUS,ROG Thor Platinum III 1200W Platinum Fully Modular ATX3.1,90YE00V2-B0NA00,1200,https://rog.asus.com/power-supply-units/rog-thor/rog-thor-1200p3-gaming/spec/
+ASUS,ROG Thor Titanium 1600W Titanium Fully Modular,90YE00K0-B0NA00,1600,https://rog.asus.com/power-supply-units/rog-thor/rog-thor-1600t-gaming-model/spec/
+ASUS,ROG Thor Titanium III 1600W Titanium Fully Modular ATX3.1,90YE00V1-B0NA00,1600,https://rog.asus.com/power-supply-units/rog-thor/rog-thor-1600t3-gaming/spec/
+ASUS,TUF Gaming 1000W Gold Fully Modular,90YE00S1-B0NA00,1000,https://www.ldlc.com/en/product/PB00547467.html https://www.buildcores.com/products/PSU/igak77exa/Asus-TUF-Gaming-1000G-1000W-Fully-Modular-80%2B-Gold-Certified https://www.asus.com/motherboards-components/power-supply-units/tuf-gaming/tuf-gaming-1000g/techspec/
+ASUS,TUF Gaming 1000W Gold Fully Modular White,90YE00S5-B0NA00,1000,https://pangoly.com/en/product/asus-tuf-gaming-1000w-gold-white-edition https://www.buildcores.com/products/PSU/jxbxkz66z/Asus-TUF-Gaming-1000G-White-1000W-Fully-Modular-80%2B-Gold https://www.asus.com/motherboards-components/power-supply-units/tuf-gaming/tuf-gaming-1000g-white/techspec/
+ASUS,TUF Gaming 1200W Gold Fully Modular,TUF-GAMING-1200G,1200,https://www.asus.com/motherboards-components/power-supply-units/tuf-gaming/tuf-gaming-1200g/techspec/ https://www.buildcores.com/products/PSU/ahbfjnbc6/Asus-TUF-Gaming-1200G-Black-1200W-Fully-Modular-80%2B-Gold-Certified
+ASUS,TUF Gaming 750W Bronze Non-Modular,TUF-GAMING-750B,750,https://www.asus.com/motherboards-components/power-supply-units/tuf-gaming/tuf-gaming-750b/techspec/ https://www.buildcores.com/products/PSU/qvyuoaa1a/Asus-TUF-Gaming-Black-ATX-750W-Non-Modular-80%2B-Bronze
+ASUS,TUF Gaming 750W Gold Fully Modular ATX3.1,TUF-GAMING-750G,750,https://www.asus.com/motherboards-components/power-supply-units/tuf-gaming/tuf-gaming-750g/techspec/ https://www.buildcores.com/products/PSU/nsbkien95/Asus-TUF-Gaming-750G-Black-750W-Fully-Modular-80%2B-Gold-Certified-ATX
+ASUS,TUF Gaming 850W Gold Fully Modular,90YE00S2-B0NA00,850,https://pangoly.com/en/product/asus-tuf-gaming-850g https://www.buildcores.com/products/PSU/k4aentmbx/Asus-TUF-Gaming-850G-Black-850W-Fully-Modular-80%2B-Gold-Certified-ATX https://www.asus.com/motherboards-components/power-supply-units/tuf-gaming/tuf-gaming-850g/techspec/
+BitFenix,BPA600 600W Non-Modular,BPA600,600,https://www.clearesult.com/80plus/sites/80plus/files/manufacturer-certificate/bitfenix-bpa600-3339.pdf https://www.goldfries.com/?p=12205
+BitFenix,Whisper M 650W Gold Fully Modular,Whisper M 650W,650,https://www.bitfenix.com/product/whisper-m/ https://www.buildcores.com/products/PSU/doq1fhuqr/BitFenix-Whisper-M-650W-80%2B-Gold-Fully-Modular
+BitFenix,Whisper M 750W Gold Fully Modular,Whisper M 750W,750,https://www.bitfenix.com/product/whisper-m/ https://www.buildcores.com/products/PSU/vyyp1z2jm/BitFenix-Whisper-M-750W-Fully-Modular-80%2B-Gold-Certified
+BitFenix,Whisper M 850W Gold Fully Modular,Whisper M 850W,850,https://www.bitfenix.com/product/whisper-m/ https://www.buildcores.com/products/PSU/1n67lsfs2/BitFenix-Whisper-M-850W-Fully-Modular-80%2B-Gold-Certified
 Cooler Master,Elite Gold 1000W Gold Fully Modular ATX3.1,MPW-A001-AFAG,1000,https://www.coolermaster.com/en-global/products/elite-gold-1000/
 Cooler Master,Elite Gold 750W Gold Fully Modular ATX3.1,MPX-7505-AFAG,750,https://www.coolermaster.com/en-global/products/elite-gold-750/
 Cooler Master,Elite Gold 850W Gold Fully Modular ATX3.1,MPX-8505-AFAG,850,https://www.coolermaster.com/en-global/products/elite-gold-850/
+Cooler Master,Elite V3 230V 600W,MPW-6001-ACABN1,600,https://legacy.coolermaster.com/en-global/products/elite-v3-230v-600w/
+Cooler Master,Elite V3 600W,MPW-6001-ACAAN1,600,https://legacy.coolermaster.com/en-global/products/elite-v3-600w/
+Cooler Master,G Gold V2 750W Gold Non-Modular ATX3.1,MPE-7502-ACAAG,750,https://www.coolermaster.com/en-global/products/g-gold-750-v2.html
+Cooler Master,G700 Gold 700W Gold Non-Modular,MPW-7001-ACAAG,700,https://legacy.coolermaster.com/en-global/products/g700-gold/
+Cooler Master,G800 Gold 800W Gold Non-Modular,MPW-8001-ACAAG,800,https://legacy.coolermaster.com/en-global/products/g800-gold/
 Cooler Master,GX II Gold 850W Gold Fully Modular,MPX-8503-AFAG-2,850,https://www.ldlc.com/en/product/PB00575147.html https://www.ryans.com/cooler-master-gx-ii-gold-850w-fully-modular-80-plus-gold-certified-power-supply
 Cooler Master,GX III Gold 1050W Gold Fully Modular ATX3.0,MPX-A503-AFAG,1050,https://www.coolermaster.com/en-global/products/gx-iii-gold-1050/
 Cooler Master,GX III Gold 1250W Gold Fully Modular ATX3.0,MPX-C503-AFAG,1250,https://www.coolermaster.com/en-global/products/gx-iii-gold-1250/
 Cooler Master,GX III Gold 850W Gold Fully Modular ATX3.0,MPX-8503-AFAG,850,https://www.coolermaster.com/en-global/products/gx-iii-gold-850/
+Cooler Master,M2000 Platinum 2000W Platinum Fully Modular,MPZ-K001-AFFBP,2000,https://legacy.coolermaster.com/en-global/products/m2000-platinum/
+Cooler Master,MasterWatt 750W Bronze Semi-Modular,MPX-7501-AMAAB,750,https://legacy.coolermaster.com/en-global/products/masterwatt-750/
 Cooler Master,MWE Bronze 750 V3 750W Bronze Non-Modular ATX3.1,MPE-7501-ACAAW-3B,750,https://www.coolermaster.com/en-global/products/mwe-bronze-750-v3/
 Cooler Master,MWE Gold V2 1050W Gold Fully Modular,MPE-A501-AFCAG,1050,https://www.coolermaster.com/en-global/products/mwe-gold-1050-v2-full-modular/
 Cooler Master,MWE Gold V2 1250W Gold Fully Modular,MWE Gold 1250 V2 Full Modular,1250,https://www.coolermaster.com/en-global/products/mwe-gold-1250-v2-full-modular/
 Cooler Master,MWE Gold V2 ATX3.0 1050W Gold Fully Modular,MPE-A501-AFCAG-3,1050,https://www.coolermaster.com/en-global/products/mwe-gold-1050-v2-atx-3-0/
 Cooler Master,MWE Gold V2 ATX3.0 1250W Gold Fully Modular,MPE-C501-AFCAG-3,1250,https://www.coolermaster.com/en-global/products/mwe-gold-1250-v2-atx-3-0/
 Cooler Master,MWE Gold V2 ATX3.0 1250W Gold Fully Modular White,MPE-C501-AFCAG-3G,1250,https://www.coolermaster.com/en-global/products/mwe-gold-1250-v2-atx-3-0-white-version/
+Cooler Master,MWE Gold V2 ATX3.0 750W Gold Fully Modular,MPE-7501-AFAAG-3,750,https://www.coolermaster.com/en-global/products/mwe-gold-750-v2-atx3-ready/
+Cooler Master,MWE Gold V2 ATX3.0 750W Gold Fully Modular White,MPE-7501-AFAAG-3G,750,https://legacy.coolermaster.com/en-global/products/mwe-gold-750-v2-atx3-ready-white-edition/
+Cooler Master,MWE Gold V2 ATX3.0 850W Gold Fully Modular,MPE-8501-AFAAG-3,850,https://legacy.coolermaster.com/en-global/products/mwe-gold-850-v2-atx3-ready/
+Cooler Master,MWE Gold V2 ATX3.0 850W Gold Fully Modular White,MPE-8501-AFAAG-3G,850,https://legacy.coolermaster.com/en-au/products/mwe-gold-850-v2-atx3-ready-white-edition/
+Cooler Master,MWE Gold V2 ATX3.1 1050W Gold Fully Modular,MPE-A501-AFCAG-3E,1050,https://www.coolermaster.com/en-global/products/mwe-gold-1050-v2-atx-3-1.html
+Cooler Master,MWE Gold V2 ATX3.1 750W Gold Fully Modular,MPE-7501-AFAAG-3E,750,https://www.coolermaster.com/en-global/products/mwe-gold-750-v2-atx-3-1.html
+Cooler Master,MWE Gold V2 ATX3.1 850W Gold Fully Modular,MPE-8501-AFAAG-3E,850,https://www.coolermaster.com/en-global/products/mwe-gold-850-v2-atx-3-1.html
+Cooler Master,MWE Gold V2 ATX3.1 850W Gold Fully Modular White,MPE-8501-AFAAG-3EG,850,https://www.coolermaster.com/en-global/products/mwe-gold-850-v2-atx-3-1-white-edition.html
+Cooler Master,X Mighty 2000W Platinum Fully Modular ATX3.1,MPS-K001-AFBP,2000,https://www.coolermaster.com/en-global/products/x-mighty-2000.html
 Cooler Master,XG850 Plus Platinum 850W Platinum Fully Modular,XG850 Plus Platinum,850,https://legacy.coolermaster.com/en-global/products/xg850-plus-platinum/ https://www.ldlc.com/en/product/PB00505061.html
+Corsair,AX1200i 1200W Platinum Fully Modular,CP-9020008,1200,https://www.corsair.com/us/en/p/psu/cp-9020008-na/ax1200i
+Corsair,AX1500i 1500W Titanium Fully Modular,CP-9020057,1500,https://www.corsair.com/us/en/p/psu/cp-9020057-na/ax1500i
+Corsair,AX1600i 1600W Titanium Fully Modular,CP-9020087,1600,https://www.corsair.com/us/en/p/psu/cp-9020087-na/ax1600i
+Corsair,CS850M 850W Gold Semi-Modular,CP-9020086,850,https://www.corsair.com/us/en/p/psu/cp-9020086-na/cs850m
+Corsair,CV550 550W Bronze Non-Modular,CP-9020210,550,https://www.corsair.com/us/en/p/psu/cp-9020210-na/cv550
+Corsair,CV650 650W Bronze Non-Modular,CP-9020211,650,https://www.corsair.com/us/en/p/psu/cp-9020211-na/cv650
+Corsair,CV650 650W Bronze Non-Modular,CP-9020236,650,https://www.corsair.com/us/en/p/psu/cp-9020236-na/cv650
+Corsair,CV750 750W Bronze Non-Modular,CP-9020237,750,https://www.corsair.com/us/en/p/psu/cp-9020237-na/cv750
+Corsair,CX850M 850W Bronze Semi-Modular,CP-9020099,850,https://www.corsair.com/us/en/p/psu/cp-9020099-na/cx850m
+Corsair,HX1000 1000W Platinum Fully Modular,CP-9020139,1000,https://www.corsair.com/us/en/p/psu/cp-9020139-na/hx1000
+Corsair,HX1200 1200W Platinum Fully Modular,CP-9020140,1200,https://www.corsair.com/us/en/p/psu/cp-9020140-na/hx1200
+Corsair,HX750 750W Platinum Fully Modular,CP-9020137,750,https://www.corsair.com/us/en/p/psu/cp-9020137-na/hx750
+Corsair,HX750i 750W Platinum Fully Modular,CP-9020072,750,https://www.corsair.com/us/en/p/psu/cp-9020072-na/hx750i
+Corsair,HX850 850W Platinum Fully Modular,CP-9020138,850,https://www.corsair.com/us/en/p/psu/cp-9020138-na/hx850
+Corsair,HX850i 850W Platinum Fully Modular,CP-9020073,850,https://www.corsair.com/us/en/p/psu/cp-9020073-na/hx850i
 Corsair,RM1000x 1000W Gold Fully Modular,CP-9020201,1000,https://www.corsair.com/us/en/p/psu/cp-9020201-na/rm1000x
 Corsair,RM1000x 1000W Gold Fully Modular,CP-9020271,1000,https://www.corsair.com/us/en/p/psu/cp-9020271-na/rm1000x
 Corsair,RM650 650W Gold Fully Modular,CP-9020194,650,https://www.corsair.com/us/en/p/psu/cp-9020194-na/rm650
 Corsair,RM650x 650W Gold Fully Modular,CP-9020198,650,https://www.corsair.com/us/en/p/psu/cp-9020198-na/rm650x
+Corsair,RM750 750W Gold Fully Modular,CP-9020055,750,https://www.corsair.com/us/en/p/psu/cp-9020055-na/rm750
+Corsair,RM750 750W Gold Fully Modular,CP-9020195,750,https://www.corsair.com/us/en/p/psu/cp-9020195-na/rm750
+Corsair,RM750 750W Gold Fully Modular,CP-9020234,750,https://www.corsair.com/us/en/p/psu/cp-9020234-na/rm750
+Corsair,RM750 750W Gold Fully Modular White,CP-9020231,750,https://www.corsair.com/us/en/p/psu/cp-9020231-na/rm750
+Corsair,RM750i 750W Gold Fully Modular,CP-9020082,750,https://www.corsair.com/us/en/p/psu/cp-9020082-na/rm750i
+Corsair,RM750x 750W Gold Fully Modular,CP-9020179,750,https://www.corsair.com/us/en/p/psu/cp-9020179-na/rm750x
 Corsair,RM750x 750W Gold Fully Modular,CP-9020199,750,https://www.corsair.com/us/en/p/psu/cp-9020199-na/rm750x
 Corsair,RM750x 750W Gold Fully Modular,CP-9020285,750,https://www.corsair.com/us/en/p/psu/cp-9020285-na/rm750x
+Corsair,RM750x 750W Gold Fully Modular White,CP-9020187,750,https://www.corsair.com/us/en/p/psu/cp-9020187-na/rm750x
+Corsair,RM850 850W Gold Fully Modular,CP-9020056,850,https://www.corsair.com/us/en/p/psu/cp-9020056-na/rm850
+Corsair,RM850 850W Gold Fully Modular,CP-9020196,850,https://www.corsair.com/us/en/p/psu/cp-9020196-na/rm850
+Corsair,RM850 850W Gold Fully Modular,CP-9020235,850,https://www.corsair.com/us/en/p/psu/cp-9020235-na/rm850
+Corsair,RM850 850W Gold Fully Modular White,CP-9020232,850,https://www.corsair.com/us/en/p/psu/cp-9020232-na/rm850
+Corsair,RM850i 850W Gold Fully Modular,CP-9020083,850,https://www.corsair.com/us/en/p/psu/cp-9020083-na/rm850i
+Corsair,RM850x 850W Gold Fully Modular,CP-9020180,850,https://www.corsair.com/us/en/p/psu/cp-9020180-na/rm850x
 Corsair,RM850x 850W Gold Fully Modular,CP-9020200,850,https://www.corsair.com/us/en/p/psu/cp-9020200-na/rm850x
 Corsair,RM850x 850W Gold Fully Modular,CP-9020270,850,https://www.corsair.com/us/en/p/psu/cp-9020270-na/rm850x
+Corsair,RM850x 850W Gold Fully Modular White,CP-9020188,850,https://www.corsair.com/us/en/p/psu/cp-9020188-na/rm850x
 Corsair,SF600 600W Platinum Fully Modular,CP-9020182,600,https://www.corsair.com/us/en/p/psu/cp-9020182-na/sf600
+Corsair,SF750 750W Platinum Fully Modular,CP-9020186,750,https://www.corsair.com/us/en/p/psu/cp-9020186-na/sf750
+Corsair,SF750 ATX3.1 750W Platinum Fully Modular,CP-9020284,750,https://www.corsair.com/us/en/p/psu/cp-9020284-na/sf750
+Corsair,TX650M 650W Gold Semi-Modular,CP-9020132,650,https://www.corsair.com/us/en/p/psu/cp-9020132-na/tx650m
+Corsair,TX650M 650W Gold Semi-Modular,CP-9020229,650,https://ldlc.com/en/product/PB00490349.html https://www.tomshardware.com/reviews/corsair-tx650m-power-supply-review
+Corsair,TX750M 750W Gold Semi-Modular,CP-9020131,750,https://www.corsair.com/us/en/p/psu/cp-9020131-na/tx750m
+Corsair,TX750M 750W Gold Semi-Modular,CP-9020230,750,https://ldlc.com/en/product/PB00490352.html https://www.buildcores.com/products/PSU/5jtp330ii/Corsair-TX750M-Black-750W-80%2B-Gold-Semi-Modular
+Corsair,TX850M 850W Gold Semi-Modular,CP-9020130,850,https://www.corsair.com/us/en/p/psu/cp-9020130-na/tx850m
+Cougar,GEX X2 850W Gold Fully Modular ATX3.0,31GT085001P01,850,https://cougargaming.com/products/psus/gex-x2-850/
+Cougar,POLAR 1050W Platinum Fully Modular,31PL105001P01,1050,https://cougargaming.com/products/psus/polar/
+Cougar,POLAR X2 1050W Platinum Fully Modular ATX3.1,31PX105001P01,1050,https://cougargaming.com/products/psus/polar-x2/
+Cougar,VTE500 500W Bronze,31VE050.0003P,500,https://cougargaming.com/products/psus/vte/
+Cougar,VTE600 600W Bronze,31VE060.0003P,600,https://cougargaming.com/products/psus/vte/
 darkFlash,PMT750 750W Gold Fully Modular ATX3.1,PMT750,750,https://www.darkflash.com/us/product/pmt-series
 darkFlash,PMT750 750W Gold Fully Modular ATX3.1 White,PMT750 White,750,https://www.darkflash.com/product/pmt-series-white
+darkFlash,PMT850 850W Gold Fully Modular ATX3.1,PMT850,850,https://www.darkflash.com/us/product/pmt-series
+darkFlash,PMT850 850W Gold Fully Modular ATX3.1 White,PMT850 White,850,https://www.darkflash.com/product/pmt-series-white
+EVGA,700 GD 700W Gold Non-Modular,100-GD-0700,700,https://pangoly.com/en/product/evga-700-gd https://www.buildcores.com/products/PSU/j70g0h4ek/EVGA-700-GD-700W-80%2B-Gold-Certified-Non-Modular
+EVGA,SuperNOVA 1000 P3 1000W Platinum Fully Modular,220-P3-1000,1000,https://pangoly.com/en/product/evga-supernova-1000-p3 https://www.buildcores.com/products/PSU/wp8gtp2fs/EVGA-SuperNOVA-1000-P3-1000W-Fully-Modular-80%2B-Platinum-Certified
+EVGA,SuperNOVA 750 GT 750W Gold Fully Modular,220-GT-0750,750,https://pangoly.com/en/product/evga-supernova-750-gt https://www.buildcores.com/products/PSU/jrdqthy3i/EVGA-SuperNOVA-750-GT-Black-750W-Fully-Modular-80%2B-Gold-Certified
+EVGA,SuperNOVA 850 GT 850W Gold Fully Modular,220-GT-0850,850,https://pangoly.com/en/product/evga-supernova-850-gt https://www.buildcores.com/products/PSU/3nqx69lma/EVGA-SuperNOVA-850-GT-850W-Fully-Modular-80%2B-Gold
 FSP,Hydro G Pro ATX3.0 1000W Gold Fully Modular,HG2-1000 Gen5,1000,https://lanoc.org/review/power-supplies/fsp-hydro-g-pro-atx-3-0-1000w https://www.tomshardware.com/reviews/fsp-hydro-g-pro-1000w-atx-v30-power-supply-review
 FSP,Hydro PTM Pro ATX3.0 1200W Platinum Fully Modular,HPT2-1200M,1200,https://www.fsplifestyle.com/tw/product/HydroPTMPRO1200W_GEN5.html https://www.fsplifestyle.com/jp/product/HydroPTMPRO1200W_GEN5.html
 Gamdias,AURA GP750 750W Non-Modular ATX2.4,AURA GP750,750,https://www.gamdias.com/en/aura/component/power/AURA_GP750 https://www.sigma-computer.com/en/item?id=6893
+Gamdias,HELIOS M1-750B 750W Bronze Non-Modular,HELIOS M1-750B,750,https://www.gamdias.com/en/component/power/HELIOS_M1-750B
 Gamdias,HELIOS M1-850B 850W Bronze Non-Modular,HELIOS M1-850B,850,https://jatronik.com/shop/computer/pc-components/pc-power-supply-unit/gamdias-helios-m1-850b-psu-850w-80-plus-bronze-efficiency-apfc-with-pf-value-of-0-99-c6-c7-power-states-automatic-fan-speed-optimization-black-flat-cables-stealth-black/ https://compuscience.com.eg/en/power-supply/4502-3496-power-supply-gamdias-helios-m1-850b-80-plus-bronze-psu.html
 Gamdias,HELIOS M2-750B 750W Silver Non-Modular ATX3.1,HELIOS M2-750B,750,https://www.gamdias.com/en/component/power/HELIOS_M2-750B https://www.evetech.co.za/gamdias-helios-m2-750b-silver-750w-power-supply/best-deal/22400
 Gamdias,HELIOS M2-850B 850W Silver Non-Modular ATX3.1,HELIOS M2-850B,850,https://www.gamdias.com/en/component/power/HELIOS_M2-850B https://www.evetech.co.za/gamdias-helios-m2-850b-silver-850w-power-supply/best-deal/22401.aspx
 Gamdias,HELIOS P1A-850G 850W Gold Fully Modular,HELIOS P1A-850G,850,https://www.gamdias.com/en/component/power/HELIOS_P1A-850G_Fully_Modular https://compunilestore.com/shop/power-supply/gamdias-helios-p1a-850g-fully-modular/
 Gamdias,HELIOS P2-1000G 1000W Gold Fully Modular ATX3.1,HELIOS P2-1000G,1000,https://www.ryans.com/gamdias-helios-p2-1000g-power-supply https://www.techpowerup.com/312707/gamdias-announces-helios-p2-atx-3-0-psus-with-80-plus-gold-efficiency https://www.gamdias.com/en/component/power/HELIOS_P2-1000G
 Gamdias,HELIOS P2-850G 850W Gold Non-Modular ATX3.1,HELIOS P2-850G,850,https://www.buildcores.com/products/PSU/e9dul8762/GAMDIAS-HELIOS-P2-850G-850W-Non-Modular-80+-Gold-Certified-ATX https://www.evetech.co.za/gamdias-850w-gold-gaming-pc-psu/best-deal/19663 https://www.gamdias.com/en/component/power/HELIOS_P2-850G
+Gamdias,KRATOS E1-600 600W Non-Modular,KRATOS E1-600,600,https://www.gamdias.com/en/component/power/KRATOS_E1-600
+Gamdias,KRATOS M1-600B 600W Bronze Non-Modular,KRATOS M1-600B,600,https://www.gamdias.com/en/component/power/KRATOS_M1-600B
 Gigabyte,AORUS Elite P1000W 1000W Platinum Fully Modular,GP-AE1000PM PG5,1000,https://hwbusters.com/psus/gigabyte-ae1000pm-pg5-1000w-atx-v3-1-psu-review/ https://cultists.network/12310/gigabyte-ae1000pm-review/
 Gigabyte,AORUS Elite P1000W ICE 1000W Platinum Fully Modular White,GP-AE1000PM PG5 ICE,1000,https://cultists.network/12310/gigabyte-ae1000pm-review/ https://www.vividrepairs.co.uk/gigabyte-aorus-elite-p1000w-psu-review
+Gigabyte,AORUS Elite P850W 850W Platinum Fully Modular,GP-AE850PM PG5,850,https://aadinathperipherals.com/product/gigabyte-aorus-elite-p850w-platinum-psu/ https://www.buildcores.com/products/PSU/6uz0gsp41/Gigabyte-AORUS-ELITE-P850-Black-850W-Fully-Modular-80%2B-Platinum-Certified
+Gigabyte,AORUS Elite P850W ICE 850W Platinum Fully Modular White,GP-AE850PM PG5 ICE,850,https://aadinathperipherals.com/product/gigabyte-aorus-elite-p850w-ice-platinum-psu/ https://www.buildcores.com/products/PSU/v4jhqf3am/GIGABYTE-AORUS-ELITE-P850W-80%2B-Platinum-Modular-PCIe-5.1-ICE
+Gigabyte,AORUS P1200W 1200W Platinum Fully Modular,GP-AP1200PM,1200,https://pangoly.com/en/product/gigabyte-aorus-p1200w https://www.buildcores.com/products/PSU/82txf7frh/Gigabyte-AORUS-P1200W-1200W-Fully-Modular-80%2B-Platinum-Certified
+Gigabyte,AORUS P750W 750W Gold Fully Modular,GP-AP750GM,750,https://pangoly.com/en/product/gigabyte-aorus-p750w https://www.buildcores.com/products/PSU/lab8udxdz/Gigabyte-AORUS-P-GM-Black-Silver-ATX-750W-Fully-Modular-80%2B-Gold-Certified
+Gigabyte,AORUS P850W 850W Gold Fully Modular,GP-AP850GM,850,https://www.kitguru.net/components/power-supplies/aris-bitziopoulos/gigabyte-aorus-gp-ap850gm-psu-review/all/1/ https://www.buildcores.com/products/PSU/axd9ylw9a/Gigabyte-AORUS-P-GM-850W-Fully-Modular-80%2B-Gold
+Gigabyte,G750H 750W Gold Semi-Modular,GP-G750H,750,https://pangoly.com/en/product/gigabyte-g750h https://www.buildcores.com/products/PSU/8uhb9p7rw/Gigabyte-GP-G750H-ATX-750W-Semi-Modular-80%2B-Gold-Certified
 Gigabyte,P1000GM 1000W Gold Fully Modular,GP-P1000GM,1000,https://www.ldlc.com/en/product/PB00437083.html https://www.techpowerup.com/277101/gigabyte-launches-p1000gm-power-supply
+Gigabyte,P450B 450W Bronze Non-Modular,GP-P450B,450,https://www.ldlc.com/en/product/PB00401724.html https://www.buildcores.com/products/PSU/zlc7u1abb/Gigabyte-P450B-450-W-80%2B-Bronze-Certified-ATX
+Gigabyte,P550B 550W Bronze Non-Modular,GP-P550B,550,https://www.tomshardware.com/reviews/gigabyte-p550b-power-supply-review https://www.gigabyte.com/us/Power-Supply/GP-P550B https://www.buildcores.com/products/PSU/3mt77lvmv/Gigabyte-P550B-Black-ATX-550W-Non-Modular-80%2B-Bronze-Certified
+Gigabyte,P650B 650W Bronze Non-Modular,GP-P650B,650,https://pangoly.com/en/product/gigabyte-p650b-650w https://www.buildcores.com/products/PSU/tihpcmu8r/GIGABYTE-P650B-GP-P650B-650-W
+Gigabyte,P650G 650W Gold Non-Modular,GP-P650G,650,https://www.tomshardware.com/pc-components/power-supplies/gigabyte-p650g-650w-power-supply-review https://www.buildcores.com/products/PSU/4fohmm8lk/Gigabyte-P650G-Black-650W-Non-Modular-80%2B-Gold
+Gigabyte,P850GM 850W Gold Fully Modular,GP-P850GM,850,https://www.ldlc.com/en/product/PB00384142.html https://www.buildcores.com/products/PSU/4qfdv463z/Gigabyte-P850GM-ATX-850W-Fully-Modular-80%2B-Gold-Certified
+Gigabyte,PB500 500W Bronze Non-Modular,GP-PB500,500,https://pcbuilder.net/component-details/power-supply/gigabyte-gp-pb500/ https://www.newegg.ca/gigabyte-atx-12v-v2-31-500-w-80-plus-bronze-certified-power-supply-gp-pb500/p/N82E16817233019 https://www.buildcores.com/products/PSU/vnniuvp2x/Gigabyte-PB500-500W-Non-Modular-80%2B-Bronze-Certified
+Gigabyte,UD1000GM PG5 1000W Gold Fully Modular,GP-UD1000GM PG5,1000,https://www.tomshardware.com/reviews/gigabyte-ud1000gm-pg5-review-the-first-pcie-gen-5-compatible-psu https://www.buildcores.com/products/PSU/7k958ssm8/Gigabyte-UD1000GM-PG5-1000W-Fully-Modular-80%2B-Gold-Certified
+Gigabyte,UD1300GM PG5 1300W Gold Fully Modular,GP-UD1300GM PG5,1300,https://pangoly.com/en/product/gigabyte-ud1300gm-pg5 https://www.buildcores.com/products/PSU/o5exp4069/Gigabyte-UD1300GM-PG5-Black-1300W-Fully-Modular-80%2B-Gold-Certified
+Gigabyte,UD1600PM PG5 1600W Platinum Fully Modular,GP-UD1600PM PG5,1600,https://pangoly.com/en/product/gigabyte-ud1600pm-pg5-ai-top https://www.buildcores.com/products/PSU/pvwigf9tr/Gigabyte-UD1600PM-PG5-AI-TOP-Black-1600W-Fully-Modular-80%2B-Platinum
+Gigabyte,UD750GM 750W Gold Fully Modular,GP-UD750GM,750,https://www.tomshardware.com/reviews/gigabyte-ud750gm-power-supply-review https://www.gigabyte.com/za/Power-Supply/GP-UD750GM https://www.buildcores.com/products/PSU/cximvsqb8/Gigabyte-UD750GM-Black-ATX-750W-Fully-Modular-80%2B-Gold-Certified
 Gigabyte,UD850GM 850W Gold Fully Modular,GP-UD850GM,850,https://www.techpowerup.com/review/gigabyte-ud850gm-850-w/ https://www.xda-developers.com/gigabyte-ud850gm-psu-review/
 Gigabyte,UD850GM PG5 850W Gold Fully Modular,GP-UD850GM PG5,850,https://www.tweaktown.com/reviews/10476/gigabyte-gp-ud850gm-pg5-850w-rev-2-atx-3-0-gold-psu/index.html https://www.funkykit.com/reviews/power-supplies/gigabyte-ud850gm-pg5-modular-power-supply-review/5/
+Gigabyte,UD850GM PG5W 850W Gold Fully Modular White,GP-UD850GM PG5W,850,https://ldlc.com/en/product/PB00584727.html https://pangoly.com/en/product/gigabyte-ud850gm-pg5w
 MSI,MAG A1000GL PCIE5 1000W Gold Fully Modular ATX3.1,MAG A1000GL PCIE5,1000,https://tech4gamers.com/msi-mag-a1000gl-pcie5-gold-review/ https://www.ldlc.com/en/reviews/PB00663390.html
 MSI,MAG A1000GL PCIE5 1000W Gold Fully Modular ATX3.1 White,MAG A1000GL PCIE5 White,1000,https://www.ldlc.com/en/reviews/PB00718965.html https://www.vividrepairs.co.uk/msi-mag-a1000gl-pcie5-white-psu-review https://www.jbhifi.com.au/products/msi-mag-a1000gl-80-gold-fully-modular-atx-3-1-power-supply-white
+MSI,MAG A1000GLS PCIE5 1000W Gold Fully Modular,MAG A1000GLS PCIE5,1000,https://pangoly.com/en/product/msi-mag-a1000gls-pcie5 https://www.buildcores.com/products/PSU/hqlcpfclq/MSI-MAG-A1000GLS-PCIE5-Black-ATX-1000W-Fully-Modular-80%2B-Gold
 MSI,MAG A750BN PCIE5 750W Bronze Non-Modular,306-7ZP2C11-CE0,750,https://www.ldlc.com/en/product/PB00591766.html https://pangoly.com/en/product/msi-mag-a750bn-pcie-5
+MSI,MAG A750GL PCIE5 750W Gold Fully Modular,306-7ZP8B11-CE0,750,https://www.ldlc.com/en/product/PB00562322.html https://pangoly.com/en/product/msi-mag-a750gl-pcie-5 https://www.buildcores.com/products/PSU/rhaqdvh8m/MSI-MAG-A750GL-PCIE5-Black-750W-Fully-Modular-80%2B-Gold-Certified
+MSI,MAG A850GL PCIE5 850W Gold Fully Modular,306-7ZP8A11-CE0,850,https://www.ldlc.com/en/product/PB00562324.html https://pangoly.com/en/product/msi-mag-a850gl-pcie-5 https://www.buildcores.com/products/PSU/v0qv6k9dp/MSI-MAG-A850GL-PCIE5-850W-Fully-Modular-80%2B-Gold-Certified
 NZXT,C1000 Gold ATX3.1 1000W Gold Fully Modular,PA-0G2BB,1000,https://nzxt.com/product/c1000-gold-atx
 NZXT,C1000 Gold ATX3.1 1000W Gold Fully Modular White,PA-0G2BW,1000,https://nzxt.com/product/c1000-gold-atx
 NZXT,C1000 Gold Core ATX3.1 1000W Gold Fully Modular,PA-0G3BB,1000,https://nzxt.com/products/c1000-gold-core
@@ -63,17 +175,67 @@ NZXT,C1200 Gold ATX3.1 1200W Gold Fully Modular,PA-2G2BB,1200,https://nzxt.com/e
 NZXT,C1200 Gold ATX3.1 1200W Gold Fully Modular White,PA-2G2BW,1200,https://nzxt.com/en-intl/products/c1200-gold-atx
 NZXT,C1500 Platinum ATX3.1 1500W Platinum Fully Modular,PA-5P1BB,1500,https://nzxt.com/products/c1500-platinum
 NZXT,C750 Bronze ATX3.1 750W Bronze Non-Modular,PA-7B3BB,750,https://nzxt.com/products/c750-bronze-atx
+NZXT,C750 Gold Core ATX3.1 750W Gold Fully Modular,PA-7G3BB,750,https://nzxt.com/products/c750-gold-core
 NZXT,C850 Gold ATX3.1 850W Gold Fully Modular,PA-8G2BB,850,https://nzxt.com/en-intl/products/c850-gold-atx
 NZXT,C850 Gold ATX3.1 850W Gold Fully Modular White,PA-8G2BW,850,https://nzxt.com/en-intl/products/c850-gold-atx
 NZXT,C850 Gold Core ATX3.1 850W Gold Fully Modular,PA-8G3BB,850,https://nzxt.com/products/c850-gold-core
+Redragon,GC-PS001 500W Bronze,GC-PS001,500,https://www.redragonzone.com/gaming/pc-components/ps001/
+Redragon,GC-PS002 600W Bronze,GC-PS002,600,https://www.redragonzone.com/gaming/pc-components/ps002/
+Redragon,PSU007 850W Gold Fully Modular White,PSU007,850,https://www.redragonzone.com/gaming/pc-components/psu007/
+Seasonic,CORE GC-650 650W Gold Non-Modular,CORE GC-650,650,https://seasonic.com/core-gc/
+Seasonic,CORE GM-650 650W Gold Semi-Modular,SSR-650LM,650,https://pangoly.com/en/product/seasonic-core-gm-650 https://www.buildcores.com/products/PSU/y6h8581g7/SeaSonic-Core-GC-Black-ATX-650W-Non-Modular-80%2B-Gold-Certified https://seasonic.com/core-gm/
+Seasonic,CORE GX-650 650W Gold Fully Modular,CORE GX-650,650,https://seasonic.com/core-gx/ https://www.buildcores.com/products/PSU/0nswa8kiu/SeaSonic-CORE-GX-650-Black-650W-Fully-Modular-80%2B-Gold-Certified-ATX
+Seasonic,CORE GX-650 ATX3 650W Gold Fully Modular,CORE ATX 3 GX-650,650,https://seasonic.com/core-gx-atx-3-2024/ https://www.buildcores.com/products/PSU/ppuyn90vy/SeaSonic-CORE-GX-ATX-3-(2024)-Black-650W-Fully-Modular-80%2B-Gold-Certified
+Seasonic,FOCUS GM-850 850W Gold Semi-Modular,FOCUS GM-850,850,https://seasonic.com/focus-gm/ https://www.buildcores.com/products/PSU/733smsqgs/SeaSonic-FOCUS-850W-Semi-Modular-80%2B-Gold-Certified
+Seasonic,FOCUS GX-750 750W Gold Fully Modular,SSR-750FX,750,"https://www.tomshardware.com/uk/reviews/seasonic-focus-plus-gold-850-psu,5247.html https://www.buildcores.com/products/PSU/z0ko9cgm2/SeaSonic-FOCUS-Plus-750W-80%2B-Gold-Fully-Modular"
+Seasonic,FOCUS GX-750 ATX3.0 750W Gold Fully Modular,FOCUS GX-750 ATX 3.0,750,https://seasonic.com/focus-gx-atx-3/ https://www.buildcores.com/products/PSU/ihmy00ayi/SeaSonic-FOCUS-GX-750-Black-ATX-3.0-750W-Fully-Modular-80%2B-Gold-Certified
+Seasonic,FOCUS GX-850 850W Gold Fully Modular,SSR-850FX,850,https://www.exxactcorp.com/SeaSonic-SSR-850FX-E2565132 https://www.buildcores.com/products/PSU/jol8nierq/SeaSonic-FOCUS-PLUS-Gold-850W-Fully-Modular-80%2B-Gold
+Seasonic,FOCUS GX-850 ATX3.0 850W Gold Fully Modular,FOCUS-GX-850-ATX30,850,https://ldlc.com/en/product/PB00574486.html https://www.buildcores.com/products/PSU/1brqc1u78/SeaSonic-FOCUS-GX-850-ATX-3.0-850W-Fully-Modular-80%2B-Gold-Certified
+Seasonic,FOCUS Plus 750W Platinum Fully Modular,SSR-750PX,750,https://seasonic.com/focus-plus-platinum/ https://www.buildcores.com/products/PSU/o1bz29tuf/SeaSonic-FOCUS-Plus-Platinum-750W-Fully-Modular-80%2B-Platinum
+Seasonic,PRIME PX-850 850W Platinum Fully Modular,PRIME PX-850,850,https://seasonic.com/prime-px/
+Seasonic,PRIME TX-750 750W Titanium Fully Modular,PRIME TX-750,750,https://seasonic.com/prime-tx https://www.buildcores.com/products/PSU/7w9pfbd6y/SeaSonic-PRIME-TX-750-750W-80%2B-Titanium-Fully-Modular
+Seasonic,PRIME TX-850 850W Titanium Fully Modular,PRIME TX-850,850,https://seasonic.com/prime-tx https://www.buildcores.com/products/PSU/abvylzhem/SeaSonic-PRIME-TX-850-850W-Fully-Modular-80%2B-Titanium-Certified-ATX
+Seasonic,S12III 550W Bronze Non-Modular,S12III-550,550,https://seasonic.com/s12iii/
+Seasonic,S12III 650W Bronze Non-Modular,SSR-650GB3,650,https://pcbuilder.net/component-details/power-supply/seasonic-s12iii-ssr-650gb3/ https://www.buildcores.com/products/PSU/1aep58pon/SeaSonic-S12III-Black-ATX-650W-Non-Modular-80%2B-Bronze-Certified https://seasonic.com/s12iii/
+SilverStone,DA1000R Gold 1000W Gold Fully Modular ATX3.0,SST-DA1000R-GM,1000,https://www.avadirect.com/DA1000R-80-PLUS-Gold-1000W-Fully-Modular-ATX-Power-Supply/Product/15335655 https://www.buildcores.com/products/PSU/rgxydq6mu/Silverstone-DA1000R-Black-1000W-Fully-Modular-80%2B-Gold https://www.vortez.net/news_story/silverstone_presents_hela_1200r_platinum_and_da1000r_gold_psus.html
+SilverStone,DA850 Gold 850W Gold Fully Modular,SST-DA850-G,850,https://ldlc.com/en/product/PB00409868.html https://www.thefpsreview.com/2022/02/10/silverstone-da850-gold-850w-power-supply-review/
+SilverStone,HELA 1300R Platinum 1300W Platinum Fully Modular ATX3.0,SST-HA1300R-PM,1300,https://aphnetworks.com/reports/silverstone-hela-1300r-platinum-1300w https://www.avadirect.com/HELA-1300R-80-PLUS-Platinum-1300W-Fully-Modular-ATX-Power-Supply/Product/15768845
+SilverStone,ST1200-PTS 1200W Platinum Fully Modular,SST-ST1200-PTS,1200,https://www.tomshardware.com/reviews/silverstone-st1200-pts-1200w-psu%2C6026.html https://www.buildcores.com/products/PSU/unb8whlvc/SilverStone-Strider-Platinum-series-SST-ST1200-PTS-1200-W-Power-Supply
+Thermaltake,Toughpower DPS G 1050W Gold Fully Modular,Toughpower DPS G 1050W Gold,1050,https://www.tweaktown.com/reviews/6657/thermaltake-toughpower-dps-g-1050w-80-plus-gold-power-supply-review/index.html https://techpowerup.com/review/thermaltake-tpg-1050d-g/2.html
+Thermaltake,Toughpower DPS G 1050W Platinum Fully Modular,Toughpower DPS G 1050W Platinum,1050,https://www.thermaltake.com/C_00002760.htm https://www.buildcores.com/products/PSU/f18izjyox/Thermaltake-Toughpower-DPS-G-1050W-80%2B-Platinum-Certified-Fully-Modular
+Thermaltake,Toughpower GF3 1650W Gold Fully Modular,PS-TPD-1650FNFAGU-4,1650,https://www.beachaudio.com/ttpremium-toughpower-gf3-1650w-gold-tt-premium-edition-ps-tpd-1650fnfagu-4/ https://www.buildcores.com/products/PSU/augtypm5c/Thermaltake-Toughpower-GF3-TT-Premium-Black-1650W-Fully-Modular-80%2B-Gold-Certified
+Thermaltake,Toughpower Grand 1050W Platinum Fully Modular,PS-TPG-1050FPCPUS-P,1050,https://www.exxactcorp.com/Thermaltake-PS-TPG-1050FPCPUS-P-E240874 https://www.buildcores.com/products/PSU/m0ccxme65/Thermaltake-Toughpower-Grand-1050W-80%2B-Platinum-Certified-Fully-Modular
+Thermaltake,Toughpower Grand RGB 1050W Platinum Fully Modular,PS-TPG-1050F1FAPU-1,1050,https://www.thermaltake.com/C_00003137.htm https://www.tomshardware.com/reviews/thermaltake-toughpower-grand-rgb-1050w-platinum-power-supply https://www.buildcores.com/products/PSU/w51j2rt43/Thermaltake-Toughpower-Grand-RGB-1050W-80%2B-Platinum-Certified-Fully-Modular
+Thermaltake,Toughpower GX1 700W Gold Non-Modular,PS-TPD-0700NNFAGU-1,700,https://www.exxactcorp.com/Thermaltake-PS-TPD-0700NNFAGU-1-E2043206 https://www.pcnation.com/thermaltake-ps-tpd-0700nnfagu-1-pna1154d0
 Xigmatek,Fury GD 850W Gold Fully Modular,EN40740,850,https://www.ldlc.com/en/product/PB00558482.html https://maihoang.com.vn/products/xigmatek-fury-gd-850w-en40740-80plus-gold-pci-e-gen-5-0-atx-3-0-100-cap-det-den
+Xigmatek,Hydra M 550W Bronze Fully Modular,EN44207,550,https://www.xigmatek.com/product/hydra-m/
+Xigmatek,Hydra M 650W Bronze Fully Modular,EN44214,650,https://www.xigmatek.com/product/hydra-m/
+Xigmatek,Hydra M 750W Bronze Fully Modular,EN44221,750,https://www.xigmatek.com/product/hydra-m/
+Xigmatek,Minotaur 650W Gold Fully Modular,MINOTAUR 650W Full Modular,650,https://www.xigmatek.com/product/minotaur/
+Xigmatek,Minotaur 750W Gold Fully Modular,MINOTAUR 750W Full Modular,750,https://www.xigmatek.com/product/minotaur/
+Xigmatek,Minotaur 850W Gold Fully Modular,MINOTAUR 850W Full Modular,850,https://www.xigmatek.com/product/minotaur/
+Xigmatek,Thor T750M V2 750W Bronze Fully Modular,THOR T750M V2,750,https://www.xigmatek.com/product/thor-m-v2/
+Xigmatek,Thor T750M V3 750W Bronze Fully Modular ATX3.1,THOR T750M V3,750,https://www.xigmatek.com/product/thor-m-v3-3/
+Xigmatek,Thor T850M V2 850W Bronze Fully Modular,THOR T850M V2,850,https://www.xigmatek.com/product/thor-m-v2/
 Xigmatek,Thor T850M V3 850W Bronze Fully Modular ATX3.1,THOR T850M V3,850,https://alfrensia.com/en/product/xigmatek-thor-t850m-v3-850w-80-bronze-full-modular-power-supply/ https://ayoubcomputers.com/xigmatek-thor-t850m-v3-850w-power-supply-en43338 https://www.compumarts.com/collections/all-brand/products/xigmatek-thor-t850m-850w-80-bronze-full-modular-power-supply
 Xigmatek,Titan 1200W Platinum Fully Modular,TITAN 1200W Platinum,1200,https://ayoubcomputers.com/xigmatek-titan-1200w-platinum-80-plus-power-supply-en40580/ https://www.sigma-computer.com/en/item?id=5457&name=XIGMATEK_TITAN_1200W_80_PLUS_PLATINUM_FULLY_MODULAR_Gen_5_POWER_Supply
+XPG,Core Reactor II 1000W Gold Fully Modular ATX3.0,COREREACTORII1000G,1000,https://content.etilize.com/Manufacturer-Brochure/1077763115.pdf https://www.techpowerup.com/312446/xpg-launches-core-reactor-ii-gold-atx-3-0-compliant-psu
+XPG,Core Reactor II 1200W Gold Fully Modular ATX3.0,COREREACTORII1200G,1200,https://content.etilize.com/Manufacturer-Brochure/1077763115.pdf https://www.techpowerup.com/312446/xpg-launches-core-reactor-ii-gold-atx-3-0-compliant-psu
+XPG,Core Reactor II 650W Gold Fully Modular ATX3.0,COREREACTORII650G,650,https://content.etilize.com/Manufacturer-Brochure/1077763115.pdf https://www.techpowerup.com/312446/xpg-launches-core-reactor-ii-gold-atx-3-0-compliant-psu
+XPG,Core Reactor II 750W Gold Fully Modular ATX3.0,COREREACTORII750G,750,https://content.etilize.com/Manufacturer-Brochure/1077763115.pdf https://www.techpowerup.com/312446/xpg-launches-core-reactor-ii-gold-atx-3-0-compliant-psu
+XPG,Core Reactor II 850W Gold Fully Modular ATX3.0,COREREACTORII850G,850,https://content.etilize.com/Manufacturer-Brochure/1077763115.pdf https://www.techpowerup.com/312446/xpg-launches-core-reactor-ii-gold-atx-3-0-compliant-psu
+XPG,Core Reactor II 850W Gold Fully Modular ATX3.0 White,COREREACTORII850G White,850,https://www.buildcores.com/products/PSU/iuwqk666l/ADATA-XPG-Core-Reactor-II-White-850W-Fully-Modular-80%2B-Gold https://www.techpowerup.com/312446/xpg-launches-core-reactor-ii-gold-atx-3-0-compliant-psu
 XPG,Core Reactor II VE 750W Gold Fully Modular ATX3.1,COREREACTORIIVE750G,750,https://pangoly.com/en/compare/psu/xpg-core-reactor-ii-ve-850w-vs-xpg-core-reactor-ii-ve-750w https://highendstore.net/xpg-core-reactor-ii-ve-750w https://regard.ru/api/site/files/goodspdf/download/576
 XPG,Core Reactor II VE 850W Gold Fully Modular ATX3.1,COREREACTORIIVE850G,850,https://pangoly.com/en/compare/psu/xpg-core-reactor-ii-ve-850w-vs-xpg-core-reactor-ii-ve-750w https://highendstore.net/xpg-core-reactor-ii-ve-850w https://www.tomshardware.com/pc-components/power-supplies/xpg-core-reactor-ii-ve-850w-psu-review
 XPG,Core Shift II VE 750W Gold Non-Modular ATX3.1,CORESHIFTIIVE750GD,750,https://prestoncomputers.com.au/product/750w-adata-xpg-core-shift-ii-ve-power-supply/ https://www.compumarts.com/products/xpg-core-shift-ii-ve-750w-gold-atx-3-1-power-supply
+XPG,Cybercore 1000W Platinum Fully Modular,CYBERCORE 1000 Platinum,1000,https://content.etilize.com/Additional-pdf1/1075949583.pdf https://www.tomshardware.com/uk/reviews/xpg-cybercore-1000-platinum-power-supply-review
+XPG,Cybercore 1300W Platinum Fully Modular,CYBERCORE 1300 Platinum,1300,https://content.etilize.com/Additional-pdf1/1075949583.pdf https://windowscentral.com/xpg-cybercore-psu-review
+XPG,Cybercore II 1300W Platinum Fully Modular ATX3.0,CYBERCOREII1300P,1300,https://www.computeralliance.com.au/1300-watt-xpg-cybercoreii1000p-80-platinum-modular-atx-power-supply https://www.buildcores.com/products/PSU/4k0tqsh14/ADATA-XPG-CYBERCORE-II-Black-1300W-Fully-Modular-80%2B-Platinum
 XPG,Fusion 1600 Titanium 1600W Titanium Fully Modular,FUSION1600T,1600,https://pcbuilder.net/component-details/power-supply/xpg-fusion1600t-bkcus-75261083/ https://www.pc-kombo.com/us/product/psu/4711085939586_XPG%20FUSION%201600W
 XPG,Kyber 750W Gold,KYBER750G,750,https://highendstore.net/xpg-kyber-750w https://techbitstore.com/en/xpg-kyber-750w/p907539158
 XPG,Kyber 850W Gold,KYBER850G,850,https://highendstore.net/xpg-kyber-850w https://alfrensia.com/en/product/xpg-kyber-850w-80-plus-gold-power-supply/
 XPG,Kyber II 750W Gold Semi-Modular ATX3.1,KYBERII750G,750,https://myshop.cl/producto/fuente-de-poder-xpg-kyber-ii-750w-80-gold-p47218 https://www.acadia-info.com/alimentations/31062-adata-kyberii-750g-80gold-atx31-4711658153920.html https://www.pbtech.co.nz/product/PSUXPG0011/ADATA-XPG-KYBER-II-750W-80-Plus-Gold-ATX-31-Power
+XPG,Probe 600W Bronze Non-Modular,PROBE600B,600,https://www.ixbt.com/supply/xpg-probe-600w-review.html https://katalog.atcomp.cz/katalog/2032070/xpg_probe_2024_datasheet.pdf
+XPG,Probe 700W Bronze Non-Modular,PROBE700B,700,https://alfrensia.com/en/product/xpg-probe-700w-80-plus-bronze-power-supply/ https://www.toppc.fi/en/c/73-power-supply-units-psu/1184376-xpg-probe-700w-80plus-bronze
+XPG,Pylon II 650W Bronze Non-Modular ATX3.1,PYLONII650B,650,https://www.ple.com.au/products/684859/adata-xpg-pylon-ii-650w-bronze-atx-31-psu https://www.umart.com.au/product/adata-xpg-pylon-ii-650w-80-bronze-non-modular-atx-3-1-power-supply-pylonii650b-bkcau-90372
 XPG,Pylon II 750W Bronze Non-Modular ATX3.1,PYLONII750B,750,https://www.pcbyte.com.au/product/adata-xpg-pylon-ii-750w-80-bronze-non-modular-atx-3-1-power-supply-pylonii750b-bkcau-90374 https://www.crox.com.au/xpg-pylon-ii-750w-atx-3-1-power-supply-80-plus-bronze-12vhpwr/
