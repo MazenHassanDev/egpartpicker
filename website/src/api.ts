@@ -215,9 +215,23 @@ type Result<Data> =
   | { status: 'not_found' }
   | { status: 'failed' }
 
+/** How long a sleeping server may take to wake up, and how long to leave it between tries. */
+const WAKING_MS = 120_000
+const RETRY_MS = 3_000
+
+/** Whether the host answered in place of the server, which it does while that is waking up. */
+const isWaking = (response: Response) =>
+  [502, 503, 504].includes(response.status) ||
+  (response.ok && !response.headers.get('Content-Type')?.includes('application/json'))
+
 async function load<Data>(path: string, signal: AbortSignal): Promise<Result<Data>> {
+  const deadline = Date.now() + WAKING_MS
   try {
-    const response = await fetch(path, { signal })
+    let response = await fetch(path, { signal })
+    while (isWaking(response) && Date.now() < deadline && !signal.aborted) {
+      await new Promise((resolve) => setTimeout(resolve, RETRY_MS))
+      response = await fetch(path, { signal })
+    }
     if (response.status === 404) return { status: 'not_found' }
     if (!response.ok) return { status: 'failed' }
     return { status: 'loaded', data: await response.json() }

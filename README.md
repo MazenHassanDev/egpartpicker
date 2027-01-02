@@ -31,6 +31,10 @@ Code changes appear without a restart. After changing dependencies, run `docker 
 
 `docker compose down` stops everything and keeps the data. Adding `--volumes` also deletes the local database.
 
+## Put it online
+
+[docs/deployment.md](docs/deployment.md) explains how the live site is set up for free, updated, backed up and restored.
+
 ## Add Products
 
 In the admin, add a CPU, motherboard, memory kit, graphics card, storage drive, power supply, case or cooler. Leave a spec blank if you cannot confirm it: it is stored as missing, and the website shows "Not known". AM4, AM5, LGA1200, LGA1700, LGA1851, sTR5 and sWRX8 are already there; add other sockets under Sockets.
@@ -294,6 +298,8 @@ docker compose exec website npm test
 docker compose exec website npm run typecheck
 ```
 
+After an update that changes `backend/Dockerfile`, such as the one that added backups, run `docker compose up --build` first.
+
 The backend tests run four at a time. Add `-n 0` to run them one at a time, or another number to change it.
 
 One browser test covers the main journey, from picking parts to opening the shared link. It starts its own copy of the website and backend, and only uses the database server from Docker Compose, in a separate test database. It runs outside Docker, so it needs [uv](https://docs.astral.sh/uv/) and Node.js 24:
@@ -302,7 +308,7 @@ One browser test covers the main journey, from picking parts to opening the shar
 (cd website && npm ci)
 cd backend
 uv run --group browser playwright install chromium
-DJANGO_SECRET_KEY=test POSTGRES_PORT=5433 POSTGRES_PASSWORD=egpartpicker uv run --group browser pytest browser_tests
+DJANGO_SECRET_KEY=test DJANGO_DEBUG=1 POSTGRES_PORT=5433 POSTGRES_PASSWORD=egpartpicker uv run --group browser pytest browser_tests
 ```
 
 To use an installed Chrome instead of downloading Chromium, skip the `playwright install` line and set `BROWSER_CHANNEL=chrome`.
