@@ -155,7 +155,7 @@ The crawler is careful not to get blocked:
 - A crawl stops when the Retailer refuses a page (HTTP 403, 429 or 503), or after 5 failed pages in a row.
 - A Retailer is not crawled again within 20 hours of the last start, even if that crawl failed. Running the command sooner counts as a failed crawl and does not contact the Retailer. Do not get around this to try something out; the tests use saved pages instead.
 
-El Badr has about 250 category pages, so a crawl should take about 45 minutes, and up to 50 minutes more while there are new Listings to open. Retailers in the admin shows how long the last successful one took.
+El Badr has about 250 category pages, which take about 42 minutes, and up to 50 minutes more while there are new Listings to open. The first crawl of all eight categories took 1 hour 32 minutes. Retailers in the admin shows how long the last successful one took.
 
 If the Retailer says it is busy, the crawl stops and records it. When it also says how long to wait, it is not contacted again before then, even if you run the command: that counts as a failed crawl. Retailers in the admin shows the time.
 
