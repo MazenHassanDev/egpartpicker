@@ -1021,13 +1021,14 @@ def test_a_cards_name_in_a_longer_part_number_is_not_another_card(maintainer):
     assert is_matched(new_listing(title, "graphics_card", ""))
 
 
-def add_drive(maintainer, manufacturer, name, connection="M.2", part_number="ANY"):
+def add_drive(maintainer, manufacturer, name, connection="M.2", part_number="ANY", storage_type=""):
     maintainer.add_product(
         "storage",
         manufacturer=manufacturer,
         name=name,
         part_number=part_number,
         connection=connection,
+        storage_type=storage_type,
     )
 
 
@@ -1171,6 +1172,35 @@ def test_a_title_that_says_no_heatsink_is_of_the_bare_drive(maintainer):
 
     assert is_matched(listing)
     assert listing.product.name == "Black SN8100 1TB"
+
+
+def test_a_heatsink_that_is_one_of_two_options_leaves_it_in_the_queue(maintainer):
+    add_drive(maintainer, "Kingston", "FURY Renegade 2TB with Heatsink", "M.2")
+    title = (
+        "Kingston FURY Renegade 2TB PCIe 4.0 NVMe M.2 SSD – Up to 7,300MB/s Read, 7,000MB/s Write, "
+        "Gen 4x4, M.2 2280, Heatsink/Low-Profile Option, PS5™ Ready"
+    )
+
+    assert not is_matched(new_listing(title, "storage", ""))
+
+
+@pytest.mark.parametrize(
+    ("storage_type", "title"),
+    [
+        ("HDD", "WD Blue 1TB Desktop Hard Disk Drive - 7200 RPM SATA 6Gb/s 3.5 Inch"),
+        ("HDD", "Western Digital Blue 1TB SATA 6Gb/s HDD"),
+        ("HDD", "WD Blue 1TB SATA 6Gb/s Internal Hard Drive"),
+        ("SSD", "WD Blue 1TB Internal SSD Solid State Drive - SATA 6Gb/s 2.5 Inch"),
+        ("SSD", "WD Blue 1TB Internal Solid State Hard Drive - SATA 6Gb/s"),
+    ],
+)
+def test_an_ssd_and_a_hard_drive_of_one_name_are_told_apart(maintainer, storage_type, title):
+    add_drive(maintainer, "WD", "Blue 1TB", "SATA", "WDS100T2B0A", storage_type="SSD")
+    add_drive(maintainer, "WD", "Blue 1TB", "SATA", "WD10EZEX", storage_type="HDD")
+    listing = new_listing(title, "storage", "")
+
+    assert is_matched(listing)
+    assert listing.product.storage.storage_type == storage_type
 
 
 def test_two_drives_of_the_same_model_stay_in_the_queue(maintainer):
