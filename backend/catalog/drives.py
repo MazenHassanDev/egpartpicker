@@ -1,14 +1,15 @@
 """Tells from a Listing's title whether it is a particular storage drive. Any doubt means it is not.
 
 Drives of one model differ only in capacity, or in having a heatsink, so the Product's name has
-both, such as "Black SN850X 1TB with Heatsink". The title has to start with the manufacturer and
-exactly the model in the name, and nothing further on may suggest another drive.
+both, such as "Black SN850X 1TB with Heatsink". An SSD and a hard drive can share a name, such as
+"Blue 1TB", so the title may not say it is the other kind. The title has to start with the
+manufacturer and exactly the model in the name, and nothing further on may suggest another drive.
 """
 
 import re
 
 from .kits import LETTER_BESIDE_DIGIT, simplified
-from .models import StorageConnection
+from .models import StorageConnection, StorageType
 from .suggestions import words
 
 SPELLINGS = [
@@ -31,10 +32,14 @@ UNCLEAR_HEATSINK = re.compile(
 )
 # Beside a heatsink that is mentioned, these leave it open too, such as "sold separately".
 MAYBE_HEATSINK = re.compile(
-    r"\b(?:optional\w*|separate\w*|not|without|w/o|exclud\w*|n/a|none|available|extra)\b|n['’]t\b"
+    r"\b(?:option\w*|separate\w*|not|without|w/o|exclud\w*|n/a|none|available|extra)\b|n['’]t\b"
 )
 # Not a speed such as "6Gb/s", a yearly workload such as "550TB/yr", or the size of a cache.
 CAPACITY = re.compile(r"\b(\d+)\s*([gt]b)\b(?!/)(?!\s*(?:lp)?(?:ddr\d\w*|dram|cache|slc))")
+SSD = re.compile(r"\b(?:ssds?|solid[\s-]state|nvme)\b")
+HDD = re.compile(r"\bhdds?\b|rpm\b|\bhard[\s-]dis[ck]\b")
+# Some call an SSD a "Solid State Hard Drive", so this alone does not settle it.
+MAYBE_HDD = re.compile(r"\bhard[\s-]drives?\b")
 M2 = re.compile(r"\bm\.?2\b")
 NVME = re.compile(r"\b(?:nvme|pcie|pcle)\b")
 SATA = re.compile(r"\bsata\b")
@@ -68,6 +73,8 @@ def names_same_drive(title, product):
     """Whether the title names this model and capacity, and nothing suggests another drive."""
     text, name = normalised(title), normalised(product.name)
     if NOT_ONE_DRIVE.search(text) or contradicts_connection(text, product.connection):
+        return False
+    if contradicts_type(text, product.storage_type):
         return False
     if unclear_heatsink(text) or has_heatsink(text) != has_heatsink(name):
         return False
@@ -105,6 +112,14 @@ def has_heatsink(text):
 
 def capacities(text):
     return {int(size) * (1000 if unit == "tb" else 1) for size, unit in CAPACITY.findall(text)}
+
+
+def contradicts_type(text, storage_type):
+    """WD sells an SSD and a hard drive as "Blue". A title that says neither contradicts neither."""
+    says_ssd = bool(SSD.search(text))
+    if storage_type == StorageType.SSD:
+        return bool(HDD.search(text) or (MAYBE_HDD.search(text) and not says_ssd))
+    return storage_type == StorageType.HDD and says_ssd
 
 
 def contradicts_connection(text, connection):

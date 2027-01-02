@@ -141,3 +141,433 @@ WD,Ultrastar DC HA340 12TB,WUS721212BLE6L4,HDD,SATA,12000,https://documents.west
 WD,Ultrastar DC HA340 12TB,WUS721212BLE604,HDD,SATA,12000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/data-center-drives/ultrastar-dc-ha300-series/data-sheet-ultrastar-dc-ha340.pdf
 WD,Blue SA510 2TB,WDS200T3B0A,SSD,SATA,2000,https://www.cdw.com/product/wd-blue-sa510-wds200t3b0a-ssd-2-tb-sata-6gb-s/7516069 https://www.platinummicro.com/wd-wds200t3b0a-2tb-wd-blue-sa510-sata-internal-solid-state-drive-ssd-sata-iii-6-gb-s-2-5-7mm-up-to-560-mb-s/
 WD,Blue SA510 4TB,WDS400T3B0A,SSD,SATA,4000,https://www.cdwg.com/product/wd-blue-sa510-wds400t3b0a-ssd-4-tb-sata-6gb-s/7578045 https://www.klarna.com/us/shopping/pl/cl36/3207590620/Hard-Drives/Western-Digital-4tb-wd-blue-sa510-sata-internal-ssd-sata-iii-wds400t3b0a/
+Samsung,870 EVO 250GB,MZ-77E250BW,SSD,SATA,250,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf
+Samsung,870 EVO 250GB,MZ-77E250B/AM,SSD,SATA,250,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf
+Samsung,870 EVO 500GB,MZ-77E500BW,SSD,SATA,500,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf
+Samsung,870 EVO 500GB,MZ-77E500B/AM,SSD,SATA,500,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf
+Samsung,870 EVO 1TB,MZ-77E1T0BW,SSD,SATA,1000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf
+Samsung,870 EVO 1TB,MZ-77E1T0B/AM,SSD,SATA,1000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf
+Samsung,870 EVO 2TB,MZ-77E2T0BW,SSD,SATA,2000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf
+Samsung,870 EVO 2TB,MZ-77E2T0B/AM,SSD,SATA,2000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf
+Samsung,870 EVO 4TB,MZ-77E4T0BW,SSD,SATA,4000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf
+Samsung,870 EVO 4TB,MZ-77E4T0B/AM,SSD,SATA,4000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf
+Samsung,870 QVO 1TB,MZ-77Q1T0BW,SSD,SATA,1000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_QVO_Data_Sheet_Rev1.1_10129514052310.pdf
+Samsung,870 QVO 1TB,MZ-77Q1T0B/AM,SSD,SATA,1000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_QVO_Data_Sheet_Rev1.1_10129514052310.pdf
+Samsung,870 QVO 2TB,MZ-77Q2T0BW,SSD,SATA,2000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_QVO_Data_Sheet_Rev1.1_10129514052310.pdf
+Samsung,870 QVO 2TB,MZ-77Q2T0B/AM,SSD,SATA,2000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_QVO_Data_Sheet_Rev1.1_10129514052310.pdf
+Samsung,870 QVO 4TB,MZ-77Q4T0BW,SSD,SATA,4000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_QVO_Data_Sheet_Rev1.1_10129514052310.pdf
+Samsung,870 QVO 4TB,MZ-77Q4T0B/AM,SSD,SATA,4000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_QVO_Data_Sheet_Rev1.1_10129514052310.pdf
+Samsung,870 QVO 8TB,MZ-77Q8T0BW,SSD,SATA,8000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_QVO_Data_Sheet_Rev1.1_10129514052310.pdf
+Samsung,870 QVO 8TB,MZ-77Q8T0B/AM,SSD,SATA,8000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_QVO_Data_Sheet_Rev1.1_10129514052310.pdf
+Samsung,980 250GB,MZ-V8V250BW,SSD,M.2,250,https://cdn.shopify.com/s/files/1/1764/3691/files/Samsung_NVMe_SSD_980_Data_Sheet_Rev.1.1_e8076b1b-8fe2-410f-bebd-1a3a18e968e9.pdf
+Samsung,980 250GB,MZ-V8V250B/AM,SSD,M.2,250,https://cdn.shopify.com/s/files/1/1764/3691/files/Samsung_NVMe_SSD_980_Data_Sheet_Rev.1.1_e8076b1b-8fe2-410f-bebd-1a3a18e968e9.pdf
+Samsung,980 500GB,MZ-V8V500BW,SSD,M.2,500,https://cdn.shopify.com/s/files/1/1764/3691/files/Samsung_NVMe_SSD_980_Data_Sheet_Rev.1.1_e8076b1b-8fe2-410f-bebd-1a3a18e968e9.pdf
+Samsung,980 500GB,MZ-V8V500B/AM,SSD,M.2,500,https://cdn.shopify.com/s/files/1/1764/3691/files/Samsung_NVMe_SSD_980_Data_Sheet_Rev.1.1_e8076b1b-8fe2-410f-bebd-1a3a18e968e9.pdf
+Samsung,980 1TB,MZ-V8V1T0BW,SSD,M.2,1000,https://cdn.shopify.com/s/files/1/1764/3691/files/Samsung_NVMe_SSD_980_Data_Sheet_Rev.1.1_e8076b1b-8fe2-410f-bebd-1a3a18e968e9.pdf
+Samsung,980 1TB,MZ-V8V1T0B/AM,SSD,M.2,1000,https://cdn.shopify.com/s/files/1/1764/3691/files/Samsung_NVMe_SSD_980_Data_Sheet_Rev.1.1_e8076b1b-8fe2-410f-bebd-1a3a18e968e9.pdf
+Samsung,980 PRO 250GB,MZ-V8P250BW,SSD,M.2,250,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-980-PRO-Data-Sheet_Rev.2.1_10129504060695.pdf
+Samsung,980 PRO 250GB,MZ-V8P250B/AM,SSD,M.2,250,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-980-PRO-Data-Sheet_Rev.2.1_10129504060695.pdf
+Samsung,980 PRO 500GB,MZ-V8P500BW,SSD,M.2,500,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-980-PRO-Data-Sheet_Rev.2.1_10129504060695.pdf
+Samsung,980 PRO 500GB,MZ-V8P500B/AM,SSD,M.2,500,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-980-PRO-Data-Sheet_Rev.2.1_10129504060695.pdf
+Samsung,980 PRO 1TB,MZ-V8P1T0BW,SSD,M.2,1000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-980-PRO-Data-Sheet_Rev.2.1_10129504060695.pdf
+Samsung,980 PRO 1TB,MZ-V8P1T0B/AM,SSD,M.2,1000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-980-PRO-Data-Sheet_Rev.2.1_10129504060695.pdf
+Samsung,980 PRO 2TB,MZ-V8P2T0BW,SSD,M.2,2000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-980-PRO-Data-Sheet_Rev.2.1_10129504060695.pdf
+Samsung,980 PRO 2TB,MZ-V8P2T0B/AM,SSD,M.2,2000,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-980-PRO-Data-Sheet_Rev.2.1_10129504060695.pdf
+Samsung,980 PRO 1TB with Heatsink,MZ-V8P1T0CW,SSD,M.2,1000,https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_980_pro_with_heatsink_datasheet_rev_2.0_10129696069825.pdf
+Samsung,990 EVO 1TB,MZ-V9E1T0BW,SSD,M.2,1000,https://download.semiconductor.samsung.com/resources/brochure/990_evo_brochure_web.pdf
+Samsung,980 PRO 2TB with Heatsink,MZ-V8P2T0CW,SSD,M.2,2000,https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_980_pro_with_heatsink_datasheet_rev_2.0_10129696069825.pdf
+Samsung,990 EVO 2TB,MZ-V9E2T0BW,SSD,M.2,2000,https://download.semiconductor.samsung.com/resources/brochure/990_evo_brochure_web.pdf
+Samsung,970 EVO 250GB,MZ-V7E250BW,SSD,M.2,250,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-970-EVO-Data-Sheet_Rev.1.0.pdf
+Samsung,970 EVO 500GB,MZ-V7E500BW,SSD,M.2,500,https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-970-EVO-Data-Sheet_Rev.1.0.pdf
+Samsung,970 EVO Plus 250GB,MZ-V7S250B/AM,SSD,M.2,250,https://image-us.samsung.com/SamsungUS/samsungbusiness/pdfs/SSD-970EVOPLUSDSHT-JUN19T-Final-6-27-19.pdf
+Samsung,970 EVO Plus 500GB,MZ-V7S500B/AM,SSD,M.2,500,https://image-us.samsung.com/SamsungUS/samsungbusiness/pdfs/SSD-970EVOPLUSDSHT-JUN19T-Final-6-27-19.pdf
+Samsung,970 EVO Plus 1TB,MZ-V7S1T0B/AM,SSD,M.2,1000,https://image-us.samsung.com/SamsungUS/samsungbusiness/pdfs/SSD-970EVOPLUSDSHT-JUN19T-Final-6-27-19.pdf
+Samsung,970 EVO Plus 2TB,MZ-V7S2T0B/AM,SSD,M.2,2000,https://image-us.samsung.com/SamsungUS/samsungbusiness/pdfs/SSD-970EVOPLUSDSHT-JUN19T-Final-6-27-19.pdf
+Samsung,860 QVO 1TB,MZ-76Q1T0BW,SSD,SATA,1000,https://media.bechtle.com/asrc/180712/1c4b3d4ee288fc9434f5175bf56070570/c3/-/dbbc3fe6d1e845b4a56e4da0099f0d77/samsung-860-qvo-2-tb-ssd-datenblatt-1
+Samsung,860 QVO 2TB,MZ-76Q2T0BW,SSD,SATA,2000,https://media.bechtle.com/asrc/180712/1c4b3d4ee288fc9434f5175bf56070570/c3/-/dbbc3fe6d1e845b4a56e4da0099f0d77/samsung-860-qvo-2-tb-ssd-datenblatt-1
+Samsung,860 QVO 4TB,MZ-76Q4T0BW,SSD,SATA,4000,https://media.bechtle.com/asrc/180712/1c4b3d4ee288fc9434f5175bf56070570/c3/-/dbbc3fe6d1e845b4a56e4da0099f0d77/samsung-860-qvo-2-tb-ssd-datenblatt-1
+Kingston,A400 120GB,SA400S37/120G,SSD,SATA,120,https://www.kingston.com/datasheets/SA400S37_us.pdf
+Kingston,A400 240GB,SA400S37/240G,SSD,SATA,240,https://www.kingston.com/datasheets/SA400S37_us.pdf
+Kingston,A400 480GB,SA400S37/480G,SSD,SATA,480,https://www.kingston.com/datasheets/SA400S37_us.pdf
+Kingston,A400 960GB,SA400S37/960G,SSD,SATA,960,https://www.kingston.com/datasheets/SA400S37_us.pdf
+Kingston,A400 240GB,SA400M8/240G,SSD,M.2 SATA,240,https://www.kingston.com/datasheets/SA400S37_us.pdf
+Kingston,A400 480GB,SA400M8/480G,SSD,M.2 SATA,480,https://www.kingston.com/datasheets/SA400S37_us.pdf
+Kingston,A2000 250GB,SA2000M8/250G,SSD,M.2,250,https://www.kingston.com/datasheets/SA2000_us.pdf
+Kingston,A2000 500GB,SA2000M8/500G,SSD,M.2,500,https://www.kingston.com/datasheets/SA2000_us.pdf
+Kingston,A2000 1TB,SA2000M8/1000G,SSD,M.2,1000,https://www.kingston.com/datasheets/SA2000_us.pdf
+Kingston,NV1 250GB,SNVS/250G,SSD,M.2,250,https://www.kingston.com/datasheets/SNVS_us.pdf
+Kingston,NV1 500GB,SNVS/500G,SSD,M.2,500,https://www.kingston.com/datasheets/SNVS_us.pdf
+Kingston,NV1 1TB,SNVS/1000G,SSD,M.2,1000,https://www.kingston.com/datasheets/SNVS_us.pdf
+Kingston,NV1 2TB,SNVS/2000G,SSD,M.2,2000,https://www.kingston.com/datasheets/SNVS_us.pdf
+Kingston,NV2 250GB,SNV2S/250G,SSD,M.2,250,https://www.kingston.com/datasheets/SNV2S_us.pdf
+Kingston,NV2 500GB,SNV2S/500G,SSD,M.2,500,https://www.kingston.com/datasheets/SNV2S_us.pdf
+Kingston,NV2 1TB,SNV2S/1000G,SSD,M.2,1000,https://www.kingston.com/datasheets/SNV2S_us.pdf
+Kingston,NV2 2TB,SNV2S/2000G,SSD,M.2,2000,https://www.kingston.com/datasheets/SNV2S_us.pdf
+Kingston,NV2 4TB,SNV2S/4000G,SSD,M.2,4000,https://www.kingston.com/datasheets/SNV2S_us.pdf
+Kingston,KC3000 512GB,SKC3000S/512G,SSD,M.2,512,https://www.kingston.com/datasheets/KC3000_us.pdf
+Kingston,KC3000 1024GB,SKC3000S/1024G,SSD,M.2,1024,https://www.kingston.com/datasheets/KC3000_us.pdf
+Kingston,KC3000 2048GB,SKC3000D/2048G,SSD,M.2,2048,https://www.kingston.com/datasheets/KC3000_us.pdf
+Kingston,KC3000 4096GB,SKC3000D/4096G,SSD,M.2,4096,https://www.kingston.com/datasheets/KC3000_us.pdf
+Kingston,FURY Renegade 1TB with Heatsink,SFYRSK/1000G,SSD,M.2,1000,https://www.kingston.com/datasheets/SFYR_us.pdf
+Kingston,FURY Renegade 2TB with Heatsink,SFYRDK/2000G,SSD,M.2,2000,https://www.kingston.com/datasheets/SFYR_us.pdf
+Kingston,FURY Renegade 4TB with Heatsink,SFYRDK/4000G,SSD,M.2,4000,https://www.kingston.com/datasheets/SFYR_us.pdf
+WD,Gold 26TB,WD261KRYZ,HDD,SATA,26000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 24TB,WD242KRYZ,HDD,SATA,24000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 24TB,WD241KRYZ,HDD,SATA,24000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 22TB,WD221KRYZ,HDD,SATA,22000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 20TB,WD203KRYZ,HDD,SATA,20000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 20TB,WD202KRYZ,HDD,SATA,20000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 18TB,WD181KRYZ,HDD,SATA,18000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 16TB,WD161KRYZ,HDD,SATA,16000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 14TB,WD142KRYZ,HDD,SATA,14000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 12TB,WD122KRYZ,HDD,SATA,12000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 12TB,WD121KRYZ,HDD,SATA,12000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 10TB,WD103KRYZ,HDD,SATA,10000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 10TB,WD102KRYZ,HDD,SATA,10000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 6TB,WD6004FRYZ,HDD,SATA,6000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 4TB,WD4004FRYZ,HDD,SATA,4000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 2TB,WD2005FBYZ,HDD,SATA,2000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Gold 1TB,WD1005FBYZ,HDD,SATA,1000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-gold/product-brief-wd-gold-hdd.pdf
+WD,Black 10TB,WD101FZBX,HDD,SATA,10000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-hdd/product-brief-western-digital-wd-black-pc-hdd.pdf
+WD,Black 8TB,WD8002FZBX,HDD,SATA,8000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-hdd/product-brief-western-digital-wd-black-pc-hdd.pdf
+WD,Black 8TB,WD8001FZBX,HDD,SATA,8000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-hdd/product-brief-western-digital-wd-black-pc-hdd.pdf
+WD,Black 8TB,WD8002FZWX,HDD,SATA,8000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-hdd/product-brief-western-digital-wd-black-pc-hdd.pdf
+WD,Black 6TB,WD6004FZBX,HDD,SATA,6000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-hdd/product-brief-western-digital-wd-black-pc-hdd.pdf
+WD,Black 6TB,WD6004FZWX,HDD,SATA,6000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-hdd/product-brief-western-digital-wd-black-pc-hdd.pdf
+WD,Black 6TB,WD6003FZBX,HDD,SATA,6000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-hdd/product-brief-western-digital-wd-black-pc-hdd.pdf
+WD,Black 4TB,WD4006FZBX,HDD,SATA,4000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-hdd/product-brief-western-digital-wd-black-pc-hdd.pdf
+WD,Black 4TB,WD4005FZBX,HDD,SATA,4000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-hdd/product-brief-western-digital-wd-black-pc-hdd.pdf
+WD,Black 2TB,WD2003FZEX,HDD,SATA,2000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-hdd/product-brief-western-digital-wd-black-pc-hdd.pdf
+WD,Black 1TB,WD1003FZEX,HDD,SATA,1000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-hdd/product-brief-western-digital-wd-black-pc-hdd.pdf
+WD,Black 500GB,WD5003AZEX,HDD,SATA,500,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-hdd/product-brief-western-digital-wd-black-pc-hdd.pdf
+WD,Black 6TB,WD6001FZWX,HDD,SATA,6000,https://cdn.shopify.com/s/files/1/0668/9431/files/WDBlackSpecSheet.pdf
+WD,Black 5TB,WD5001FZWX,HDD,SATA,5000,https://cdn.shopify.com/s/files/1/0668/9431/files/WDBlackSpecSheet.pdf
+WD,Black 4TB,WD4003FZEX,HDD,SATA,4000,https://cdn.shopify.com/s/files/1/0668/9431/files/WDBlackSpecSheet.pdf
+WD,Black 3TB,WD3003FZEX,HDD,SATA,3000,https://cdn.shopify.com/s/files/1/0668/9431/files/WDBlackSpecSheet.pdf
+WD,Black Mobile 750GB,WD7500BPKX,HDD,SATA,750,https://docs.rs-online.com/8c66/0900766b816b82a8.pdf
+WD,Black Mobile 500GB,WD5000LPLX,HDD,SATA,500,https://docs.rs-online.com/8c66/0900766b816b82a8.pdf
+WD,Black Mobile 500GB,WD5000BPKX,HDD,SATA,500,https://docs.rs-online.com/8c66/0900766b816b82a8.pdf
+WD,Blue 6TB,WD60EZRZ,HDD,SATA,6000,https://docs.rs-online.com/e4d9/0900766b816b81a7.pdf
+WD,Blue 4TB,WD40EZRZ,HDD,SATA,4000,https://docs.rs-online.com/e4d9/0900766b816b81a7.pdf
+WD,Blue 3TB,WD30EZRZ,HDD,SATA,3000,https://docs.rs-online.com/e4d9/0900766b816b81a7.pdf
+WD,Blue 2TB,WD20EZRZ,HDD,SATA,2000,https://docs.rs-online.com/e4d9/0900766b816b81a7.pdf
+WD,Blue 12TB,WD120EAGZ,HDD,SATA,12000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 10TB,WD100EAGZ,HDD,SATA,10000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 8TB,WD80EAZZ,HDD,SATA,8000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 8TB,WD80EAAZ,HDD,SATA,8000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 6TB,WD60EZAX,HDD,SATA,6000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 6TB,WD60EZAZ,HDD,SATA,6000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 4TB,WD40EZAX,HDD,SATA,4000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 4TB,WD40EZAZ,HDD,SATA,4000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 3TB,WD30EZAX,HDD,SATA,3000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 3TB,WD30EZAZ,HDD,SATA,3000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 2TB,WD20EARZ,HDD,SATA,2000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 2TB,WD20EZBX,HDD,SATA,2000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 2TB,WD20EZAZ,HDD,SATA,2000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 1TB,WD10EARZ,HDD,SATA,1000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 1TB,WD10EZRZ,HDD,SATA,1000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 1TB,WD10EZEX,HDD,SATA,1000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 500GB,WD5000AZRZ,HDD,SATA,500,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Blue 500GB,WD5000AZLX,HDD,SATA,500,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf
+WD,Red Plus 14TB,WD140EFGX,HDD,SATA,14000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Red Plus 14TB,WD140EFFX,HDD,SATA,14000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Red Plus 12TB,WD120EFBX,HDD,SATA,12000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Red Plus 12TB,WD120EFAX,HDD,SATA,12000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Red Plus 10TB,WD101EFBX,HDD,SATA,10000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Red Plus 10TB,WD101EFAX,HDD,SATA,10000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Red Plus 8TB,WD80EFBX,HDD,SATA,8000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Red Plus 8TB,WD80EFAX,HDD,SATA,8000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Red Plus 8TB,WD80EFZX,HDD,SATA,8000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Red Plus 8TB,WD80EFZZ,HDD,SATA,8000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Red Plus 6TB,WD60EFZX,HDD,SATA,6000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Red Plus 4TB,WD40EFZX,HDD,SATA,4000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Red Plus 3TB,WD30EFZX,HDD,SATA,3000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Red Plus 2TB,WD20EFZX,HDD,SATA,2000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Red Plus 1TB,WD10EFRX,HDD,SATA,1000,https://docs.rs-online.com/7f5c/A700000009425748.pdf
+WD,Purple 6TB,WD60PURX,HDD,SATA,6000,https://www.cclonline.com/content/images/pdf/WDP-NOV15.pdf
+WD,Purple 5TB,WD50PURX,HDD,SATA,5000,https://www.cclonline.com/content/images/pdf/WDP-NOV15.pdf
+WD,Purple 4TB,WD40PURX,HDD,SATA,4000,https://www.cclonline.com/content/images/pdf/WDP-NOV15.pdf
+WD,Purple 3TB,WD30PURX,HDD,SATA,3000,https://www.cclonline.com/content/images/pdf/WDP-NOV15.pdf
+WD,Purple 2TB,WD20PURX,HDD,SATA,2000,https://www.cclonline.com/content/images/pdf/WDP-NOV15.pdf
+WD,Purple 1TB,WD10PURX,HDD,SATA,1000,https://www.cclonline.com/content/images/pdf/WDP-NOV15.pdf
+WD,Purple 500GB,WD05PURX,HDD,SATA,500,https://www.cclonline.com/content/images/pdf/WDP-NOV15.pdf
+WD,Purple Pro 26TB,WD260PURP,HDD,SATA,26000,https://www.guillevin.com/cdn/shop/files/Technical-Specs-Detail-fa00232b-93bd-406b-a3a8-3e3e2a46e5d7.pdf
+WD,Purple Pro 24TB,WD241PURP,HDD,SATA,24000,https://www.guillevin.com/cdn/shop/files/Technical-Specs-Detail-fa00232b-93bd-406b-a3a8-3e3e2a46e5d7.pdf
+WD,Purple Pro 22TB,WD221PURP,HDD,SATA,22000,https://www.guillevin.com/cdn/shop/files/Technical-Specs-Detail-fa00232b-93bd-406b-a3a8-3e3e2a46e5d7.pdf
+WD,Purple Pro 18TB,WD181PURP,HDD,SATA,18000,https://www.guillevin.com/cdn/shop/files/Technical-Specs-Detail-fa00232b-93bd-406b-a3a8-3e3e2a46e5d7.pdf
+WD,Purple Pro 14TB,WD142PURP,HDD,SATA,14000,https://www.guillevin.com/cdn/shop/files/Technical-Specs-Detail-fa00232b-93bd-406b-a3a8-3e3e2a46e5d7.pdf
+WD,Purple Pro 12TB,WD122PURP,HDD,SATA,12000,https://www.guillevin.com/cdn/shop/files/Technical-Specs-Detail-fa00232b-93bd-406b-a3a8-3e3e2a46e5d7.pdf
+WD,Purple Pro 10TB,WD102PURP,HDD,SATA,10000,https://www.guillevin.com/cdn/shop/files/Technical-Specs-Detail-fa00232b-93bd-406b-a3a8-3e3e2a46e5d7.pdf
+WD,Purple Pro 8TB,WD8002PURP,HDD,SATA,8000,https://www.guillevin.com/cdn/shop/files/Technical-Specs-Detail-fa00232b-93bd-406b-a3a8-3e3e2a46e5d7.pdf
+WD,Ultrastar DC HC580 24TB,WUH722424ALE6L1,HDD,SATA,24000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/data-center-drives/ultrastar-dc-hc500-series/data-sheet-ultrastar-dc-hc580.pdf
+WD,Ultrastar DC HC580 24TB,WUH722424ALE6L4,HDD,SATA,24000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/data-center-drives/ultrastar-dc-hc500-series/data-sheet-ultrastar-dc-hc580.pdf
+WD,Ultrastar DC HC580 22TB,WUH722422ALE6L1,HDD,SATA,22000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/data-center-drives/ultrastar-dc-hc500-series/data-sheet-ultrastar-dc-hc580.pdf
+WD,Ultrastar DC HC580 22TB,WUH722422ALE6L4,HDD,SATA,22000,https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/data-center-drives/ultrastar-dc-hc500-series/data-sheet-ultrastar-dc-hc580.pdf
+WD,Green 120GB,WDS120G2G0A,SSD,SATA,120,https://ie.insight.com/content/dam/insight-web/en_GB/shop/wd/internal/wd-green/product-brief-wd-green-ssd.pdf
+WD,Green 240GB,WDS240G2G0A,SSD,SATA,240,https://ie.insight.com/content/dam/insight-web/en_GB/shop/wd/internal/wd-green/product-brief-wd-green-ssd.pdf
+WD,Green 480GB,WDS480G2G0A,SSD,SATA,480,https://ie.insight.com/content/dam/insight-web/en_GB/shop/wd/internal/wd-green/product-brief-wd-green-ssd.pdf
+WD,Green 1TB,WDS100T2G0A,SSD,SATA,1000,https://ie.insight.com/content/dam/insight-web/en_GB/shop/wd/internal/wd-green/product-brief-wd-green-ssd.pdf
+WD,Green 2TB,WDS200T2G0A,SSD,SATA,2000,https://ie.insight.com/content/dam/insight-web/en_GB/shop/wd/internal/wd-green/product-brief-wd-green-ssd.pdf
+WD,Green 120GB,WDS120G2G0B,SSD,M.2 SATA,120,https://ie.insight.com/content/dam/insight-web/en_GB/shop/wd/internal/wd-green/product-brief-wd-green-ssd.pdf
+WD,Green 240GB,WDS240G2G0B,SSD,M.2 SATA,240,https://ie.insight.com/content/dam/insight-web/en_GB/shop/wd/internal/wd-green/product-brief-wd-green-ssd.pdf
+WD,Green 480GB,WDS480G2G0B,SSD,M.2 SATA,480,https://ie.insight.com/content/dam/insight-web/en_GB/shop/wd/internal/wd-green/product-brief-wd-green-ssd.pdf
+WD,Blue 250GB,WDS250G1B0A,SSD,SATA,250,https://www.disctech.com/Western-Digital-WDS250G1B0A-250GB-SATA-Solid-State-Drive https://pcbuilder.net/component-details/storage/western-digital-wds250g1b0a/
+WD,Blue 500GB,WDS500G1B0A,SSD,SATA,500,https://www.disctech.com/Western-Digital-WDS500G1B0A-500GB-SATA-Solid-State-Drive https://pcbuilder.net/component-details/storage/western-digital-wds500g1b0a/
+WD,Blue 500GB,WDS500G1B0B,SSD,M.2 SATA,500,https://www.disctech.com/Western-Digital-WDS500G1B0B-500GB-SATA-Solid-State-Drive https://pcbuilder.net/component-details/storage/western-digital-wds500g1b0b/
+WD,Blue 250GB,WDS250G2B0A,SSD,SATA,250,https://core-electronics.com.au/attachments/uploads/wd-blue-datasheet.pdf
+WD,Blue 500GB,WDS500G2B0A,SSD,SATA,500,https://core-electronics.com.au/attachments/uploads/wd-blue-datasheet.pdf
+WD,Blue 1TB,WDS100T2B0A,SSD,SATA,1000,https://core-electronics.com.au/attachments/uploads/wd-blue-datasheet.pdf
+WD,Blue 2TB,WDS200T2B0A,SSD,SATA,2000,https://core-electronics.com.au/attachments/uploads/wd-blue-datasheet.pdf
+WD,Blue 4TB,WDS400T2B0A,SSD,SATA,4000,https://core-electronics.com.au/attachments/uploads/wd-blue-datasheet.pdf
+WD,Blue 250GB,WDS250G2B0B,SSD,M.2 SATA,250,https://core-electronics.com.au/attachments/uploads/wd-blue-datasheet.pdf
+WD,Blue 500GB,WDS500G2B0B,SSD,M.2 SATA,500,https://core-electronics.com.au/attachments/uploads/wd-blue-datasheet.pdf
+WD,Blue 1TB,WDS100T2B0B,SSD,M.2 SATA,1000,https://core-electronics.com.au/attachments/uploads/wd-blue-datasheet.pdf
+WD,Blue 2TB,WDS200T2B0B,SSD,M.2 SATA,2000,https://core-electronics.com.au/attachments/uploads/wd-blue-datasheet.pdf
+WD,Blue SN570 250GB,WDS250G3B0C,SSD,M.2,250,https://docs.rs-online.com/4aba/A700000009426168.pdf
+WD,Blue SN570 500GB,WDS500G3B0C,SSD,M.2,500,https://docs.rs-online.com/4aba/A700000009426168.pdf
+WD,Blue SN570 1TB,WDS100T3B0C,SSD,M.2,1000,https://docs.rs-online.com/4aba/A700000009426168.pdf
+WD,Blue SN570 2TB,WDS200T3B0C,SSD,M.2,2000,https://docs.rs-online.com/4aba/A700000009426168.pdf
+WD,Black SN7100 500GB,WDS500G4X0E,SSD,M.2,500,https://content.etilize.com/Additional-pdf1/1083483508.pdf
+WD,Black SN7100 1TB,WDS100T4X0E,SSD,M.2,1000,https://content.etilize.com/Additional-pdf1/1083483508.pdf
+WD,Black SN7100 2TB,WDS200T4X0E,SSD,M.2,2000,https://content.etilize.com/Additional-pdf1/1083483508.pdf
+WD,Black SN7100 4TB,WDS400T4X0E,SSD,M.2,4000,https://www.regard.ru/api/site/files/goodspdf/download/14464
+Seagate,Exos X18 18TB,ST18000NM000J,HDD,SATA,18000,https://www.seagate.com/files/www-content/datasheets/pdfs/exos-x18-channel-DS2045-4-2106GB-en_AS.pdf
+Seagate,Exos X18 18TB SED,ST18000NM001J,HDD,SATA,18000,https://www.seagate.com/files/www-content/datasheets/pdfs/exos-x18-channel-DS2045-4-2106GB-en_AS.pdf
+Seagate,Exos X18 16TB,ST16000NM000J,HDD,SATA,16000,https://www.seagate.com/files/www-content/datasheets/pdfs/exos-x18-channel-DS2045-4-2106GB-en_AS.pdf
+Seagate,Exos X18 16TB SED,ST16000NM001J,HDD,SATA,16000,https://www.seagate.com/files/www-content/datasheets/pdfs/exos-x18-channel-DS2045-4-2106GB-en_AS.pdf
+Seagate,Exos X18 14TB,ST14000NM000J,HDD,SATA,14000,https://www.seagate.com/files/www-content/datasheets/pdfs/exos-x18-channel-DS2045-4-2106GB-en_AS.pdf
+Seagate,Exos X18 14TB SED,ST14000NM001J,HDD,SATA,14000,https://www.seagate.com/files/www-content/datasheets/pdfs/exos-x18-channel-DS2045-4-2106GB-en_AS.pdf
+Seagate,Exos X18 12TB,ST12000NM000J,HDD,SATA,12000,https://www.seagate.com/files/www-content/datasheets/pdfs/exos-x18-channel-DS2045-4-2106GB-en_AS.pdf
+Seagate,Exos X18 12TB SED,ST12000NM001J,HDD,SATA,12000,https://www.seagate.com/files/www-content/datasheets/pdfs/exos-x18-channel-DS2045-4-2106GB-en_AS.pdf
+Seagate,Exos X18 10TB,ST10000NM018G,HDD,SATA,10000,https://www.seagate.com/files/www-content/datasheets/pdfs/exos-x18-channel-DS2045-4-2106GB-en_AS.pdf
+Seagate,Exos X18 10TB SED,ST10000NM020G,HDD,SATA,10000,https://www.seagate.com/files/www-content/datasheets/pdfs/exos-x18-channel-DS2045-4-2106GB-en_AS.pdf
+Seagate,Exos X16 16TB,ST16000NM001G,HDD,SATA,16000,https://storage.mtender.gov.md/get/1895ebc7-0e53-4f75-926b-81a7a5ca0f50-1579594884475
+Seagate,Exos X16 16TB SED,ST16000NM003G,HDD,SATA,16000,https://storage.mtender.gov.md/get/1895ebc7-0e53-4f75-926b-81a7a5ca0f50-1579594884475
+Seagate,Exos X16 14TB,ST14000NM001G,HDD,SATA,14000,https://storage.mtender.gov.md/get/1895ebc7-0e53-4f75-926b-81a7a5ca0f50-1579594884475
+Seagate,Exos X16 14TB SED,ST14000NM003G,HDD,SATA,14000,https://storage.mtender.gov.md/get/1895ebc7-0e53-4f75-926b-81a7a5ca0f50-1579594884475
+Seagate,Exos X16 12TB,ST12000NM001G,HDD,SATA,12000,https://storage.mtender.gov.md/get/1895ebc7-0e53-4f75-926b-81a7a5ca0f50-1579594884475
+Seagate,Exos X16 12TB SED,ST12000NM003G,HDD,SATA,12000,https://storage.mtender.gov.md/get/1895ebc7-0e53-4f75-926b-81a7a5ca0f50-1579594884475
+Seagate,Exos X16 10TB,ST10000NM001G,HDD,SATA,10000,https://storage.mtender.gov.md/get/1895ebc7-0e53-4f75-926b-81a7a5ca0f50-1579594884475
+Seagate,Exos X16 10TB SED,ST10000NM003G,HDD,SATA,10000,https://storage.mtender.gov.md/get/1895ebc7-0e53-4f75-926b-81a7a5ca0f50-1579594884475
+Seagate,BarraCuda 8TB,ST8000DM004,HDD,SATA,8000,https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-12-1908US-en_CA.pdf
+Seagate,BarraCuda 6TB,ST6000DM003,HDD,SATA,6000,https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-12-1908US-en_CA.pdf
+Seagate,BarraCuda 4TB,ST4000DM004,HDD,SATA,4000,https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-12-1908US-en_CA.pdf
+Seagate,BarraCuda 3TB,ST3000DM007,HDD,SATA,3000,https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-12-1908US-en_CA.pdf
+Seagate,BarraCuda 2TB,ST2000DM005,HDD,SATA,2000,https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-12-1908US-en_CA.pdf
+Seagate,BarraCuda 2TB,ST2000DM008,HDD,SATA,2000,https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-12-1908US-en_CA.pdf
+Seagate,BarraCuda 2TB,ST2000DM006,HDD,SATA,2000,https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-12-1908US-en_CA.pdf
+Seagate,BarraCuda 1TB,ST1000DM010,HDD,SATA,1000,https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-12-1908US-en_CA.pdf
+Seagate,BarraCuda 500GB,ST500DM009,HDD,SATA,500,https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-12-1908US-en_CA.pdf
+Seagate,BarraCuda 24TB,ST24000DM001,HDD,SATA,24000,https://www.seagate.com/content/dam/seagate/en_em/content-fragments/products/datasheets/barracuda-3-5-hdd/barracuda-3-5-hdd-DS17-2-2603US-en_EM.pdf
+Seagate,BarraCuda 20TB,ST20000DM001,HDD,SATA,20000,https://www.seagate.com/content/dam/seagate/en_em/content-fragments/products/datasheets/barracuda-3-5-hdd/barracuda-3-5-hdd-DS17-2-2603US-en_EM.pdf
+Seagate,BarraCuda 16TB,ST16000DM001,HDD,SATA,16000,https://www.seagate.com/content/dam/seagate/en_em/content-fragments/products/datasheets/barracuda-3-5-hdd/barracuda-3-5-hdd-DS17-2-2603US-en_EM.pdf
+Seagate,BarraCuda 12TB,ST12000DM003,HDD,SATA,12000,https://www.seagate.com/content/dam/seagate/en_em/content-fragments/products/datasheets/barracuda-3-5-hdd/barracuda-3-5-hdd-DS17-2-2603US-en_EM.pdf
+Seagate,SkyHawk AI 32TB,ST32000VE000,HDD,SATA,32000,https://www.seagate.com/content/dam/seagate/en_as/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-16C-2509US-en_AS.pdf
+Seagate,SkyHawk AI 20TB,ST20000VE004,HDD,SATA,20000,https://www.seagate.com/content/dam/seagate/en_as/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-16C-2509US-en_AS.pdf
+Seagate,SkyHawk AI 16TB,ST16000VE005,HDD,SATA,16000,https://www.seagate.com/content/dam/seagate/en_as/content-fragments/products/datasheets/skyhawk-ai/skyhawk-ai-DS1960-16C-2509US-en_AS.pdf
+Toshiba,DT01ACA 3TB,DT01ACA300,HDD,SATA,3000,https://www.storagereview.com/news/toshiba-announces-terabyte-per-platter-3-5-inch-dt01aca-desktop-hdds https://www.buildcores.com/products/Storage/k7u6ufj28/Toshiba-DT01ACA300-3TB-3.5%22-HDD-7200RPM-SATA-6.0-Gb-s
+Toshiba,DT01ACA 2TB,DT01ACA200,HDD,SATA,2000,https://www.storagereview.com/news/toshiba-announces-terabyte-per-platter-3-5-inch-dt01aca-desktop-hdds https://www.buildcores.com/products/Storage/6wghfltuw/Toshiba-DT01ACA200-2TB-HDD-7200RPM-3.5%22-SATA-6.0-Gb-s-Internal
+Toshiba,DT01ACA 1TB,DT01ACA100,HDD,SATA,1000,https://www.storagereview.com/news/toshiba-announces-terabyte-per-platter-3-5-inch-dt01aca-desktop-hdds https://www.buildcores.com/products/Storage/6smdco0uj/Toshiba-DT01ACA100-1TB-HDD-3.5%22-7200RPM-SATA
+Toshiba,DT01ACA 500GB,DT01ACA050,HDD,SATA,500,https://www.storagereview.com/news/toshiba-announces-terabyte-per-platter-3-5-inch-dt01aca-desktop-hdds https://www.buildcores.com/products/Storage/kwdrir6ld/Toshiba-DT01ACA050-500GB-HDD-3.5%22-7200RPM-SATA-6.0-Gb-s-Internal
+Lexar,NM790 512GB,LNM790X512G-RNNNG,SSD,M.2,512,https://gzhls.at/blob/ldb/6/e/e/c/1dde46563862d1edacb1ea8b8ca5a0da21c6.pdf
+Lexar,NM790 512GB,LNM790X512G-RNNNU,SSD,M.2,512,https://gzhls.at/blob/ldb/6/e/e/c/1dde46563862d1edacb1ea8b8ca5a0da21c6.pdf
+Lexar,NM790 1TB,LNM790X001T-RNNNG,SSD,M.2,1000,https://gzhls.at/blob/ldb/6/e/e/c/1dde46563862d1edacb1ea8b8ca5a0da21c6.pdf
+Lexar,NM790 1TB,LNM790X001T-RNNNU,SSD,M.2,1000,https://gzhls.at/blob/ldb/6/e/e/c/1dde46563862d1edacb1ea8b8ca5a0da21c6.pdf
+Lexar,NM790 2TB,LNM790X002T-RNNNG,SSD,M.2,2000,https://gzhls.at/blob/ldb/6/e/e/c/1dde46563862d1edacb1ea8b8ca5a0da21c6.pdf
+Lexar,NM790 2TB,LNM790X002T-RNNNU,SSD,M.2,2000,https://gzhls.at/blob/ldb/6/e/e/c/1dde46563862d1edacb1ea8b8ca5a0da21c6.pdf
+Lexar,NM790 4TB,LNM790X004T-RNNNG,SSD,M.2,4000,https://gzhls.at/blob/ldb/6/e/e/c/1dde46563862d1edacb1ea8b8ca5a0da21c6.pdf
+Lexar,NM790 4TB,LNM790X004T-RNNNU,SSD,M.2,4000,https://gzhls.at/blob/ldb/6/e/e/c/1dde46563862d1edacb1ea8b8ca5a0da21c6.pdf
+Lexar,NM790 8TB,LNM790X008T-RNNNU,SSD,M.2,8000,https://americas.lexar.com/product/lexar-nm790-m-2-2280-pcie-gen-4x4-nvme-ssd/
+Lexar,NM620 512GB,LNM620X512G-RNNNU,SSD,M.2,512,https://americas.lexar.com/product/lexar-nm620-m-2-2280-nvme-ssd/
+Lexar,NM620 512GB,LNM620X512G-HNNNU,SSD,M.2,512,https://americas.lexar.com/product/lexar-nm620-m-2-2280-nvme-ssd/
+Lexar,NM620 1TB,LNM620X001T-RNNNU,SSD,M.2,1000,https://americas.lexar.com/product/lexar-nm620-m-2-2280-nvme-ssd/
+Lexar,NM620 1TB,LNM620X001T-HNNNU,SSD,M.2,1000,https://americas.lexar.com/product/lexar-nm620-m-2-2280-nvme-ssd/
+Lexar,NM620 2TB,LNM620X002T-RNNNU,SSD,M.2,2000,https://americas.lexar.com/product/lexar-nm620-m-2-2280-nvme-ssd/
+Lexar,NM620 2TB,LNM620X002T-HNNNU,SSD,M.2,2000,https://americas.lexar.com/product/lexar-nm620-m-2-2280-nvme-ssd/
+Lexar,NQ780 1TB,LNQ780X001T-RNNNG,SSD,M.2,1000,https://www.1foteam.com/ressources/site/document/product/presentation-de-la-gamme-pour-lexar-nq780-1to_14675.pdf
+Lexar,NQ780 1TB,LNQ780X001T-RNNNU,SSD,M.2,1000,https://www.1foteam.com/ressources/site/document/product/presentation-de-la-gamme-pour-lexar-nq780-1to_14675.pdf
+Lexar,NQ780 2TB,LNQ780X002T-RNNNG,SSD,M.2,2000,https://www.1foteam.com/ressources/site/document/product/presentation-de-la-gamme-pour-lexar-nq780-1to_14675.pdf
+Lexar,NQ780 2TB,LNQ780X002T-RNNNU,SSD,M.2,2000,https://www.1foteam.com/ressources/site/document/product/presentation-de-la-gamme-pour-lexar-nq780-1to_14675.pdf
+Lexar,NQ780 4TB,LNQ780X004T-RNNNG,SSD,M.2,4000,https://www.1foteam.com/ressources/site/document/product/presentation-de-la-gamme-pour-lexar-nq780-1to_14675.pdf
+Lexar,NQ780 4TB,LNQ780X004T-RNNNU,SSD,M.2,4000,https://www.1foteam.com/ressources/site/document/product/presentation-de-la-gamme-pour-lexar-nq780-1to_14675.pdf
+Lexar,NQ780 2TB,LNQ780X002T-HNNNU,SSD,M.2,2000,https://americas.lexar.com/product/lexar-nq780-m-2-2280-pcie-gen-4x4-nvme-ssd/
+Lexar,NQ780 4TB,LNQ780X004T-HNNNU,SSD,M.2,4000,https://americas.lexar.com/product/lexar-nq780-m-2-2280-pcie-gen-4x4-nvme-ssd/
+Lexar,NQ790 512GB,LNQ790X512G-RNNNG,SSD,M.2,512,https://americas.lexar.com/product/lexar-nq790-pcie-4-0-ssd/
+Lexar,NQ790 512GB,LNQ790X512G-RNNNU,SSD,M.2,512,https://americas.lexar.com/product/lexar-nq790-pcie-4-0-ssd/
+Lexar,NQ790 1TB,LNQ790X001T-RNNNG,SSD,M.2,1000,https://americas.lexar.com/product/lexar-nq790-pcie-4-0-ssd/
+Lexar,NQ790 1TB,LNQ790X001T-RNNNU,SSD,M.2,1000,https://americas.lexar.com/product/lexar-nq790-pcie-4-0-ssd/
+Lexar,NQ790 2TB,LNQ790X002T-RNNNG,SSD,M.2,2000,https://americas.lexar.com/product/lexar-nq790-pcie-4-0-ssd/
+Lexar,NQ790 2TB,LNQ790X002T-RNNNU,SSD,M.2,2000,https://americas.lexar.com/product/lexar-nq790-pcie-4-0-ssd/
+Lexar,NQ790 4TB,LNQ790X004T-RNNNG,SSD,M.2,4000,https://americas.lexar.com/product/lexar-nq790-pcie-4-0-ssd/
+Lexar,NQ790 4TB,LNQ790X004T-RNNNU,SSD,M.2,4000,https://americas.lexar.com/product/lexar-nq790-pcie-4-0-ssd/
+Lexar,Professional NM800 PRO 512GB,LNM800P512G-RNNNG,SSD,M.2,512,https://americas.lexar.com/product/lexar-professional-nm800pro-m-2-2280-pcie-gen4x4-nvme-ssd/
+Lexar,Professional NM800 PRO 1TB,LNM800P001T-RNNNG,SSD,M.2,1000,https://americas.lexar.com/product/lexar-professional-nm800pro-m-2-2280-pcie-gen4x4-nvme-ssd/
+Lexar,Professional NM800 PRO 2TB,LNM800P002T-RNNNG,SSD,M.2,2000,https://americas.lexar.com/product/lexar-professional-nm800pro-m-2-2280-pcie-gen4x4-nvme-ssd/
+Lexar,Professional NM800 PRO 512GB with Heatsink,LNM800P512G-RN8NG,SSD,M.2,512,https://americas.lexar.com/product/lexar-professional-nm800pro-with-heatsink-m-2-2280-pcie-gen4x4-nvme-ssd/
+Lexar,Professional NM800 PRO 1TB with Heatsink,LNM800P001T-RN8NG,SSD,M.2,1000,https://americas.lexar.com/product/lexar-professional-nm800pro-with-heatsink-m-2-2280-pcie-gen4x4-nvme-ssd/
+Lexar,Professional NM800 PRO 2TB with Heatsink,LNM800P002T-RN8NG,SSD,M.2,2000,https://americas.lexar.com/product/lexar-professional-nm800pro-with-heatsink-m-2-2280-pcie-gen4x4-nvme-ssd/
+Crucial,BX500 240GB,CT240BX500SSD1,SSD,SATA,240,https://www.simms.co.uk/PDFS/Products/SSD/crucial_bx500_datasheet.pdf
+Crucial,BX500 480GB,CT480BX500SSD1,SSD,SATA,480,https://www.simms.co.uk/PDFS/Products/SSD/crucial_bx500_datasheet.pdf
+Crucial,BX500 1TB,CT1000BX500SSD1,SSD,SATA,1000,https://www.simms.co.uk/PDFS/Products/SSD/crucial_bx500_datasheet.pdf
+Crucial,BX500 2TB,CT2000BX500SSD1,SSD,SATA,2000,https://www.simms.co.uk/PDFS/Products/SSD/crucial_bx500_datasheet.pdf
+Crucial,BX500 4TB,CT4000BX500SSD1,SSD,SATA,4000,https://www.simms.co.uk/PDFS/Products/SSD/crucial_bx500_datasheet.pdf
+Crucial,P3 Plus 500GB,CT500P3PSSD8,SSD,M.2,500,https://static.chipdip.ru/lib/218/DOC026218499.pdf
+Crucial,P3 Plus 1TB,CT1000P3PSSD8,SSD,M.2,1000,https://static.chipdip.ru/lib/218/DOC026218499.pdf
+Crucial,P3 Plus 2TB,CT2000P3PSSD8,SSD,M.2,2000,https://static.chipdip.ru/lib/218/DOC026218499.pdf
+Crucial,P3 Plus 4TB,CT4000P3PSSD8,SSD,M.2,4000,https://static.chipdip.ru/lib/218/DOC026218499.pdf
+Crucial,P3 500GB,CT500P3SSD8,SSD,M.2,500,https://pcbuilder.net/component-details/storage/crucial-ct500p3ssd8/ https://www.vuugo.com/product/crucial-p3-nvme-ct500p3ssd8/
+Crucial,P3 1TB,CT1000P3SSD8,SSD,M.2,1000,https://pcbuilder.net/component-details/storage/crucial-ct1000p3ssd8/ https://www.vuugo.com/product/crucial-p3-nvme-ct1000p3ssd8/
+Crucial,P3 2TB,CT2000P3SSD8,SSD,M.2,2000,https://pcbuilder.net/component-details/storage/crucial-ct2000p3ssd8/ https://www.vuugo.com/product/crucial-p3-nvme-ct2000p3ssd8/
+Crucial,P3 4TB,CT4000P3SSD8,SSD,M.2,4000,https://pcbuilder.net/component-details/storage/crucial-ct4000p3ssd8/ https://www.vuugo.com/product/crucial-p3-nvme-ct4000p3ssd8/
+Crucial,E100 480GB,CT480E100SSD8,SSD,M.2,480,https://simms.co.uk/news/product-launch-crucial-e100-nvme-ssd https://www.vuugo.com/product/crucial-e100-480gb-ct480e100ssd8/
+Crucial,E100 1TB,CT1000E100SSD8,SSD,M.2,1000,https://simms.co.uk/news/product-launch-crucial-e100-nvme-ssd https://www.cdw.com/product/crucial-e100-ssd-1-tb-pcie-4.0-x4-nvme/8481020
+Corsair,Force MP600 500GB,CSSD-F500GBMP600,SSD,M.2,500,https://www.corsair.com/us/en/p/data-storage/cssd-f500gbmp600/force-series-gen-4-pcie-mp600-500gb-nvme-m-2-ssd-cssd-f500gbmp600
+Corsair,Force MP600 1TB,CSSD-F1000GBMP600,SSD,M.2,1000,https://www.corsair.com/us/en/p/data-storage/cssd-f1000gbmp600/force-series-gen-4-pcie-mp600-1tb-nvme-m-2-ssd-cssd-f1000gbmp600
+Corsair,Force MP600 2TB,CSSD-F2000GBMP600,SSD,M.2,2000,https://www.corsair.com/us/en/p/data-storage/cssd-f2000gbmp600/force-series-gen-4-pcie-mp600-2tb-nvme-m-2-ssd-cssd-f2000gbmp600
+Corsair,Force Series MP510 240GB,CSSD-F240GBMP510,SSD,M.2,240,https://www.corsair.com/us/en/p/data-storage/cssd-f240gbmp510/force-series-mp510-240gb-m-2-ssd-cssd-f240gbmp510
+Corsair,Force Series MP510 480GB,CSSD-F480GBMP510,SSD,M.2,480,https://www.corsair.com/us/en/p/data-storage/cssd-f480gbmp510/force-series-mp510-480gb-m-2-ssd-cssd-f480gbmp510
+Corsair,Force Series MP510 960GB,CSSD-F960GBMP510,SSD,M.2,960,https://www.corsair.com/us/en/p/data-storage/cssd-f960gbmp510/force-series-mp510-960gb-m-2-ssd-cssd-f960gbmp510
+PNY,CS900 120GB,SSD7CS900-120-RB,SSD,SATA,120,https://www.pny.com/File%20Library/Support/PNY%20Products/Resource%20Center/Solid%20State%20Drives/PNY-Linecard-SSD.pdf
+PNY,CS900 240GB,SSD7CS900-240-RB,SSD,SATA,240,https://www.pny.com/File%20Library/Support/PNY%20Products/Resource%20Center/Solid%20State%20Drives/PNY-Linecard-SSD.pdf
+PNY,CS900 480GB,SSD7CS900-480-RB,SSD,SATA,480,https://www.pny.com/File%20Library/Support/PNY%20Products/Resource%20Center/Solid%20State%20Drives/PNY-Linecard-SSD.pdf
+PNY,CS900 960GB,SSD7CS900-960-RB,SSD,SATA,960,https://www.pny.com/File%20Library/Support/PNY%20Products/Resource%20Center/Solid%20State%20Drives/PNY-Linecard-SSD.pdf
+PNY,CS1311 120GB,SSD7CS1311-120-RB,SSD,SATA,120,https://www.pny.com/File%20Library/Support/PNY%20Products/Resource%20Center/Solid%20State%20Drives/PNY-Consumer-Performance-SSD-CS1311.pdf
+PNY,CS1311 240GB,SSD7CS1311-240-RB,SSD,SATA,240,https://www.pny.com/File%20Library/Support/PNY%20Products/Resource%20Center/Solid%20State%20Drives/PNY-Consumer-Performance-SSD-CS1311.pdf
+PNY,CS1311 480GB,SSD7CS1311-480-RB,SSD,SATA,480,https://www.pny.com/File%20Library/Support/PNY%20Products/Resource%20Center/Solid%20State%20Drives/PNY-Consumer-Performance-SSD-CS1311.pdf
+PNY,CS1311 960GB,SSD7CS1311-960-RB,SSD,SATA,960,https://www.pny.com/File%20Library/Support/PNY%20Products/Resource%20Center/Solid%20State%20Drives/PNY-Consumer-Performance-SSD-CS1311.pdf
+PNY,CS1311 2TB,SSD7CS1311-2TB-RB,SSD,SATA,2000,https://www.pny.com/File%20Library/Support/PNY%20Products/Resource%20Center/Solid%20State%20Drives/PNY-Consumer-Performance-SSD-CS1311.pdf
+ADATA,Legend 710 512GB,ALEG-710-512GCS,SSD,M.2,512,https://apicvaservices.grupocva.com/api/v2/pdf_service/descarga_ficha/10463036
+ADATA,Legend 710 1TB,ALEG-710-1TCS,SSD,M.2,1000,https://apicvaservices.grupocva.com/api/v2/pdf_service/descarga_ficha/10463036
+ADATA,Legend 710 2TB,ALEG-710-2TCS,SSD,M.2,2000,https://apicvaservices.grupocva.com/api/v2/pdf_service/descarga_ficha/10463036
+ADATA,Legend 800 500GB,ALEG-800-500GCS,SSD,M.2,500,https://inquirecontent2.ingrammicro.com/Manufacturer-Brochure/1081772445.pdf
+ADATA,Legend 800 1TB,ALEG-800-1000GCS,SSD,M.2,1000,https://inquirecontent2.ingrammicro.com/Manufacturer-Brochure/1081772445.pdf
+ADATA,Legend 800 2TB,ALEG-800-2000GCS,SSD,M.2,2000,https://inquirecontent2.ingrammicro.com/Manufacturer-Brochure/1081772445.pdf
+ADATA,Legend 960 1TB,ALEG-960-1TCS,SSD,M.2,1000,https://www.buildcores.com/products/Storage/c5jpq2qz4/ADATA-Legend-960-1TB-SSD-M.2-2280-PCIe-4.0-X4-NVMe https://pcbuilder.net/component-details/storage/adata-aleg-960-1tcs/
+ADATA,Legend 960 2TB,ALEG-960-2TCS,SSD,M.2,2000,https://www.buildcores.com/products/Storage/i1wzfgqh2/ADATA-Legend-960-2TB-M.2-2280-SSD-PCIe-4.0-X4-NVME https://pcbuilder.net/component-details/storage/adata-aleg-960-2tcs/
+ADATA,SU650 120GB,ASU650SS-120GT-R,SSD,SATA,120,https://inquirecontent2.ingrammicro.com/Additional-pdf1/1081772439.pdf
+ADATA,SU650 240GB,ASU650SS-240GT-R,SSD,SATA,240,https://inquirecontent2.ingrammicro.com/Additional-pdf1/1081772439.pdf
+ADATA,SU650 256GB,ASU650SS-256GT-R,SSD,SATA,256,https://inquirecontent2.ingrammicro.com/Additional-pdf1/1081772439.pdf
+ADATA,SU650 480GB,ASU650SS-480GT-R,SSD,SATA,480,https://inquirecontent2.ingrammicro.com/Additional-pdf1/1081772439.pdf
+ADATA,SU650 512GB,ASU650SS-512GT-R,SSD,SATA,512,https://inquirecontent2.ingrammicro.com/Additional-pdf1/1081772439.pdf
+ADATA,SU650 960GB,ASU650SS-960GT-R,SSD,SATA,960,https://inquirecontent2.ingrammicro.com/Additional-pdf1/1081772439.pdf
+ADATA,SU650 1TB,ASU650SS-1TT-R,SSD,SATA,1000,https://inquirecontent2.ingrammicro.com/Additional-pdf1/1081772439.pdf
+ADATA,SU650 120GB,ASU650SS-120GT-C,SSD,SATA,120,https://pdf.megekko.nl/00218680-specs.pdf
+ADATA,SU650 240GB,ASU650SS-240GT-C,SSD,SATA,240,https://pdf.megekko.nl/00218680-specs.pdf
+ADATA,SU650 480GB,ASU650SS-480GT-C,SSD,SATA,480,https://pdf.megekko.nl/00218680-specs.pdf
+ADATA,SU630 240GB,ASU630SS-240GQ-R,SSD,SATA,240,https://www.buildcores.com/products/Storage/ehhn54esq/ADATA-SU630-240GB-SSD-2.5%22-SATA https://pcbuilder.net/component-details/storage/adata-ultimate-su630-asu630ss-240gq-r/
+XPG,GAMMIX S70 BLADE 512GB,AGAMMIXS70B-512G-CS,SSD,M.2,512,https://regard.ru/api/site/files/goodspdf/download/844
+XPG,GAMMIX S70 BLADE 1TB,AGAMMIXS70B-1T-CS,SSD,M.2,1000,https://regard.ru/api/site/files/goodspdf/download/844
+XPG,GAMMIX S70 BLADE 2TB,AGAMMIXS70B-2T-CS,SSD,M.2,2000,https://regard.ru/api/site/files/goodspdf/download/844
+XPG,GAMMIX S70 BLADE 4TB,AGAMMIXS70B-4T-CS,SSD,M.2,4000,https://regard.ru/api/site/files/goodspdf/download/844
+XPG,GAMMIX S70 BLADE 8TB,AGAMMIXS70B-8000G-CS,SSD,M.2,8000,https://regard.ru/api/site/files/goodspdf/download/844
+XPG,GAMMIX S50 Lite 512GB,AGAMMIXS50L-512G-C,SSD,M.2,512,https://content.etilize.com/Additional-pdf1/1077698858.pdf
+XPG,GAMMIX S50 Lite 512GB,AGAMMIXS50L-512G-CS,SSD,M.2,512,https://content.etilize.com/Additional-pdf1/1077698858.pdf
+XPG,GAMMIX S50 Lite 1TB,AGAMMIXS50L-1T-C,SSD,M.2,1000,https://content.etilize.com/Additional-pdf1/1077698858.pdf
+XPG,GAMMIX S50 Lite 1TB,AGAMMIXS50L-1T-CS,SSD,M.2,1000,https://content.etilize.com/Additional-pdf1/1077698858.pdf
+XPG,GAMMIX S50 Lite 2TB,AGAMMIXS50L-2T-C,SSD,M.2,2000,https://content.etilize.com/Additional-pdf1/1077698858.pdf
+XPG,GAMMIX S50 Lite 2TB,AGAMMIXS50L-2T-CS,SSD,M.2,2000,https://content.etilize.com/Additional-pdf1/1077698858.pdf
+XPG,GAMMIX S50 1TB,AGAMMIXS50-1TT-C,SSD,M.2,1000,https://www.buildcores.com/products/Storage/psm409rko/ADATA-XPG-GAMMIX-S50-1TB-M.2-2280-SSD-PCIe-4.0-X4-NVMe https://pcbuilder.net/component-details/storage/adata-s50-agammixs50-1tt-c/
+XPG,GAMMIX S11 Pro 256GB,AGAMMIXS11P-256GT-C,SSD,M.2,256,https://doc.moyo.ua/696902_1592479124.pdf
+XPG,GAMMIX S11 Pro 512GB,AGAMMIXS11P-512GT-C,SSD,M.2,512,https://doc.moyo.ua/696902_1592479124.pdf
+XPG,GAMMIX S11 Pro 1TB,AGAMMIXS11P-1TT-C,SSD,M.2,1000,https://doc.moyo.ua/696902_1592479124.pdf
+XPG,GAMMIX S11 Pro 2TB,AGAMMIXS11P-2TT-C,SSD,M.2,2000,https://doc.moyo.ua/696902_1592479124.pdf
+XPG,SX8200 Pro 512GB,ASX8200PNP-512GT-C,SSD,M.2,512,https://www.buildcores.com/products/Storage/19b8wv907/ADATA-XPG-SX8200-Pro-512GB-SSD-M.2-PCIe-3.0-NVMe https://pcbuilder.net/component-details/storage/adata-xpg-sx8200-pro-asx8200pnp-512gt-c/
+XPG,SPECTRIX S20G 500GB,ASPECTRIXS20G-500G-C,SSD,M.2,500,https://www.buildcores.com/products/Storage/2xlx3h3wz/ADATA-XPG-SPECTRIX-S20G-500GB-SSD-M.2-2280-PCIe-3.0-X4-NVMe https://pcbuilder.net/component-details/storage/xpg-aspectrixs20g-500g-c/
+XPG,SPECTRIX S40G RGB 256GB,AS40G-256GT-C,SSD,M.2,256,https://www.buildcores.com/products/Storage/jmqqosxbc/ADATA-XPG-SPECTRIX-S40G-RGB-256GB-SSD-M.2-2280-PCIe-3.0-X4-NVMe https://pcbuilder.net/component-details/storage/adata-s40g-as40g256gtc/
+XPG,SPECTRIX S40G RGB 1TB,AS40G-1TT-C,SSD,M.2,1000,https://www.buildcores.com/products/Storage/6k563kffi/ADATA-XPG-SPECTRIX-S40G-RGB-1TB-SSD-M.2-2280-PCIe-3.0-NVMe https://pcbuilder.net/component-details/storage/adata-xpg-spectrix-s40g-rgb-as40g-1tt-c/
+XPG,SPECTRIX S40G RGB 2TB,AS40G-2TT-C,SSD,M.2,2000,https://www.buildcores.com/products/Storage/6bkpkgwvs/ADATA-XPG-SPECTRIX-S40G-RGB-2TB-M.2-2280-SSD-PCIe-3.0-x4-NVMe https://pcbuilder.net/component-details/storage/adata-adaas40g2ttc-as40g-2tt-c/
+TEAMGROUP,MP33 128GB,TM8FP6128G0C101,SSD,M.2,128,https://images.teamgroupinc.com/products/ssd/m2/mp33/spec-sheet/mp33-en.pdf
+TEAMGROUP,MP33 256GB,TM8FP6256G0C101,SSD,M.2,256,https://images.teamgroupinc.com/products/ssd/m2/mp33/spec-sheet/mp33-en.pdf
+TEAMGROUP,MP33 512GB,TM8FP6512G0C101,SSD,M.2,512,https://images.teamgroupinc.com/products/ssd/m2/mp33/spec-sheet/mp33-en.pdf
+TEAMGROUP,MP33 960GB,TM8FP6960G0C101,SSD,M.2,960,https://images.teamgroupinc.com/products/ssd/m2/mp33/spec-sheet/mp33-en.pdf
+TEAMGROUP,MP33 1TB,TM8FP6001T0C101,SSD,M.2,1000,https://images.teamgroupinc.com/products/ssd/m2/mp33/spec-sheet/mp33-en.pdf
+TEAMGROUP,MP33 2TB,TM8FP6002T0C101,SSD,M.2,2000,https://images.teamgroupinc.com/products/ssd/m2/mp33/spec-sheet/mp33-en.pdf
+TEAMGROUP,MP33 PRO 512GB,TM8FPD512G0C101,SSD,M.2,512,https://gzhls.at/blob/ldb/9/8/5/7/c588a4961cd2145a0a9b580951cbc6260c99.pdf
+TEAMGROUP,MP33 PRO 1TB,TM8FPD001T0C101,SSD,M.2,1000,https://gzhls.at/blob/ldb/9/8/5/7/c588a4961cd2145a0a9b580951cbc6260c99.pdf
+TEAMGROUP,MP33 PRO 2TB,TM8FPD002T0C101,SSD,M.2,2000,https://gzhls.at/blob/ldb/9/8/5/7/c588a4961cd2145a0a9b580951cbc6260c99.pdf
+TEAMGROUP,T-FORCE CARDEA Zero Z44L 500GB,TM8FPL500G0C127,SSD,M.2,500,https://www.buildcores.com/products/Storage/mhj26cf6b/TEAMGROUP-T-Force-Cardea-Z44L-500GB-SSD-M.2-2280-PCIe-4.0-x4-NVMe https://www.vuugo.com/product/teamgroup-cardea-z44l-tm8fpl500g0c127/
+Patriot,P210 128GB,P210S128G25,SSD,SATA,128,https://www.patriotmemory.com/products/p210-sata-iii-2-5-ssd
+Patriot,P210 256GB,P210S256G25,SSD,SATA,256,https://www.patriotmemory.com/products/p210-sata-iii-2-5-ssd
+Patriot,P210 512GB,P210S512G25,SSD,SATA,512,https://www.patriotmemory.com/products/p210-sata-iii-2-5-ssd
+Patriot,P210 1TB,P210S1TB25,SSD,SATA,1000,https://www.patriotmemory.com/products/p210-sata-iii-2-5-ssd
+Patriot,P210 2TB,P210S2TB25,SSD,SATA,2000,https://www.patriotmemory.com/products/p210-sata-iii-2-5-ssd
+Patriot,P210 4TB,P210S4TB25,SSD,SATA,4000,https://www.patriotmemory.com/products/p210-sata-iii-2-5-ssd
+Patriot,P220 128GB,P220S128G25,SSD,SATA,128,https://www.patriotmemory.com/products/p220-sata-iii-2-5-ssd
+Patriot,P220 256GB,P220S256G25,SSD,SATA,256,https://www.patriotmemory.com/products/p220-sata-iii-2-5-ssd
+Patriot,P220 512GB,P220S512G25,SSD,SATA,512,https://www.patriotmemory.com/products/p220-sata-iii-2-5-ssd
+Patriot,P220 1TB,P220S1TB25,SSD,SATA,1000,https://www.patriotmemory.com/products/p220-sata-iii-2-5-ssd
+Patriot,P220 2TB,P220S2TB25,SSD,SATA,2000,https://www.patriotmemory.com/products/p220-sata-iii-2-5-ssd
+Patriot,P220 4TB,P220S4TB25,SSD,SATA,4000,https://www.patriotmemory.com/products/p220-sata-iii-2-5-ssd
+Patriot,Burst 120GB,PBU120GS25SSDR,SSD,SATA,120,https://www.buildcores.com/products/Storage/wjq6yt2zy/Patriot-Burst-120GB-2.5%22-SSD-SATA-6.0-Gb-s https://pcbuilder.net/component-details/storage/patriot-memory-burst-pbu120gs25ssdr/
+Patriot,Burst 240GB,PBU240GS25SSDR,SSD,SATA,240,https://www.buildcores.com/products/Storage/el63dsr4a/Patriot-Burst-240GB-SSD-2.5%22-SATA-6.0-Gb-s https://pcbuilder.net/component-details/storage/patriot-memory-pbu240gs25ssdr/
+Patriot,Burst 480GB,PBU480GS25SSDR,SSD,SATA,480,https://www.buildcores.com/products/Storage/bny1014q5/Patriot-Burst-480GB-SSD-2.5%22-SATA-6.0-Gb-s https://pcbuilder.net/component-details/storage/patriot-memory-pbu480gs25ssdr/
+Patriot,Burst 960GB,PBU960GS25SSDR,SSD,SATA,960,https://www.buildcores.com/products/Storage/k4bclcpup/Patriot-Burst-960GB-SSD-2.5%22-SATA-6.0-Gb-s https://pcbuilder.net/component-details/storage/patriot-memory-pbu960gs25ssdr/
+Patriot,Burst Elite 120GB,PBE120GS25SSDR,SSD,SATA,120,https://www.patriotmemory.com/products/burst-elite-sata-iii-2-5-ssd
+Patriot,Burst Elite 240GB,PBE240GS25SSDR,SSD,SATA,240,https://www.patriotmemory.com/products/burst-elite-sata-iii-2-5-ssd
+Patriot,Burst Elite 480GB,PBE480GS25SSDR,SSD,SATA,480,https://www.patriotmemory.com/products/burst-elite-sata-iii-2-5-ssd
+Patriot,Burst Elite 960GB,PBE960GS25SSDR,SSD,SATA,960,https://www.patriotmemory.com/products/burst-elite-sata-iii-2-5-ssd
+Patriot,P300 128GB,P300P128GM28,SSD,M.2,128,https://www.buildcores.com/products/Storage/8tl5bx12p/Patriot-P300-128GB-M.2-SSD-PCIe-3.0-NVMe https://pcbuilder.net/component-details/storage/patriot-p300p128gm28/
+Patriot,P300 512GB,P300P512GM28,SSD,M.2,512,https://www.buildcores.com/products/Storage/zhh2w4di2/Patriot-P300-512-GB-SSD-M.2-2280-PCIe-3.0-X4-NVMe https://pcbuilder.net/component-details/storage/patriot-memory-p300-p300p512gm28/
+Patriot,P300 512GB,P300P512GM28US,SSD,M.2,512,https://www.buildcores.com/products/Storage/ujvl1gjge/Patriot-P300-512GB-SSD-M.2-2280-PCIe-3.0-NVMe https://pcbuilder.net/component-details/storage/patriot-memory-p300p512gm28us-p300p512gm28/
+Patriot,P300 1TB,P300P1TBM28,SSD,M.2,1000,https://www.buildcores.com/products/Storage/c2b0h80pm/Patriot-P300-1TB-SSD-M.2-2280-PCIe-3.0-X4-NVMe https://pcbuilder.net/component-details/storage/patriot-memory-p300-p300p1tbm28/
+Patriot,P300 1TB,P300P1TBM28US,SSD,M.2,1000,https://www.buildcores.com/products/Storage/4vkswvp5x/Patriot-P300-1TB-SSD-M.2-2280-PCIe-3.0-x4-NVMe https://pcbuilder.net/component-details/storage/patriot-memory-p300p1tbm28us-p300p1tbm28/
+Patriot,P300 2TB,P300P2TBM28,SSD,M.2,2000,https://www.buildcores.com/products/Storage/22zbp9yk1/Patriot-P300-2TB-M.2-2280-SSD-PCIe-3.0-x4-NVMe https://pcbuilder.net/component-details/storage/patriot-p300-p300p2tbm28/
+Patriot,Viper VP4100 1TB,VP4100-1TBM28H,SSD,M.2,1000,https://www.buildcores.com/products/Storage/501fjg4fk/Patriot-Viper-Gaming-VP4100-1TB-M.2-2280-SSD-PCIe-4.0-X4-NVMe https://pcbuilder.net/component-details/storage/patriot-memory-vp4100-vp4100-1tbm28h/
+Patriot,Viper VP4100 2TB,VP4100-2TBM28H,SSD,M.2,2000,https://www.buildcores.com/products/Storage/ssdinjoj8/Patriot-Viper-Gaming-VP4100-2TB-SSD-M.2-2280-PCIe-4.0-x4-NVMe https://pcbuilder.net/component-details/storage/patriot-memory-vp4100-vp4100-2tbm28h/
+Patriot,Viper VP4300 1TB,VP4300-1TBM28H,SSD,M.2,1000,https://www.buildcores.com/products/Storage/su1kb5d5r/Patriot-Viper-VP4300-1TB-M.2-2280-SSD-PCIe-4.0-X4-NVMe https://pcbuilder.net/component-details/storage/patriot-memory-vp4300-1tbm28h/
+Patriot,Viper VP4300 2TB,VP4300-2TBM28H,SSD,M.2,2000,https://www.buildcores.com/products/Storage/ss80y9jj9/Patriot-Viper-VP4300-2TB-M.2-SSD-PCIe-4.0-NVMe https://pcbuilder.net/component-details/storage/patriot-memory-vp4300-2tbm28h/
+Patriot,Viper VPN100 256GB,VPN100-256GM28H,SSD,M.2,256,https://www.buildcores.com/products/Storage/f8aptedoh/Patriot-VPN100-256GB-SSD-M.2-2280-PCIe-3.0-X4-NVMe https://pcbuilder.net/component-details/storage/patriot-memory-viper-vpn100-vpn100-256gm28h/
+Patriot,Viper VPN100 512GB,VPN100-512GM28H,SSD,M.2,512,https://www.buildcores.com/products/Storage/34hl0tcc4/Patriot-VPN100-512GB-M.2-SSD-PCIe-3.0-NVMe https://pcbuilder.net/component-details/storage/patriot-memory-vpn100-vpn100-512gm28h/
+Patriot,Viper VPN100 1TB,VPN100-1TBM28H,SSD,M.2,1000,https://www.buildcores.com/products/Storage/btj9rbbqt/Patriot-VPN100-2TB-M.2-2280-SSD-PCIe-3.0-x4-NVMe https://pcbuilder.net/component-details/storage/patriot-memory-vpn100-vpn100-1tbm28h/
+Patriot,Viper VPN100 2TB,VPN100-2TBM28H,SSD,M.2,2000,https://www.buildcores.com/products/Storage/btj9rbbqt/Patriot-VPN100-2TB-M.2-2280-SSD-PCIe-3.0-x4-NVMe https://pcbuilder.net/component-details/storage/patriot-memory-vpn100-2tbm28h/
+MSI,SPATIUM M371 1TB,SM371N1TB,SSD,M.2,1000,https://www.buildcores.com/products/Storage/hcg03fnqm/MSI-SPATIUM-M371-1TB-SSD-M.2-2280-PCIe-3.0-NVMe https://www.vuugo.com/product/msi-spatium-m371-sm371n1tb/
+MSI,SPATIUM M371 2TB,SM371N2TB,SSD,M.2,2000,https://www.buildcores.com/products/Storage/fvsus55ph/MSI-SPATIUM-M371-2TB-SSD-M.2-2280-PCIe-3.0-x4-NVMe https://www.vuugo.com/product/msi-spatium-m371-sm371n2tb/
+MSI,SPATIUM M450 1TB,SM450N1TB,SSD,M.2,1000,https://www.buildcores.com/products/Storage/1a9x3xcwa/MSI-SPATIUM-M450-1TB-SSD-M.2-2280-PCIe-4.0-x4-NVMe https://www.vuugo.com/product/msi-spatium-m450-sm450n1tb/
+MSI,SPATIUM M450 1TB,SM450N1TBV1,SSD,M.2,1000,https://www.buildcores.com/products/Storage/1a9x3xcwa/MSI-SPATIUM-M450-1TB-SSD-M.2-2280-PCIe-4.0-x4-NVMe https://www.vuugo.com/product/msi-spatium-m450-sm450n1tbv1/
+MSI,SPATIUM M460 1TB,SM460N1TB,SSD,M.2,1000,https://www.buildcores.com/products/Storage/rita105gt/MSI-SPATIUM-M460-1TB-SSD-M.2-2280-PCIe-4.0-x4-NVMe https://www.vuugo.com/product/msi-spatium-m460-sm460n1tb/
+MSI,SPATIUM M461 1TB,SM461N1TB,SSD,M.2,1000,https://www.buildcores.com/products/Storage/ozcdhzft7/MSI-SPATIUM-M461-1TB-SSD-M.2-2280-PCIe-4.0-x4-NVMe https://www.vuugo.com/product/msi-spatium-m461-sm461n1tb/
+MSI,SPATIUM M461 2TB,SM461N2TB,SSD,M.2,2000,https://www.buildcores.com/products/Storage/0owdvraar/MSI-SPATIUM-M461-2TB-M.2-2280-SSD-PCIe-4.0-x4-NVMe https://www.vuugo.com/product/msi-spatium-m461-sm461n2tb/
+MSI,SPATIUM M461 4TB,SM461N4TB,SSD,M.2,4000,https://www.buildcores.com/products/Storage/o1b44n2y6/MSI-SPATIUM-M461-4TB-SSD-M.2-2280-PCIe-4.0-x4-NVMe https://www.vuugo.com/product/msi-spatium-m461-sm461n4tb/
+MSI,SPATIUM M470 1TB,SM470N1TB,SSD,M.2,1000,https://www.buildcores.com/products/Storage/sppyizgdx/MSI-SPATIUM-M470-1TB-SSD-M.2-2280-PCIe-4.0-X4-NVMe https://pcbuilder.net/component-details/storage/msi-m470-sm470n1tb/
+MSI,SPATIUM M470 2TB,SM470N2TB,SSD,M.2,2000,https://www.buildcores.com/products/Storage/7gvtulnxf/MSI-SPATIUM-M470-2-TB-SSD-M.2-2280-PCIe-4.0-X4-NVMe https://pcbuilder.net/component-details/storage/msi-m470-sm470n2tb/
+MSI,SPATIUM M480 PRO 1TB,S78-440L1G0-P83,SSD,M.2,1000,https://www.buildcores.com/products/Storage/xrfjrleht/MSI-SPATIUM-M480-PRO-1TB-SSD-M.2-2280-PCIe-4.0-x4-NVMe https://pcbuilder.net/component-details/storage/msi-m480-pro-s78-440l1g0-p83/
+MSI,SPATIUM M480 PRO 2TB,S78-440Q600-P83,SSD,M.2,2000,https://www.buildcores.com/products/Storage/uht5gsdhr/MSI-SPATIUM-M480-PRO-2TB-M.2-2280-SSD-PCIe-4.0-x4-NVMe https://pcbuilder.net/component-details/storage/msi-s78-440q600-p83/
+MSI,SPATIUM M480 PRO 4TB,SM480PN4TB,SSD,M.2,4000,https://www.buildcores.com/products/Storage/z2udx5p1c/MSI-SPATIUM-M480-PRO-4TB-M.2-2280-SSD-PCIe-4.0-x4-NVMe https://www.vuugo.com/product/msi-spatium-m480-sm480pn4tb/
+MSI,SPATIUM M560 1TB,SM560N1TB,SSD,M.2,1000,https://www.buildcores.com/products/Storage/49imu5th4/MSI-SPATIUM-M560-1TB-M.2-2280-SSD-PCIe-5.0-x4-NVMe https://www.vuugo.com/product/msi-spatium-m560-sm560n1tb/
+MSI,SPATIUM S270 240GB,S78-440N070-P83,SSD,SATA,240,https://www.buildcores.com/products/Storage/b0gfk4i8y/MSI-SPATIUM-S270-240GB-SSD-2.5%22-SATA https://pcbuilder.net/component-details/storage/msi-s78-440n070-p83/
+MSI,SPATIUM S270 960GB,S78-440P130-P83,SSD,SATA,960,https://www.buildcores.com/products/Storage/8bui0kxm5/MSI-SPATIUM-S270-960GB-SSD-2.5%22-SATA https://www.technoworld.com/msi-spatium-s270-sata-2-5-960gb-2-5-serial-ata-iii-3d-nand-s78-440p130-p83
+Gigabyte,AORUS Gen4 7300 1TB,AG4731TB,SSD,M.2,1000,https://www.buildcores.com/products/Storage/t5r4vq2ob/Gigabyte-AORUS-Gen4-7300-1TB-SSD-M.2-2280-PCIe-4.0-x4-NVMe https://www.vuugo.com/product/gigabyte-aorus-gen4-ag4731tb/
+Gigabyte,AORUS Gen4 7300 2TB,AG4732TB,SSD,M.2,2000,https://www.buildcores.com/products/Storage/oxh0py5m9/Gigabyte-AORUS-Gen4-7300-2TB-M.2-SSD-PCIe-4.0-NVMe https://pcbuilder.net/component-details/storage/gigabyte-ag4732tb/
+Gigabyte,AORUS Gen4 7000s 1TB,GP-AG70S1TB,SSD,M.2,1000,https://www.ldlc.com/en/product/PB00410508.html https://www.cdw.com/product/gigabyte-ssd-1tb-gen4-7000s/7468358
+Gigabyte,AORUS Gen4 7000s 2TB,GP-AG70S2TB,SSD,M.2,2000,https://www.ldlc.com/en/product/PB00410509.html https://pcbuilder.net/component-details/storage/gigabyte-gp-ag70s2tb/
+Gigabyte,AORUS NVMe Gen4 SSD 1TB,GP-ASM2NE6100TTTD,SSD,M.2,1000,https://www.buildcores.com/products/Storage/9b3jdj023/Gigabyte-AORUS-Gen4-1TB-M.2-SSD-PCIe-4.0-NVMe https://pcbuilder.net/component-details/storage/gigabyte-aorus-gp-asm2ne6100tttd/
+Gigabyte,AORUS NVMe Gen4 SSD 2TB,GP-ASM2NE6200TTTD,SSD,M.2,2000,https://www.buildcores.com/products/Storage/rup4kue15/Gigabyte-AORUS-Gen4-2TB-SSD-M.2-PCIe-4.0-NVMe https://pcbuilder.net/component-details/storage/gigabyte-gp-asm2ne6200tttd/
+Gigabyte,AORUS RGB 256GB,GP-ASM2NE2256GTTDR,SSD,M.2,256,https://www.buildcores.com/products/Storage/2go7pqblf/Gigabyte-AORUS-RGB-256GB-SSD-M.2-NVMe-PCIe-3.0-X4 https://pcbuilder.net/component-details/storage/gigabyte-gp-asm2ne2256gttdr/
+Gigabyte,AORUS RGB 512GB,GP-ASM2NE2512GTTDR,SSD,M.2,512,https://www.buildcores.com/products/Storage/m9ke86ylk/Gigabyte-AORUS-RGB-512GB-M.2-2280-SSD-PCIe-3.0-x4-NVMe https://pcbuilder.net/component-details/storage/gigabyte-gp-asm2ne2512gttdr/
+Gigabyte,NVMe SSD 1TB,GP-GSM2NE3100TNTD,SSD,M.2,1000,https://www.buildcores.com/products/Storage/fnd6mv63z/Gigabyte-GP-GSM2NE3100TNTD-1TB-SSD-M.2-PCIe-3.0-NVMe https://pcbuilder.net/component-details/storage/gigabyte-gp-gsm2ne3100tntd/
+Gigabyte,NVMe SSD 512GB,GP-GSM2NE3512GNTD,SSD,M.2,512,https://www.buildcores.com/products/Storage/b8tfd94qm/Gigabyte-GP-GSM2NE3512GNTD-512GB-M.2-2280-SSD-PCIe-3.0-x4-NVMe https://pcbuilder.net/component-details/storage/gigabyte-gp-gsm2ne3512gntd/
+Gigabyte,SSD 120GB,GP-GSTFS31120GNTD,SSD,SATA,120,https://www.buildcores.com/products/Storage/gxpgcwh1u/Gigabyte-GP-GSTFS31120GNTD-120GB-SSD-2.5%22-SATA-6.0-Gb-s https://pcbuilder.net/component-details/storage/gigabyte-gp-gstfs31120gntd/
+Gigabyte,SSD 240GB,GP-GSTFS31240GNTD,SSD,SATA,240,https://www.buildcores.com/products/Storage/meooeguj9/Gigabyte-GP-GSTFS31240GNTD-240GB-SSD-2.5%22-SATA https://pcbuilder.net/component-details/storage/gigabyte-gp-gstfs31240gntd/
+Acer,FA100 256GB,BL.9BWWA.118,SSD,M.2,256,https://www.buildcores.com/products/Storage/zwuy4bydv/Acer-FA100-256-GB-M.2-2280-SSD-PCIe-3.0-X4-NVME https://pcbuilder.net/component-details/storage/acer-fa100-bl-9bwwa-118/
+Acer,FA100 512GB,BL.9BWWA.119,SSD,M.2,512,https://www.buildcores.com/products/Storage/ex210390d/Acer-FA100-512GB-SSD-M.2-2280-PCIe-3.0-X4-NVMe https://pcbuilder.net/component-details/storage/acer-fa100-bl-9bwwa-119/
+Acer,FA100 1TB,BL.9BWWA.120,SSD,M.2,1000,https://www.buildcores.com/products/Storage/8cql7opd6/Acer-FA100-1TB-SSD-M.2-2280-PCIe-3.0-X4-NVMe https://pcbuilder.net/component-details/storage/acer-fa100-bl-9bwwa-120/
+Acer,FA100 2TB,BL.9BWWA.121,SSD,M.2,2000,https://www.buildcores.com/products/Storage/j2mw36b4u/Acer-FA100-2TB-SSD-M.2-PCIe-3.0-NVMe https://pcbuilder.net/component-details/storage/acer-fa100-bl-9bwwa-121/
+Acer,SA100 240GB,BL.9BWWA.102,SSD,SATA,240,https://www.buildcores.com/products/Storage/l4ejwf7ai/Acer-SA100-240GB-SSD-2.5%22-SATA-6.0-Gb-s https://www.ratake.com/uk/ssd/acer-sa100-2-5
+Acer,SA100 480GB,BL.9BWWA.103,SSD,SATA,480,https://www.buildcores.com/products/Storage/bt5uha3lt/Acer-SA100-480-GB-SSD-2.5%22-SATA-6.0-Gb-s https://www.ratake.com/uk/ssd/acer-sa100-2-5
+Acer,SA100 960GB,BL.9BWWA.104,SSD,SATA,960,https://www.buildcores.com/products/Storage/0baqr14eq/Acer-SA100-960GB-SSD-2.5%22-SATA-6.0-Gb-s https://www.ratake.com/uk/ssd/acer-sa100-2-5
+Dahua,E900 128GB,DHI-SSD-E900N128G,SSD,M.2,128,https://www.dahuasecurity.com/products/memory/internal-ssd/e900/ssd-e900n512g
+Dahua,E900 256GB,DHI-SSD-E900N256G,SSD,M.2,256,https://www.dahuasecurity.com/products/memory/internal-ssd/e900/ssd-e900n512g
+Dahua,E900 512GB,DHI-SSD-E900N512G,SSD,M.2,512,https://www.dahuasecurity.com/products/memory/internal-ssd/e900/ssd-e900n512g
+Dahua,E900 1TB,DHI-SSD-E900N1TB,SSD,M.2,1000,https://www.dahuasecurity.com/products/memory/internal-ssd/e900/ssd-e900n512g
+Dahua,C800A 128GB,DHI-SSD-C800AS128G,SSD,SATA,128,https://www.dahuasecurity.com/products/Dahua-Memory/Internal-SSD/C800A/SSD-C800AS256G
+Dahua,C800A 256GB,DHI-SSD-C800AS256G,SSD,SATA,256,https://www.dahuasecurity.com/products/Dahua-Memory/Internal-SSD/C800A/SSD-C800AS256G
+Dahua,C800A 512GB,DHI-SSD-C800AS512G,SSD,SATA,512,https://www.dahuasecurity.com/products/Dahua-Memory/Internal-SSD/C800A/SSD-C800AS256G
+Dahua,C800A 1TB,DHI-SSD-C800AS1TB,SSD,SATA,1000,https://www.dahuasecurity.com/products/Dahua-Memory/Internal-SSD/C800A/SSD-C800AS256G
+Dahua,C800A 2TB,DHI-SSD-C800AS2TB,SSD,SATA,2000,https://www.dahuasecurity.com/products/Dahua-Memory/Internal-SSD/C800A/SSD-C800AS256G
+Dahua,C800A 500GB,DHI-SSD-C800AS500G,SSD,SATA,500,https://www.dahuasecurity.com/products/memory/internal-ssd/c800a/ssd-c800as500g
+Hikvision,E100 128GB,HS-SSD-E100/128GB,SSD,SATA,128,https://bsai.com.mx/cdn/shop/files/HS-SSD-E100.pdf
+Hikvision,E100 256GB,HS-SSD-E100/256GB,SSD,SATA,256,https://bsai.com.mx/cdn/shop/files/HS-SSD-E100.pdf
+Hikvision,E100 512GB,HS-SSD-E100/512GB,SSD,SATA,512,https://bsai.com.mx/cdn/shop/files/HS-SSD-E100.pdf
+Hikvision,E100 1024GB,HS-SSD-E100/1024GB,SSD,SATA,1024,https://bsai.com.mx/cdn/shop/files/HS-SSD-E100.pdf
+TwinMOS,AlphaPro 256GB,NVMe256GB2280AP,SSD,M.2,256,https://api.cenoteka.rs/uploads/2024/10/informacije-o-proizvodu-en-twinmos-ssd-256gb-alphapro-nvme256gb2280ap-671c10f41e142.pdf
+TwinMOS,AlphaPro 512GB,NVMe512GB2280AP,SSD,M.2,512,https://api.cenoteka.rs/uploads/2024/10/informacije-o-proizvodu-en-twinmos-ssd-256gb-alphapro-nvme256gb2280ap-671c10f41e142.pdf
