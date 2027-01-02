@@ -29,6 +29,8 @@ jobs:
           --health-retries 30
     env:
       DJANGO_SECRET_KEY: ci-only
+      # Without it, the settings are those of the live site.
+      DJANGO_DEBUG: "1"
       POSTGRES_PASSWORD: egpartpicker
     steps:
       - uses: actions/checkout@v7.0.1
@@ -37,6 +39,7 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run python manage.py makemigrations --check
+      - uses: ./.github/actions/postgres-client
       - run: uv run pytest
 
   website:
@@ -76,6 +79,8 @@ jobs:
           --health-retries 30
     env:
       DJANGO_SECRET_KEY: ci-only
+      # Without it, the settings are those of the live site.
+      DJANGO_DEBUG: "1"
       POSTGRES_PASSWORD: egpartpicker
     steps:
       - uses: actions/checkout@v7.0.1

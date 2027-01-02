@@ -215,9 +215,29 @@ type Result<Data> =
   | { status: 'not_found' }
   | { status: 'failed' }
 
+/** How long a sleeping server may take to wake up, and how long to leave it between tries. */
+const WAKING_MS = 120_000
+const RETRY_MS = 3_000
+
+/** Whether the host answered in place of the server, which it does while that is waking up. */
+const isWaking = (response: Response) =>
+  [502, 503, 504].includes(response.status) ||
+  (response.ok && !response.headers.get('Content-Type')?.includes('application/json'))
+
+/** Like fetch, but waits for a server that is waking up. */
+async function fetchAwake(path: string, options: RequestInit): Promise<Response> {
+  const deadline = Date.now() + WAKING_MS
+  let response = await fetch(path, options)
+  while (isWaking(response) && Date.now() < deadline && !options.signal?.aborted) {
+    await new Promise((resolve) => setTimeout(resolve, RETRY_MS))
+    response = await fetch(path, options)
+  }
+  return response
+}
+
 async function load<Data>(path: string, signal: AbortSignal): Promise<Result<Data>> {
   try {
-    const response = await fetch(path, { signal })
+    const response = await fetchAwake(path, { signal })
     if (response.status === 404) return { status: 'not_found' }
     if (!response.ok) return { status: 'failed' }
     return { status: 'loaded', data: await response.json() }
@@ -271,7 +291,7 @@ export const useSharedBuild = (id: string) =>
 /** Keeps the Build as it is now, and returns the id to open it with, or null if that failed. */
 export async function shareBuild(chosen: Chosen): Promise<string | null> {
   try {
-    const response = await fetch('/api/shared-builds', {
+    const response = await fetchAwake('/api/shared-builds', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(chosen),

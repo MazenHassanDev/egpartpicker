@@ -259,6 +259,7 @@
   },
   "status": {
     "loading": "Loading…",
+    "waking": "Waking up the server. After a quiet period, this can take about a minute.",
     "failed": "This page could not be loaded. Please try again in a moment.",
     "not_found": "Page not found",
     "back_home": "Back to the home page"

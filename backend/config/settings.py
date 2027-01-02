@@ -2,6 +2,8 @@ import os
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
+from psycopg import ProgrammingError
+from psycopg.conninfo import conninfo_to_dict
 
 from compatibility import Limits
 
@@ -10,6 +12,22 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+if render_host := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):  # Render sets it.
+    ALLOWED_HOSTS.append(render_host)
+
+# Anything but local development and tests is treated as the live site, so that forgetting a
+# setting cannot make it less safe.
+if not DEBUG:
+    if len(SECRET_KEY) < 44:  # As long as the one that Render generates: 256 bits, in base64.
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY must have at least 44 random characters.")
+    if any(host.strip().startswith("*") for host in ALLOWED_HOSTS):
+        raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must name the site's own addresses.")
+    # The host ends HTTPS in front of this server, and says so in this header.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 365 * 24 * 60 * 60
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -20,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "catalog",
     "crawl",
+    "backups",
 ]
 
 MIDDLEWARE = [
@@ -31,6 +50,10 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+if not DEBUG:
+    # Serves the admin's own styles and scripts, which runserver does in local development.
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
@@ -60,6 +83,30 @@ DATABASES = {
     }
 }
 
+# The address of a database reached over the internet. It replaces the settings above.
+if database_url := os.environ.get("DATABASE_URL"):
+    try:
+        address = conninfo_to_dict(database_url)
+    except ProgrammingError:
+        # Without the cause, which could show the password.
+        raise ImproperlyConfigured("DATABASE_URL is not a PostgreSQL address.") from None
+    DATABASES["default"] |= {
+        "NAME": address.pop("dbname", ""),
+        "USER": address.pop("user", ""),
+        "PASSWORD": address.pop("password", ""),
+        "HOST": address.pop("host", ""),
+        "PORT": address.pop("port", "5432"),
+        "OPTIONS": {"sslmode": "require"} | address,
+    }
+    if DATABASES["default"]["OPTIONS"]["sslmode"] not in {"require", "verify-ca", "verify-full"}:
+        raise ImproperlyConfigured("DATABASE_URL must use sslmode=require or stricter.")
+
+# Where copies of the database are kept: a private Cloudflare R2 bucket.
+BACKUP_STORAGE = {
+    name: os.environ.get(name, "")
+    for name in ("R2_ENDPOINT", "R2_BUCKET", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY")
+}
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": f"django.contrib.auth.password_validation.{name}"}
     for name in (
@@ -75,6 +122,16 @@ TIME_ZONE = "Africa/Cairo"
 USE_TZ = True
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+if not DEBUG:
+    # Django only logs errors to the terminal in local development, and emails them otherwise.
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "handlers": {"console": {"class": "logging.StreamHandler"}},
+        "loggers": {"django": {"handlers": ["console"], "level": "WARNING"}},
+    }
 
 # Who is told when a crawl fails.
 ADMINS = [address for address in [os.environ.get("MAINTAINER_EMAIL")] if address]

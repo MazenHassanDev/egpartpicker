@@ -21,6 +21,15 @@ export function publicApiIsDown() {
   vi.stubGlobal('fetch', async () => new Response('Server Error', { status: 500 }))
 }
 
+/** Stands in for a server that is waking up: its host answers for it a few times. */
+export function publicApiWakesUpAfter(answers: Response[], responses: Record<string, unknown>) {
+  const waiting = [...answers]
+  vi.stubGlobal(
+    'fetch',
+    async (url: string) => waiting.shift() ?? Response.json(responses[url]),
+  )
+}
+
 export function visit(address: string) {
   return render(
     <MemoryRouter initialEntries={[address]}>
