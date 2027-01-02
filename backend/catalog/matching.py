@@ -10,7 +10,12 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 
 from . import coolers
-from .cards import describes_another_version, mentions_another_card, names_same_card
+from .cards import (
+    address_names_another_version,
+    describes_another_version,
+    mentions_another_card,
+    names_same_card,
+)
 from .cases import describes_another_case, names_same_case
 from .drives import names_same_drive
 from .kits import may_be_expo_version, names_same_kit
@@ -182,6 +187,7 @@ def product_sold(listing, products):
         if (
             names_same_card(listing.title, product)
             and not mentions_another_card(listing.title, product, others)
+            and not address_names_another_version(listing.url, listing.title)
             and not describes_another_version(listing.title, product, others)
         ):
             return product

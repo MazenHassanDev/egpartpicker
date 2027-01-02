@@ -89,7 +89,19 @@ The `research-products` skill finds out which Products a category's Listings sel
 /research-products motherboard
 ```
 
-It reads your database, never the Retailer, and researches 50 Listings at a time. Each batch is saved in `backend/catalog/data/research/`, so you can stop it and run the same command again: it continues with what is left. That also works later, when there are new Listings.
+It reads your database, never the Retailer, and researches 50 Listings at a time. It only takes those in stock, unless you ask for the others too:
+
+```
+/research-products motherboard, also out of stock
+```
+
+A Product does not depend on who sells it, so this lets more Listings match when another Retailer is added, or when these are in stock again. To see what is left without researching it, which changes nothing:
+
+```sh
+docker compose exec backend python manage.py listings_to_research motherboard --out-of-stock
+```
+
+Each batch is saved in `backend/catalog/data/research/`, so you can stop it and run the same command again: it continues with what is left. That also works later, when there are new Listings.
 
 It ends with a pull request that compares the matcher's picks with the research. Open about 10 of the Listings where both agree before you merge. Merging turns on matching by title for the category. Then load the result:
 
@@ -243,7 +255,7 @@ Motherboards have rules of their own, with or without a part number, because the
 
 Memory has its own rules as well. The title has to give the memory type, number of modules, capacity, speed, CAS latency and colour, each exactly as in the Product's name, and start with the manufacturer and the rest of the name. So a title without the colour or the number of modules waits in the queue, and so does one that fits two part numbers. If the Product's part number is in the title, the title may leave things out, but not contradict them. With only the Retailer's part number, it may leave out specs, but not a word such as "RGB". A kit that is also sold in an EXPO version, in the same colour, needs a part number if the title does not mention EXPO. Laptop and server memory is never matched.
 
-Graphics cards are read from the start of the title too, up to the first dash, comma or bracket. It has to start with the manufacturer and have exactly the words of the name, apart from ones such as "GeForce" or "Graphics Card". The memory size, "OC" and white have to agree, and the rest of the title must not suggest another version, such as "Ti" or "V2", or give another model number. So a title without the manufacturer, such as one that starts with "AORUS", waits in the queue.
+Graphics cards are read from the start of the title too, up to the first dash, comma or bracket. It has to start with the manufacturer and have exactly the words of the name, apart from ones such as "GeForce" or "Graphics Card". The memory size, "OC" and white have to agree, and the rest of the title must not suggest another version, such as "Ti" or "V2", or give another model number. So a title without the manufacturer, such as one that starts with "AORUS", waits in the queue. So does a Listing whose web address names a version that its title leaves out, such as `white`, `launch-edition` or `o32g`, ASUS's code for OC.
 
 Storage drives have their own rules as well. The title has to start with the manufacturer and exactly the model in the Product's name, and give the same capacity. One that mentions a heatsink is only matched to a name with `with Heatsink`, and one that does not, or says "No Heatsink", to a name without. One that leaves it open, such as "Heatsink Compatible", "Heatsink sold separately" or "Heat Spreader", waits. It is not matched if it says it connects in another way, mentions a word such as "Pro" or "Tray" that the name lacks, says it is not new, or has a part number of another drive, even when the Retailer's part number fits. Portable drives are never matched.
 
