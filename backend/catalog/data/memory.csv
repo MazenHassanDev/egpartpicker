@@ -227,6 +227,7 @@ G.Skill,Ripjaws M5 Neo RGB 96GB (2x48GB) DDR5-6000 CL30 White,F5-6000J3036F48GX2
 G.Skill,Ripjaws S5 32GB (2x16GB) DDR5-6000 CL36 Black,F5-6000J3636F16GX2-RS5K,DDR5,2,32,6000,36,https://pangoly.com/en/product/g-skill-ripjaws-s5-series-32gb-2-x-16gb-ddr5-6000-cl36 https://github.com/buildcores/buildcores-open-db/blob/2537769dab6f15f50c5193e6b8dd9ad9ac85ab83/open-db/RAM/1555eede-7e03-4038-824d-91d8fb21a6e2.json
 G.Skill,Ripjaws S5 64GB (2x32GB) DDR5-6000 CL36 Black,F5-6000J3636F32GX2-RS5K,DDR5,2,64,6000,36,https://pangoly.com/en/product/g-skill-ripjaws-s5-series-64gb-2x32gb-ddr5-6000 https://github.com/buildcores/buildcores-open-db/blob/2537769dab6f15f50c5193e6b8dd9ad9ac85ab83/open-db/RAM/1f62aa5b-8753-4e2c-b1cf-cd2e65dfe4e0.json
 G.Skill,Ripjaws V 16GB (1x16GB) DDR4-3200 CL16 Black,F4-3200C16S-16GVK,DDR4,1,16,3200,16,https://www.techbuy.com.au/p/409116/MEMORY_DDR-4/G.Skill/F4-3200C16S-16GVK.asp https://github.com/buildcores/buildcores-open-db/blob/2537769dab6f15f50c5193e6b8dd9ad9ac85ab83/open-db/RAM/33a6f2c2-8500-4cb0-8c03-1d3cd4cb4c15.json
+G.Skill,Trident Z Neo RGB 16GB (2x8GB) DDR4-3600,F4-3600C16D-16GTZN,DDR4,2,16,3600,,https://www.tweaktown.com/reviews/9291/gskill-tridentz-neo-ddr43600-16gb-dualchannel-memory-kit-review/index.html https://github.com/buildcores/buildcores-open-db/blob/2537769dab6f15f50c5193e6b8dd9ad9ac85ab83/open-db/RAM/5fe1cd87-a323-4ab1-a155-6bc0ba065e55.json
 G.Skill,Trident Z Neo RGB 32GB (2x16GB) DDR4-3600 CL16,F4-3600C16D-32GTZN,DDR4,2,32,3600,16,https://www.ldlc.com/en/product/PB00275036.html https://pangoly.com/en/product/g-skill-trident-z-neo-32gb-2x16gb-ddr4-3600mhz-f4-3600c16d-32gtzn
 G.Skill,Trident Z Neo RGB 32GB (2x16GB) DDR4-3600 CL16,F4-3600C16D-32GTZNC,DDR4,2,32,3600,16,https://www.ldlc.com/en/product/PB00275038.html https://pangoly.com/en/product/g-skill-trident-z-neo-32gb-2x16gb-ddr4-3600mhz
 G.Skill,Trident Z5 Neo RGB 32GB (2x16GB) DDR5-6000 CL30 Black,F5-6000J3038F16GX2-TZ5NR,DDR5,2,32,6000,30,https://pangoly.com/en/product/g-skill-trident-z5-neo-rgb-series-32gb-2-x-16gb-ddr5-6000-cl30 https://github.com/buildcores/buildcores-open-db/blob/2537769dab6f15f50c5193e6b8dd9ad9ac85ab83/open-db/RAM/a8c05607-2c38-4ded-80bb-fe0fb99c02e5.json
@@ -265,40 +266,40 @@ Kingston,FURY Renegade RGB 64GB (2x32GB) DDR5-6400 CL32 Silver/Black,KF564C32RSA
 Kingston,FURY Renegade RGB 64GB (2x32GB) DDR5-6400 CL32 Silver/White,KF564C32RWAK2-64,DDR5,2,64,6400,32,https://www.digitec.ch/en/s1/product/kingston-fury-renegade-rgb-2-x-32gb-6400-mhz-ddr5-ram-ram-39379644 https://github.com/buildcores/buildcores-open-db/blob/28319537866b7b8ad17cacec2d2a1325c1c386ee/open-db/RAM/90c9ae46-9f0d-459d-b593-794474cab579.json
 Kingston,FURY Beast 16GB (1x16GB) DDR4-3200 CL16 Black,KF432C16BB/16,DDR4,1,16,3200,16,https://www.kingston.com/datasheets/KF432C16BB_16.pdf
 Kingston,FURY Beast 16GB (1x16GB) DDR4-3600 CL18 Black,KF436C18BB/16,DDR4,1,16,3600,18,https://www.kingston.com/datasheets/KF436C18BB_16.pdf
-Kingston,FURY Beast 16GB (1x16GB) DDR5-5200 CL36 Black AMD EXPO,KF552C36BBE-16,DDR5,1,16,5200,36,https://www.kingston.com/datasheets/KF552C36BBE-16.pdf
-Kingston,FURY Beast 16GB (1x16GB) DDR5-5200 CL36 White AMD EXPO,KF552C36BWE-16,DDR5,1,16,5200,36,https://www.kingston.com/datasheets/KF552C36BWE-16.pdf
+Kingston,FURY Beast 16GB (1x16GB) DDR5-5200 CL36 Black,KF552C36BBE-16,DDR5,1,16,5200,36,https://www.kingston.com/datasheets/KF552C36BBE-16.pdf
+Kingston,FURY Beast 16GB (1x16GB) DDR5-5200 CL36 White,KF552C36BWE-16,DDR5,1,16,5200,36,https://www.kingston.com/datasheets/KF552C36BWE-16.pdf
 Kingston,FURY Beast 16GB (1x16GB) DDR5-5200 CL40 Black,KF552C40BB-16,DDR5,1,16,5200,40,https://www.kingston.com/datasheets/KF552C40BB-16.pdf
 Kingston,FURY Beast 16GB (1x16GB) DDR5-5200 CL40 White,KF552C40BW-16,DDR5,1,16,5200,40,https://www.kingston.com/datasheets/KF552C40BW-16.pdf
-Kingston,FURY Beast 16GB (1x16GB) DDR5-5600 CL36 Black AMD EXPO,KF556C36BBE-16,DDR5,1,16,5600,36,https://www.kingston.com/datasheets/KF556C36BBE-16.pdf
-Kingston,FURY Beast 16GB (1x16GB) DDR5-5600 CL36 White AMD EXPO,KF556C36BWE-16,DDR5,1,16,5600,36,https://www.kingston.com/datasheets/KF556C36BWE-16.pdf
+Kingston,FURY Beast 16GB (1x16GB) DDR5-5600 CL36 Black,KF556C36BBE-16,DDR5,1,16,5600,36,https://www.kingston.com/datasheets/KF556C36BBE-16.pdf
+Kingston,FURY Beast 16GB (1x16GB) DDR5-5600 CL36 White,KF556C36BWE-16,DDR5,1,16,5600,36,https://www.kingston.com/datasheets/KF556C36BWE-16.pdf
 Kingston,FURY Beast 16GB (1x16GB) DDR5-5600 CL40 Black,KF556C40BB-16,DDR5,1,16,5600,40,https://www.kingston.com/datasheets/KF556C40BB-16.pdf
 Kingston,FURY Beast 16GB (1x16GB) DDR5-5600 CL40 White,KF556C40BW-16,DDR5,1,16,5600,40,https://www.kingston.com/datasheets/KF556C40BW-16.pdf
 Kingston,FURY Beast 16GB (1x16GB) DDR5-6000 CL30 Black,KF560C30BB-16,DDR5,1,16,6000,30,https://www.kingston.com/datasheets/KF560C30BB-16.pdf
 Kingston,FURY Beast 16GB (1x16GB) DDR5-6000 CL30 White,KF560C30BW-16,DDR5,1,16,6000,30,https://www.kingston.com/datasheets/KF560C30BW-16.pdf
 Kingston,FURY Beast 16GB (1x16GB) DDR5-6000 CL30 White AMD EXPO,KF560C30BWE-16,DDR5,1,16,6000,30,https://www.kingston.com/datasheets/KF560C30BWE-16.pdf
-Kingston,FURY Beast 16GB (1x16GB) DDR5-6000 CL36 Black AMD EXPO,KF560C36BBE-16,DDR5,1,16,6000,36,https://www.kingston.com/datasheets/KF560C36BBE-16.pdf
-Kingston,FURY Beast 16GB (1x16GB) DDR5-6000 CL36 White AMD EXPO,KF560C36BWE-16,DDR5,1,16,6000,36,https://www.kingston.com/datasheets/KF560C36BWE-16.pdf
+Kingston,FURY Beast 16GB (1x16GB) DDR5-6000 CL36 Black,KF560C36BBE-16,DDR5,1,16,6000,36,https://www.kingston.com/datasheets/KF560C36BBE-16.pdf
+Kingston,FURY Beast 16GB (1x16GB) DDR5-6000 CL36 White,KF560C36BWE-16,DDR5,1,16,6000,36,https://www.kingston.com/datasheets/KF560C36BWE-16.pdf
 Kingston,FURY Beast 16GB (1x16GB) DDR5-6000 CL40 Black,KF560C40BB-16,DDR5,1,16,6000,40,https://www.kingston.com/datasheets/KF560C40BB-16.pdf
 Kingston,FURY Beast 16GB (2x8GB) DDR4-3200 CL16 Black,KF432C16BBK2/16,DDR4,2,16,3200,16,https://www.kingston.com/datasheets/KF432C16BBK2_16.pdf
 Kingston,FURY Beast 16GB (2x8GB) DDR4-3600 CL17 Black,KF436C17BBK2/16,DDR4,2,16,3600,17,https://www.kingston.com/datasheets/KF436C17BBK2_16.pdf
 Kingston,FURY Beast 32GB (1x32GB) DDR4-3200 CL16 Black,KF432C16BB/32,DDR4,1,32,3200,16,https://www.kingston.com/datasheets/KF432C16BB_32.pdf
 Kingston,FURY Beast 32GB (1x32GB) DDR4-3600 CL18 Black,KF436C18BB/32,DDR4,1,32,3600,18,https://www.kingston.com/datasheets/KF436C18BB_32.pdf
-Kingston,FURY Beast 32GB (1x32GB) DDR5-5200 CL36 Black AMD EXPO,KF552C36BBE-32,DDR5,1,32,5200,36,https://www.kingston.com/datasheets/KF552C36BBE-32.pdf
+Kingston,FURY Beast 32GB (1x32GB) DDR5-5200 CL36 Black,KF552C36BBE-32,DDR5,1,32,5200,36,https://www.kingston.com/datasheets/KF552C36BBE-32.pdf
 Kingston,FURY Beast 32GB (1x32GB) DDR5-5200 CL40 Black,KF552C40BB-32,DDR5,1,32,5200,40,https://www.kingston.com/datasheets/KF552C40BB-32.pdf
-Kingston,FURY Beast 32GB (1x32GB) DDR5-5600 CL36 Black AMD EXPO,KF556C36BBE-32,DDR5,1,32,5600,36,https://www.kingston.com/datasheets/KF556C36BBE-32.pdf
+Kingston,FURY Beast 32GB (1x32GB) DDR5-5600 CL36 Black,KF556C36BBE-32,DDR5,1,32,5600,36,https://www.kingston.com/datasheets/KF556C36BBE-32.pdf
 Kingston,FURY Beast 32GB (1x32GB) DDR5-5600 CL40 Black,KF556C40BB-32,DDR5,1,32,5600,40,https://www.kingston.com/datasheets/KF556C40BB-32.pdf
 Kingston,FURY Beast 32GB (1x32GB) DDR5-6000 CL30 Black,KF560C30BB-32,DDR5,1,32,6000,30,https://www.kingston.com/datasheets/KF560C30BB-32.pdf
 Kingston,FURY Beast 32GB (1x32GB) DDR5-6000 CL30 Black AMD EXPO,KF560C30BBE-32,DDR5,1,32,6000,30,https://www.kingston.com/datasheets/KF560C30BBE-32.pdf
 Kingston,FURY Beast 32GB (1x32GB) DDR5-6000 CL30 White,KF560C30BW-32,DDR5,1,32,6000,30,https://www.kingston.com/datasheets/KF560C30BW-32.pdf
-Kingston,FURY Beast 32GB (1x32GB) DDR5-6000 CL36 Black AMD EXPO,KF560C36BBE-32,DDR5,1,32,6000,36,https://www.kingston.com/datasheets/KF560C36BBE-32.pdf
+Kingston,FURY Beast 32GB (1x32GB) DDR5-6000 CL36 Black,KF560C36BBE-32,DDR5,1,32,6000,36,https://www.kingston.com/datasheets/KF560C36BBE-32.pdf
 Kingston,FURY Beast 32GB (2x16GB) DDR4-3600 CL18 Black,KF436C18BBK2/32,DDR4,2,32,3600,18,https://www.kingston.com/datasheets/KF436C18BBK2_32.pdf
-Kingston,FURY Beast 32GB (2x16GB) DDR5-5600 CL36 Black AMD EXPO,KF556C36BBEK2-32,DDR5,2,32,5600,36,https://www.kingston.com/datasheets/KF556C36BBEK2-32.pdf
+Kingston,FURY Beast 32GB (2x16GB) DDR5-5600 CL36 Black,KF556C36BBEK2-32,DDR5,2,32,5600,36,https://www.kingston.com/datasheets/KF556C36BBEK2-32.pdf
 Kingston,FURY Beast 32GB (2x16GB) DDR5-5600 CL40 Black,KF556C40BBK2-32,DDR5,2,32,5600,40,https://www.kingston.com/datasheets/KF556C40BBK2-32.pdf
 Kingston,FURY Beast 32GB (2x16GB) DDR5-6000 CL30 Black,KF560C30BBK2-32,DDR5,2,32,6000,30,https://www.kingston.com/datasheets/KF560C30BBK2-32.pdf
 Kingston,FURY Beast 32GB (2x16GB) DDR5-6000 CL30 Black AMD EXPO,KF560C30BBEK2-32,DDR5,2,32,6000,30,https://www.kingston.com/datasheets/KF560C30BBEK2-32.pdf
 Kingston,FURY Beast 32GB (2x16GB) DDR5-6000 CL40 Black,KF560C40BBK2-32,DDR5,2,32,6000,40,https://www.kingston.com/datasheets/KF560C40BBK2-32.pdf
 Kingston,FURY Beast 64GB (2x32GB) DDR4-3600 CL18 Black,KF436C18BBK2/64,DDR4,2,64,3600,18,https://www.kingston.com/datasheets/KF436C18BBK2_64.pdf
-Kingston,FURY Beast 64GB (2x32GB) DDR5-5600 CL36 Black AMD EXPO,KF556C36BBEK2-64,DDR5,2,64,5600,36,https://www.kingston.com/datasheets/KF556C36BBEK2-64.pdf
+Kingston,FURY Beast 64GB (2x32GB) DDR5-5600 CL36 Black,KF556C36BBEK2-64,DDR5,2,64,5600,36,https://www.kingston.com/datasheets/KF556C36BBEK2-64.pdf
 Kingston,FURY Beast 64GB (2x32GB) DDR5-5600 CL40 Black,KF556C40BBK2-64,DDR5,2,64,5600,40,https://www.kingston.com/datasheets/KF556C40BBK2-64.pdf
 Kingston,FURY Beast 64GB (2x32GB) DDR5-5600 CL40 White,KF556C40BWK2-64,DDR5,2,64,5600,40,https://www.kingston.com/datasheets/KF556C40BWK2-64.pdf
 Kingston,FURY Beast 64GB (2x32GB) DDR5-6000 CL30 Black,KF560C30BBK2-64,DDR5,2,64,6000,30,https://www.kingston.com/datasheets/KF560C30BBK2-64.pdf
@@ -308,9 +309,9 @@ Kingston,FURY Beast 64GB (2x32GB) DDR5-6000 CL30 White AMD EXPO,KF560C30BWEK2-64
 Kingston,FURY Beast 64GB (4x16GB) DDR5-6000 CL40 Black,KF560C40BBK4-64,DDR5,4,64,6000,40,https://www.kingston.com/datasheets/KF560C40BBK4-64.pdf
 Kingston,FURY Beast 8GB (1x8GB) DDR4-3200 CL16 Black,KF432C16BB/8,DDR4,1,8,3200,16,https://www.kingston.com/datasheets/KF432C16BB_8.pdf
 Kingston,FURY Beast 8GB (1x8GB) DDR4-3600 CL17 Black,KF436C17BB/8,DDR4,1,8,3600,17,https://www.kingston.com/datasheets/KF436C17BB_8.pdf
-Kingston,FURY Beast 8GB (1x8GB) DDR5-5200 CL36 Black AMD EXPO,KF552C36BBE-8,DDR5,1,8,5200,36,https://www.kingston.com/datasheets/KF552C36BBE-8.pdf
+Kingston,FURY Beast 8GB (1x8GB) DDR5-5200 CL36 Black,KF552C36BBE-8,DDR5,1,8,5200,36,https://www.kingston.com/datasheets/KF552C36BBE-8.pdf
 Kingston,FURY Beast 8GB (1x8GB) DDR5-5200 CL40 Black,KF552C40BB-8,DDR5,1,8,5200,40,https://www.kingston.com/datasheets/KF552C40BB-8.pdf
-Kingston,FURY Beast 8GB (1x8GB) DDR5-5600 CL36 Black AMD EXPO,KF556C36BBE-8,DDR5,1,8,5600,36,https://www.kingston.com/datasheets/KF556C36BBE-8.pdf
+Kingston,FURY Beast 8GB (1x8GB) DDR5-5600 CL36 Black,KF556C36BBE-8,DDR5,1,8,5600,36,https://www.kingston.com/datasheets/KF556C36BBE-8.pdf
 Kingston,FURY Beast 8GB (1x8GB) DDR5-5600 CL40 Black,KF556C40BB-8,DDR5,1,8,5600,40,https://www.kingston.com/datasheets/KF556C40BB-8.pdf
 Kingston,FURY Beast RGB 16GB (1x16GB) DDR4-3200 CL16 Black,KF432C16BB12A/16,DDR4,1,16,3200,16,https://www.kingston.com/datasheets/KF432C16BB12A_16.pdf
 Kingston,FURY Beast RGB 16GB (1x16GB) DDR4-3200 CL16 Black,KF432C16BB1A/16,DDR4,1,16,3200,16,https://www.kingston.com/datasheets/KF432C16BB1A_16.pdf
@@ -318,17 +319,17 @@ Kingston,FURY Beast RGB 16GB (1x16GB) DDR4-3200 CL16 Black,KF432C16BB2A/16,DDR4,
 Kingston,FURY Beast RGB 16GB (1x16GB) DDR4-3200 CL16 Black,KF432C16BBA/16,DDR4,1,16,3200,16,https://www.kingston.com/datasheets/KF432C16BBA_16.pdf
 Kingston,FURY Beast RGB 16GB (1x16GB) DDR4-3600 CL18 Black,KF436C18BB2A/16,DDR4,1,16,3600,18,https://www.kingston.com/datasheets/KF436C18BB2A_16.pdf
 Kingston,FURY Beast RGB 16GB (1x16GB) DDR4-3600 CL18 Black,KF436C18BBA/16,DDR4,1,16,3600,18,https://www.kingston.com/datasheets/KF436C18BBA_16.pdf
-Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-5200 CL36 Black AMD EXPO,KF552C36BBEA-16,DDR5,1,16,5200,36,https://www.kingston.com/datasheets/KF552C36BBEA-16.pdf
-Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-5200 CL36 White AMD EXPO,KF552C36BWEA-16,DDR5,1,16,5200,36,https://www.kingston.com/datasheets/KF552C36BWEA-16.pdf
+Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-5200 CL36 Black,KF552C36BBEA-16,DDR5,1,16,5200,36,https://www.kingston.com/datasheets/KF552C36BBEA-16.pdf
+Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-5200 CL36 White,KF552C36BWEA-16,DDR5,1,16,5200,36,https://www.kingston.com/datasheets/KF552C36BWEA-16.pdf
 Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-5200 CL40 Black,KF552C40BBA-16,DDR5,1,16,5200,40,https://www.kingston.com/datasheets/KF552C40BBA-16.pdf
 Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-5200 CL40 White,KF552C40BWA-16,DDR5,1,16,5200,40,https://www.kingston.com/datasheets/KF552C40BWA-16.pdf
-Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-5600 CL36 Black AMD EXPO,KF556C36BBEA-16,DDR5,1,16,5600,36,https://www.kingston.com/datasheets/KF556C36BBEA-16.pdf
-Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-5600 CL36 White AMD EXPO,KF556C36BWEA-16,DDR5,1,16,5600,36,https://www.kingston.com/datasheets/KF556C36BWEA-16.pdf
+Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-5600 CL36 Black,KF556C36BBEA-16,DDR5,1,16,5600,36,https://www.kingston.com/datasheets/KF556C36BBEA-16.pdf
+Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-5600 CL36 White,KF556C36BWEA-16,DDR5,1,16,5600,36,https://www.kingston.com/datasheets/KF556C36BWEA-16.pdf
 Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-5600 CL40 Black,KF556C40BBA-16,DDR5,1,16,5600,40,https://www.kingston.com/datasheets/KF556C40BBA-16.pdf
 Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-5600 CL40 White,KF556C40BWA-16,DDR5,1,16,5600,40,https://www.kingston.com/datasheets/KF556C40BWA-16.pdf
 Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-6000 CL30 White,KF560C30BWA-16,DDR5,1,16,6000,30,https://www.kingston.com/datasheets/KF560C30BWA-16.pdf
-Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-6000 CL36 Black AMD EXPO,KF560C36BBEA-16,DDR5,1,16,6000,36,https://www.kingston.com/datasheets/KF560C36BBEA-16.pdf
-Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-6000 CL36 White AMD EXPO,KF560C36BWEA-16,DDR5,1,16,6000,36,https://www.kingston.com/datasheets/KF560C36BWEA-16.pdf
+Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-6000 CL36 Black,KF560C36BBEA-16,DDR5,1,16,6000,36,https://www.kingston.com/datasheets/KF560C36BBEA-16.pdf
+Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-6000 CL36 White,KF560C36BWEA-16,DDR5,1,16,6000,36,https://www.kingston.com/datasheets/KF560C36BWEA-16.pdf
 Kingston,FURY Beast RGB 16GB (1x16GB) DDR5-6000 CL40 Black,KF560C40BBA-16,DDR5,1,16,6000,40,https://www.kingston.com/datasheets/KF560C40BBA-16.pdf
 Kingston,FURY Beast RGB 16GB (2x8GB) DDR4-3200 CL16 Black,KF432C16BB2AK2/16,DDR4,2,16,3200,16,https://www.kingston.com/datasheets/KF432C16BB2AK2_16.pdf
 Kingston,FURY Beast RGB 16GB (2x8GB) DDR4-3200 CL16 Black,KF432C16BBAK2/16,DDR4,2,16,3200,16,https://www.kingston.com/datasheets/KF432C16BBAK2_16.pdf
@@ -338,20 +339,20 @@ Kingston,FURY Beast RGB 32GB (1x32GB) DDR4-3200 CL16 Black,KF432C16BB2A/32,DDR4,
 Kingston,FURY Beast RGB 32GB (1x32GB) DDR4-3200 CL16 Black,KF432C16BBA/32,DDR4,1,32,3200,16,https://www.kingston.com/datasheets/KF432C16BBA_32.pdf
 Kingston,FURY Beast RGB 32GB (1x32GB) DDR4-3600 CL18 Black,KF436C18BB2A/32,DDR4,1,32,3600,18,https://www.kingston.com/datasheets/KF436C18BB2A_32.pdf
 Kingston,FURY Beast RGB 32GB (1x32GB) DDR4-3600 CL18 Black,KF436C18BBA/32,DDR4,1,32,3600,18,https://www.kingston.com/datasheets/KF436C18BBA_32.pdf
-Kingston,FURY Beast RGB 32GB (1x32GB) DDR5-5200 CL36 Black AMD EXPO,KF552C36BBEA-32,DDR5,1,32,5200,36,https://www.kingston.com/datasheets/KF552C36BBEA-32.pdf
+Kingston,FURY Beast RGB 32GB (1x32GB) DDR5-5200 CL36 Black,KF552C36BBEA-32,DDR5,1,32,5200,36,https://www.kingston.com/datasheets/KF552C36BBEA-32.pdf
 Kingston,FURY Beast RGB 32GB (1x32GB) DDR5-5200 CL40 Black,KF552C40BBA-32,DDR5,1,32,5200,40,https://www.kingston.com/datasheets/KF552C40BBA-32.pdf
-Kingston,FURY Beast RGB 32GB (1x32GB) DDR5-5600 CL36 Black AMD EXPO,KF556C36BBEA-32,DDR5,1,32,5600,36,https://www.kingston.com/datasheets/KF556C36BBEA-32.pdf
+Kingston,FURY Beast RGB 32GB (1x32GB) DDR5-5600 CL36 Black,KF556C36BBEA-32,DDR5,1,32,5600,36,https://www.kingston.com/datasheets/KF556C36BBEA-32.pdf
 Kingston,FURY Beast RGB 32GB (1x32GB) DDR5-5600 CL40 Black,KF556C40BBA-32,DDR5,1,32,5600,40,https://www.kingston.com/datasheets/KF556C40BBA-32.pdf
-Kingston,FURY Beast RGB 32GB (1x32GB) DDR5-6000 CL36 Black AMD EXPO,KF560C36BBEA-32,DDR5,1,32,6000,36,https://www.kingston.com/datasheets/KF560C36BBEA-32.pdf
+Kingston,FURY Beast RGB 32GB (1x32GB) DDR5-6000 CL36 Black,KF560C36BBEA-32,DDR5,1,32,6000,36,https://www.kingston.com/datasheets/KF560C36BBEA-32.pdf
 Kingston,FURY Beast RGB 32GB (2x16GB) DDR4-3600 CL18 Black,KF436C18BB2AK2/32,DDR4,2,32,3600,18,https://www.kingston.com/datasheets/KF436C18BB2AK2_32.pdf
 Kingston,FURY Beast RGB 32GB (2x16GB) DDR4-3600 CL18 Black,KF436C18BBAK2/32,DDR4,2,32,3600,18,https://www.kingston.com/datasheets/KF436C18BBAK2_32.pdf
-Kingston,FURY Beast RGB 32GB (2x16GB) DDR5-5600 CL36 Black AMD EXPO,KF556C36BBEAK2-32,DDR5,2,32,5600,36,https://www.kingston.com/datasheets/KF556C36BBEAK2-32.pdf
+Kingston,FURY Beast RGB 32GB (2x16GB) DDR5-5600 CL36 Black,KF556C36BBEAK2-32,DDR5,2,32,5600,36,https://www.kingston.com/datasheets/KF556C36BBEAK2-32.pdf
 Kingston,FURY Beast RGB 32GB (2x16GB) DDR5-5600 CL40 Black,KF556C40BBAK2-32,DDR5,2,32,5600,40,https://www.kingston.com/datasheets/KF556C40BBAK2-32.pdf
 Kingston,FURY Beast RGB 32GB (2x16GB) DDR5-6000 CL30 Black,KF560C30BBAK2-32,DDR5,2,32,6000,30,https://www.kingston.com/datasheets/KF560C30BBAK2-32.pdf
 Kingston,FURY Beast RGB 32GB (2x16GB) DDR5-6000 CL40 Black,KF560C40BBAK2-32,DDR5,2,32,6000,40,https://www.kingston.com/datasheets/KF560C40BBAK2-32.pdf
 Kingston,FURY Beast RGB 64GB (2x32GB) DDR4-3600 CL18 Black,KF436C18BB2AK2/64,DDR4,2,64,3600,18,https://www.kingston.com/datasheets/KF436C18BB2AK2_64.pdf
 Kingston,FURY Beast RGB 64GB (2x32GB) DDR4-3600 CL18 Black,KF436C18BBAK2/64,DDR4,2,64,3600,18,https://www.kingston.com/datasheets/KF436C18BBAK2_64.pdf
-Kingston,FURY Beast RGB 64GB (2x32GB) DDR5-5600 CL36 Black AMD EXPO,KF556C36BBEAK2-64,DDR5,2,64,5600,36,https://www.kingston.com/datasheets/KF556C36BBEAK2-64.pdf
+Kingston,FURY Beast RGB 64GB (2x32GB) DDR5-5600 CL36 Black,KF556C36BBEAK2-64,DDR5,2,64,5600,36,https://www.kingston.com/datasheets/KF556C36BBEAK2-64.pdf
 Kingston,FURY Beast RGB 64GB (2x32GB) DDR5-5600 CL40 Black,KF556C40BBAK2-64,DDR5,2,64,5600,40,https://www.kingston.com/datasheets/KF556C40BBAK2-64.pdf
 Kingston,FURY Beast RGB 64GB (2x32GB) DDR5-5600 CL40 White,KF556C40BWAK2-64,DDR5,2,64,5600,40,https://www.kingston.com/datasheets/KF556C40BWAK2-64.pdf
 Kingston,FURY Beast RGB 64GB (2x32GB) DDR5-6000 CL30 Black,KF560C30BBAK2-64,DDR5,2,64,6000,30,https://www.kingston.com/datasheets/KF560C30BBAK2-64.pdf
@@ -360,9 +361,9 @@ Kingston,FURY Beast RGB 8GB (1x8GB) DDR4-3200 CL16 Black,KF432C16BB2A/8,DDR4,1,8
 Kingston,FURY Beast RGB 8GB (1x8GB) DDR4-3200 CL16 Black,KF432C16BBA/8,DDR4,1,8,3200,16,https://www.kingston.com/datasheets/KF432C16BBA_8.pdf
 Kingston,FURY Beast RGB 8GB (1x8GB) DDR4-3600 CL17 Black,KF436C17BB2A/8,DDR4,1,8,3600,17,https://www.kingston.com/datasheets/KF436C17BB2A_8.pdf
 Kingston,FURY Beast RGB 8GB (1x8GB) DDR4-3600 CL17 Black,KF436C17BBA/8,DDR4,1,8,3600,17,https://www.kingston.com/datasheets/KF436C17BBA_8.pdf
-Kingston,FURY Beast RGB 8GB (1x8GB) DDR5-5200 CL36 Black AMD EXPO,KF552C36BBEA-8,DDR5,1,8,5200,36,https://www.kingston.com/datasheets/KF552C36BBEA-8.pdf
+Kingston,FURY Beast RGB 8GB (1x8GB) DDR5-5200 CL36 Black,KF552C36BBEA-8,DDR5,1,8,5200,36,https://www.kingston.com/datasheets/KF552C36BBEA-8.pdf
 Kingston,FURY Beast RGB 8GB (1x8GB) DDR5-5200 CL40 Black,KF552C40BBA-8,DDR5,1,8,5200,40,https://www.kingston.com/datasheets/KF552C40BBA-8.pdf
-Kingston,FURY Beast RGB 8GB (1x8GB) DDR5-5600 CL36 Black AMD EXPO,KF556C36BBEA-8,DDR5,1,8,5600,36,https://www.kingston.com/datasheets/KF556C36BBEA-8.pdf
+Kingston,FURY Beast RGB 8GB (1x8GB) DDR5-5600 CL36 Black,KF556C36BBEA-8,DDR5,1,8,5600,36,https://www.kingston.com/datasheets/KF556C36BBEA-8.pdf
 Kingston,FURY Beast RGB 8GB (1x8GB) DDR5-5600 CL40 Black,KF556C40BBA-8,DDR5,1,8,5600,40,https://www.kingston.com/datasheets/KF556C40BBA-8.pdf
 Kingston,FURY Renegade 16GB (1x16GB) DDR5-6000 CL32 Silver/Black,KF560C32RS-16,DDR5,1,16,6000,32,https://www.kingston.com/datasheets/KF560C32RS-16.pdf
 Kingston,FURY Renegade 16GB (1x16GB) DDR5-6400 CL32 Silver/Black,KF564C32RS-16,DDR5,1,16,6400,32,https://www.kingston.com/datasheets/KF564C32RS-16.pdf
@@ -488,6 +489,9 @@ TEAMGROUP,T-Force Delta RGB 8GB (1x8GB) DDR4-3600 CL18 White,TF4D48G3600HC18J01,
 TEAMGROUP,T-Force Delta TUF Gaming RGB 16GB (2x8GB) DDR4-3200 CL16,TF9D416G3200HC16CDC01,DDR4,2,16,3200,16,"https://www.techpowerup.com/reviews/Team_Group/T-Force_Delta_TUF_Gaming_RGB/ https://www.tomshardware.com/reviews/teamgroup-tforce-delta-tuf-gaming-rgb-ddr4-3200-c16,5962.html"
 TEAMGROUP,T-Force Vulcan 32GB (2x16GB) DDR5-6000 CL30 Black,FLBD532G6000HC30DC01,DDR5,2,32,6000,30,https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/vulcan-ddr5-black/
 TEAMGROUP,T-Force Vulcan 32GB (2x16GB) DDR5-6000 CL30 Red,FLRD532G6000HC30DC01,DDR5,2,32,6000,30,https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/vulcan-ddr5-red/
+TEAMGROUP,T-Force Xcalibur RGB General Edition 16GB (2x8GB) DDR4-3600 CL18,TF5D416G3600HC18EDC01,DDR4,2,16,3600,18,https://helptechco.com/files/pdf_files/TF5D416G3600HC18EDC01_PDF.pdf
+TEAMGROUP,T-Force Xcalibur RGB General Edition 16GB (2x8GB) DDR4-4000 CL18,TF5D416G4000HC18EDC01,DDR4,2,16,4000,18,https://helptechco.com/files/pdf_files/TF5D416G3600HC18EDC01_PDF.pdf
+TEAMGROUP,T-Force Xcalibur RGB Special Edition 16GB (2x8GB) DDR4-3600 CL18,TF6D416G3600HC18EDC01,DDR4,2,16,3600,18,https://helptechco.com/files/pdf_files/TF5D416G3600HC18EDC01_PDF.pdf
 TEAMGROUP,T-Force Xcalibur RGB Special Edition 16GB (2x8GB) DDR4-4000 CL18,TF6D416G4000HC18EDC01,DDR4,2,16,4000,18,https://helptechco.com/files/pdf_files/TF5D416G3600HC18EDC01_PDF.pdf
 TwinMOS,VOLTX 16GB (1x16GB) DDR5-6000 CL36 Black,TMD516GB6000U36B,DDR5,1,16,6000,36,https://www.twinmos.com/product/twinmos-voltx-ddr5-u-dimm-for-desktop
 TwinMOS,VOLTX 16GB (1x16GB) DDR5-6000 CL36 Maroon,TMD516GB6000U36,DDR5,1,16,6000,36,https://www.twinmos.com/product/twinmos-voltx-ddr5-u-dimm-for-desktop
